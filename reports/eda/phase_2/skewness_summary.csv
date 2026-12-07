@@ -1,0 +1,10 @@
+variable,zone_1_skewness,zone_2_skewness,zone_4_skewness,zone_5_skewness
+soil_moisture,0.873,1.253,-0.368,-1.187
+soil_temperature_0-7cm,-0.289,-0.35,-0.274,-0.269
+soil_temperature_7-18cm,-2.047,-1.41,-1.985,-1.245
+ec,0.713,0.574,1.486,0.924
+ph,0.653,0.906,-1.417,-0.001
+weather_temp,-0.488,-0.485,-0.426,-0.369
+weather_humidity,0.231,0.008,0.117,-0.03
+weather_rain,29.668,27.945,31.532,27.388
+irrigation_duration_minutes,5.316,4.427,3.287,8.188

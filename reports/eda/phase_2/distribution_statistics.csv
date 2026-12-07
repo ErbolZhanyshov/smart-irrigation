@@ -1,0 +1,37 @@
+zone,variable,valid_count,missing_count,missing_pct,zero_pct_of_valid,mean,median,std,iqr,skewness,excess_kurtosis,kde_peaks,distribution_shape
+1,soil_moisture,9531,0,0.0,0.0,32.435,23.0,15.741,26.463,0.873,-0.724,2,"Multimodal (2 peaks), moderately positively skewed"
+1,soil_temperature_0-7cm,9531,0,0.0,0.0,29.145,28.889,6.617,9.473,-0.289,-0.072,1,approx. symmetric
+1,soil_temperature_7-18cm,9531,0,0.0,0.0,27.385,28.2,4.134,2.541,-2.047,4.313,1,strongly negatively skewed
+1,ec,9531,0,0.0,0.0,236.002,173.0,116.244,211.0,0.713,-1.01,2,"Multimodal (2 peaks), moderately positively skewed"
+1,ph,9531,0,0.0,0.0,6.219,5.9,0.68,1.2,0.653,-0.968,2,"Multimodal (2 peaks), moderately positively skewed"
+1,weather_temp,9531,0,0.0,0.0,26.577,26.719,5.482,7.612,-0.488,0.396,1,approx. symmetric
+1,weather_humidity,9531,0,0.0,0.0,55.068,52.675,20.48,33.583,0.231,-0.973,1,approx. symmetric
+1,weather_rain,9531,0,0.0,91.69,0.036,0.0,0.468,0.0,29.668,1032.87,1,Zero-inflated / strongly positively skewed
+1,irrigation_duration_minutes,9531,0,0.0,96.36,0.316,0.0,1.692,0.0,5.316,26.676,1,Zero-inflated / strongly positively skewed
+2,soil_moisture,11929,0,0.0,0.0,25.51,19.0,13.8,22.0,1.253,0.077,2,"Multimodal (2 peaks), strongly positively skewed"
+2,soil_temperature_0-7cm,11929,0,0.0,0.0,26.336,26.425,6.994,9.146,-0.35,-0.146,1,approx. symmetric
+2,soil_temperature_7-18cm,11929,0,0.0,0.0,25.509,27.358,5.544,2.962,-1.41,0.853,3,"Multimodal (3 peaks), strongly negatively skewed"
+2,ec,8002,3927,32.92,0.69,129.224,51.0,123.563,216.0,0.574,-1.252,2,"Multimodal (2 peaks), moderately positively skewed"
+2,ph,11929,0,0.0,0.0,6.173,6.1,0.439,0.5,0.906,0.293,2,"Multimodal (2 peaks), moderately positively skewed"
+2,weather_temp,11929,0,0.0,0.0,24.194,24.418,5.865,7.73,-0.485,0.271,1,approx. symmetric
+2,weather_humidity,11929,0,0.0,0.0,62.064,61.75,20.24,34.1,0.008,-1.056,1,approx. symmetric
+2,weather_rain,11929,0,0.0,90.27,0.046,0.0,0.445,0.0,27.945,1006.691,1,Zero-inflated / strongly positively skewed
+2,irrigation_duration_minutes,11929,0,0.0,94.89,0.441,0.0,1.989,0.0,4.427,17.897,1,Zero-inflated / strongly positively skewed
+4,soil_moisture,12676,0,0.0,0.0,76.727,80.0,11.518,16.0,-0.368,-0.542,2,"Multimodal (2 peaks), approx. symmetric"
+4,soil_temperature_0-7cm,12676,0,0.0,0.0,27.973,27.672,6.757,9.385,-0.274,-0.052,1,approx. symmetric
+4,soil_temperature_7-18cm,12676,0,0.0,0.0,26.747,27.683,4.548,2.578,-1.985,3.572,1,strongly negatively skewed
+4,ec,12676,0,0.0,0.0,260.293,234.5,99.886,127.0,1.486,4.819,1,strongly positively skewed
+4,ph,12676,0,0.0,0.0,6.644,6.8,0.432,0.5,-1.417,1.513,1,strongly negatively skewed
+4,weather_temp,12676,0,0.0,0.0,25.59,25.631,5.62,7.652,-0.426,0.313,1,approx. symmetric
+4,weather_humidity,12676,0,0.0,0.0,58.645,57.362,21.001,35.173,0.117,-1.061,1,approx. symmetric
+4,weather_rain,12676,0,0.0,92.41,0.033,0.0,0.381,0.0,31.532,1261.6,1,Zero-inflated / strongly positively skewed
+4,irrigation_duration_minutes,12676,0,0.0,91.64,0.723,0.0,2.505,0.0,3.287,8.994,1,Zero-inflated / strongly positively skewed
+5,soil_moisture,11373,441,3.733,0.04,56.188,67.0,25.786,19.0,-1.187,-0.088,1,strongly negatively skewed
+5,soil_temperature_0-7cm,11814,0,0.0,0.0,26.109,26.318,7.313,9.412,-0.269,-0.313,2,"Multimodal (2 peaks), approx. symmetric"
+5,soil_temperature_7-18cm,11814,0,0.0,0.0,25.179,27.388,6.026,3.806,-1.245,0.245,3,"Multimodal (3 peaks), strongly negatively skewed"
+5,ec,9457,2357,19.951,0.0,262.76,259.667,79.846,66.0,0.924,7.224,1,moderately positively skewed
+5,ph,11781,33,0.279,0.0,4.987,5.0,0.482,0.7,-0.001,-0.181,1,approx. symmetric
+5,weather_temp,11814,0,0.0,0.0,24.004,24.255,6.026,7.862,-0.369,0.022,1,approx. symmetric
+5,weather_humidity,11814,0,0.0,0.0,61.829,61.888,20.275,33.817,-0.03,-1.026,1,approx. symmetric
+5,weather_rain,11814,0,0.0,89.62,0.047,0.0,0.392,0.0,27.388,1068.075,1,Zero-inflated / strongly positively skewed
+5,irrigation_duration_minutes,11814,0,0.0,98.07,0.136,0.0,1.054,0.0,8.188,67.682,1,Zero-inflated / strongly positively skewed

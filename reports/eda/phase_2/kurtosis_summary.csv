@@ -1,0 +1,10 @@
+variable,zone_1_excess_kurtosis,zone_2_excess_kurtosis,zone_4_excess_kurtosis,zone_5_excess_kurtosis
+soil_moisture,-0.724,0.077,-0.542,-0.088
+soil_temperature_0-7cm,-0.072,-0.146,-0.052,-0.313
+soil_temperature_7-18cm,4.313,0.853,3.572,0.245
+ec,-1.01,-1.252,4.819,7.224
+ph,-0.968,0.293,1.513,-0.181
+weather_temp,0.396,0.271,0.313,0.022
+weather_humidity,-0.973,-1.056,-1.061,-1.026
+weather_rain,1032.87,1006.691,1261.6,1068.075
+irrigation_duration_minutes,26.676,17.897,8.994,67.682
