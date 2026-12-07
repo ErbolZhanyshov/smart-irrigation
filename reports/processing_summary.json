@@ -1,0 +1,176 @@
+{
+  "1": {
+    "raw_rows": 9531,
+    "processed_rows": 9531,
+    "rows_excluded": 0,
+    "span": [
+      "2025-02-28 15:00:00",
+      "2025-09-04 18:50:00"
+    ],
+    "interval_min_pct": {
+      "le10": 0.9153,
+      "le20": 0.9316,
+      "le30": 0.9397
+    },
+    "gaps_over_30min": 574,
+    "max_gap_min": 4640.0,
+    "modifications": [],
+    "missing_after": {
+      "ec": 0,
+      "ph": 0,
+      "soil_moisture": 0
+    },
+    "targets": {
+      "point_valid": 7822,
+      "point_missing": 1709,
+      "mean_valid": 4852,
+      "mean_missing": 4679,
+      "max_abs_offset_min": 10.0
+    },
+    "ec_zero_kept": 0,
+    "sm_zero_kept": 0
+  },
+  "2": {
+    "raw_rows": 11929,
+    "processed_rows": 11929,
+    "rows_excluded": 0,
+    "span": [
+      "2025-02-28 14:20:00",
+      "2025-09-23 10:10:00"
+    ],
+    "interval_min_pct": {
+      "le10": 0.9123,
+      "le20": 0.9259,
+      "le30": 0.9348
+    },
+    "gaps_over_30min": 777,
+    "max_gap_min": 12000.0,
+    "modifications": [
+      {
+        "column": "ec",
+        "action": "set_missing",
+        "reason": "EC==0 for >= 6 consecutive records (sensor outage)",
+        "n": 3927
+      },
+      {
+        "column": "ph",
+        "action": "interpolated",
+        "reason": "time interpolation, gap <= 30 min",
+        "n": 1
+      },
+      {
+        "column": "ph",
+        "action": "set_missing",
+        "reason": "isolated pH jump > 2 units vs both neighbours",
+        "n": 1
+      }
+    ],
+    "missing_after": {
+      "ec": 3927,
+      "ph": 0,
+      "soil_moisture": 0
+    },
+    "targets": {
+      "point_valid": 9791,
+      "point_missing": 2138,
+      "mean_valid": 7264,
+      "mean_missing": 4665,
+      "max_abs_offset_min": 10.0
+    },
+    "ec_zero_kept": 55,
+    "sm_zero_kept": 0
+  },
+  "4": {
+    "raw_rows": 12676,
+    "processed_rows": 12676,
+    "rows_excluded": 0,
+    "span": [
+      "2025-03-01 07:10:00",
+      "2025-09-23 14:40:00"
+    ],
+    "interval_min_pct": {
+      "le10": 0.9221,
+      "le20": 0.9401,
+      "le30": 0.9494
+    },
+    "gaps_over_30min": 641,
+    "max_gap_min": 4180.0,
+    "modifications": [],
+    "missing_after": {
+      "ec": 0,
+      "ph": 0,
+      "soil_moisture": 0
+    },
+    "targets": {
+      "point_valid": 10756,
+      "point_missing": 1920,
+      "mean_valid": 7694,
+      "mean_missing": 4982,
+      "max_abs_offset_min": 10.0
+    },
+    "ec_zero_kept": 0,
+    "sm_zero_kept": 0
+  },
+  "5": {
+    "raw_rows": 11814,
+    "processed_rows": 11814,
+    "rows_excluded": 0,
+    "span": [
+      "2025-02-11 09:20:00",
+      "2025-09-22 20:00:00"
+    ],
+    "interval_min_pct": {
+      "le10": 0.865,
+      "le20": 0.9605,
+      "le30": 0.967
+    },
+    "gaps_over_30min": 389,
+    "max_gap_min": 20280.0,
+    "modifications": [
+      {
+        "column": "ec",
+        "action": "set_missing",
+        "reason": "EC==0 for >= 6 consecutive records (sensor outage)",
+        "n": 2326
+      },
+      {
+        "column": "ec",
+        "action": "set_missing",
+        "reason": "corrupt sensor frame (pH<=0 or pH>9 or |EC|>2000 in same record)",
+        "n": 31
+      },
+      {
+        "column": "ph",
+        "action": "set_missing",
+        "reason": "corrupt sensor frame (pH<=0 or pH>9 or |EC|>2000 in same record)",
+        "n": 31
+      },
+      {
+        "column": "soil_moisture",
+        "action": "set_missing",
+        "reason": "corrupt sensor frame (pH<=0 or pH>9 or |EC|>2000 in same record)",
+        "n": 31
+      },
+      {
+        "column": "soil_moisture",
+        "action": "set_missing",
+        "reason": "soil moisture 0 sustained or isolated glitch",
+        "n": 410
+      }
+    ],
+    "missing_after": {
+      "ec": 2357,
+      "ph": 31,
+      "soil_moisture": 441
+    },
+    "targets": {
+      "point_valid": 9833,
+      "point_missing": 1981,
+      "mean_valid": 6005,
+      "mean_missing": 5809,
+      "max_abs_offset_min": 10.0
+    },
+    "ec_zero_kept": 0,
+    "sm_zero_kept": 5
+  }
+}

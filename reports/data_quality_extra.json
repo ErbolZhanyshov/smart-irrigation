@@ -1,0 +1,215 @@
+{
+ "1": {
+  "ec_zero_short_runs_kept": 0,
+  "ec_zero_dates": null,
+  "sm_zero_dates": [],
+  "rain_pos": 792,
+  "rain_max": 19.5325,
+  "irr_pos": 347,
+  "irr_vals": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hum_100": 24,
+  "rad_neg": 0,
+  "rad_night_pos": 0,
+  "ph_range": [
+   4.9,
+   8.2
+  ],
+  "ec_range": [
+   97.0,
+   679.0
+  ],
+  "sm_range": [
+   7.0,
+   80.0
+  ],
+  "sm_100": 0,
+  "st_gt_air_day": 0.0,
+  "flags": {
+   "ec_flag": {
+    "0": 9531
+   },
+   "ph_flag": {
+    "0": 9531
+   },
+   "soil_moisture_flag": {
+    "0": 9531
+   }
+  },
+  "irr_zero_with_wvpast": 1343
+ },
+ "2": {
+  "ec_zero_short_runs_kept": 55,
+  "ec_zero_dates": [
+   "2025-08-23 05:40:00",
+   "2025-08-28 19:30:00"
+  ],
+  "sm_zero_dates": [],
+  "rain_pos": 1161,
+  "rain_max": 19.5325,
+  "irr_pos": 610,
+  "irr_vals": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hum_100": 80,
+  "rad_neg": 0,
+  "rad_night_pos": 0,
+  "ph_range": [
+   4.2,
+   7.9
+  ],
+  "ec_range": [
+   0.0,
+   529.0
+  ],
+  "sm_range": [
+   3.0,
+   82.0
+  ],
+  "sm_100": 0,
+  "st_gt_air_day": 0.0,
+  "flags": {
+   "ec_flag": {
+    "0": 8002,
+    "1": 3927
+   },
+   "ph_flag": {
+    "0": 11928,
+    "2": 1
+   },
+   "soil_moisture_flag": {
+    "0": 11929
+   }
+  },
+  "irr_zero_with_wvpast": 1411
+ },
+ "4": {
+  "ec_zero_short_runs_kept": 0,
+  "ec_zero_dates": null,
+  "sm_zero_dates": [],
+  "rain_pos": 962,
+  "rain_max": 19.5325,
+  "irr_pos": 1060,
+  "irr_vals": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hum_100": 77,
+  "rad_neg": 0,
+  "rad_night_pos": 0,
+  "ph_range": [
+   4.6,
+   7.6
+  ],
+  "ec_range": [
+   102.0,
+   956.3333333333334
+  ],
+  "sm_range": [
+   35.0,
+   100.0
+  ],
+  "sm_100": 260,
+  "st_gt_air_day": 0.0,
+  "flags": {
+   "ec_flag": {
+    "0": 12676
+   },
+   "ph_flag": {
+    "0": 12676
+   },
+   "soil_moisture_flag": {
+    "0": 12676
+   }
+  },
+  "irr_zero_with_wvpast": 2951
+ },
+ "5": {
+  "ec_zero_short_runs_kept": 0,
+  "ec_zero_dates": null,
+  "sm_zero_dates": [
+   "2025-09-16",
+   "2025-09-17",
+   "2025-09-18",
+   "2025-09-19"
+  ],
+  "rain_pos": 1226,
+  "rain_max": 19.220833333333335,
+  "irr_pos": 228,
+  "irr_vals": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hum_100": 89,
+  "rad_neg": 0,
+  "rad_night_pos": 0,
+  "ph_range": [
+   0.005813953488372,
+   6.8
+  ],
+  "ec_range": [
+   0.5,
+   942.0
+  ],
+  "sm_range": [
+   0.0,
+   100.0
+  ],
+  "sm_100": 6,
+  "st_gt_air_day": 0.0,
+  "flags": {
+   "ec_flag": {
+    "0": 9457,
+    "1": 2357
+   },
+   "ph_flag": {
+    "0": 11783,
+    "1": 31
+   },
+   "soil_moisture_flag": {
+    "0": 11373,
+    "1": 441
+   }
+  },
+  "irr_zero_with_wvpast": 1880
+ }
+}

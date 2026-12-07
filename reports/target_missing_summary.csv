@@ -1,0 +1,13 @@
+zone,column,missing,n_rows,missing_pct
+1,target_sm_24h_point,1709,9531,17.93
+1,target_sm_24h_mean,4679,9531,49.09
+1,target_sm_delta_24h,1709,9531,17.93
+2,target_sm_24h_point,2138,11929,17.92
+2,target_sm_24h_mean,4665,11929,39.11
+2,target_sm_delta_24h,2138,11929,17.92
+4,target_sm_24h_point,1920,12676,15.15
+4,target_sm_24h_mean,4982,12676,39.3
+4,target_sm_delta_24h,1920,12676,15.15
+5,target_sm_24h_point,1981,11814,16.77
+5,target_sm_24h_mean,5809,11814,49.17
+5,target_sm_delta_24h,1981,11814,16.77

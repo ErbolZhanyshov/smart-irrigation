@@ -7,9 +7,9 @@ jupyter
 notebook
 xgboost
 scipy
-scipy
 fastapi
 uvicorn[standard]
 flask
 openpyxl
 jinja2
+pytest
