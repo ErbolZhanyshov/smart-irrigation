@@ -1,18 +1,21 @@
-# Smart Irrigation System
+# Akıllı Sulama Sistemi (Smart Irrigation System)
 
-Clean restart: data preparation is done; **no machine learning has been implemented yet**.
+Temiz başlangıç: veri hazırlığı ve Keşifsel Veri Analizi (Exploratory Data Analysis - EDA) tamamlanmıştır; **henüz makine öğrenmesi (Machine Learning) modeli geliştirilmemiştir**.
 
-## Layout
-- `data/raw/` – original zone CSVs (1, 2, 4, 5), never modified. Zone 3 was excluded (kept in `data/archive/excluded_zone_3/`).
-- `data/processed/` – `zone_X_cleaned.csv` (inputs, all valid rows; zones keep natural sizes: 9,531 / 11,929 / 12,676 / 11,814) and `zone_X_targets.csv` (future targets, 1:1 with the cleaned rows via `ts`).
-- `src/preprocessing/build_processed_datasets.py` – reproducible cleaning, quality flags, timestamp-based target calculation (no downsampling).
-- `src/{data,clustering,classification,regression}/`, `notebooks/`, `models/`, `app/` – empty, ready for new work.
-- `reports/` – `project_reset_report.md`, per-zone cleaning logs, `processing_summary.json`.
+## Proje Yapısı
+- `data/raw/` – Orijinal bölge CSV dosyaları (Bölge 1, 2, 4, 5); hiçbir şekilde değiştirilmez. Bölge 3 kapsam dışı bırakılarak `data/archive/excluded_zone_3/` dizinine arşivlenmiştir.
+- `data/processed/` – İlk işlenmiş veri setleri (`zone_X_cleaned.csv`) ve gelecek hedef dosyaları (`zone_X_targets.csv`, kaynak veriyle `ts` üzerinden 1:1 hizalı). Bölgeler doğal satır sayılarını korur: Bölge 1 (`9.531`), Bölge 2 (`11.929`), Bölge 4 (`12.676`), Bölge 5 (`11.814`).
+- `data/processed/cleaned/` – Veri temizleme ve kalite bayrakları uygulanmış nihai temiz veri setleri (`zone_{1,2,4,5}_cleaned.csv`).
+- `src/preprocessing/` – Tekrarlanabilir veri hazırlama (`build_processed_datasets.py`) ve temizleme (`clean_processed_datasets.py`) betikleri.
+- `src/data/` – Veri kalite analizi (`analyze_data_quality.py`) ve EDA Aşama 1–3 (`eda_phase_1.py`, `eda_phase_2.py`, `eda_phase_3.py`) betikleri.
+- `notebooks/` – Türkçe açıklamalı ve çalıştırılmış Jupyter Notebook'lar (`01_descriptive_statistics.ipynb`, `02_distribution_analysis.ipynb`, `03_correlation_analysis.ipynb`).
+- `src/{clustering,classification,regression}/`, `models/`, `app/` – Yeni modelleme aşaması için hazır, boş dizinler.
+- `reports/` – Proje sıfırlama, veri kalitesi, temizleme ve EDA Aşama 1–3 raporları ile `figures/` altındaki tüm grafikler.
 
-## Rules for modelling
-- X = columns of `zone_X_cleaned.csv` only (past/current information). y = columns from `zone_X_targets.csv`.
-- 24 h targets use real timestamps (tolerance ±10 min, `target_ts_24h` gives the matched time); NaN means no valid future observation.
-- Never use `legacy_*` columns as features; do not train on `irrigation_min_next_24h_UNVERIFIED` until verified.
-- Split chronologically (train earlier, test later) with a >= 24 h buffer; never shuffle.
+## Modelleme İçin Temel Kurallar
+- Girdi matrisi `X` yalnızca `data/processed/cleaned/zone_X_cleaned.csv` içindeki (geçmiş/anlık) bilgileri içermelidir; hedef vektörü `y` ise `zone_X_targets.csv` dosyasından alınmalıdır.
+- 24 saatlik hedefler gerçek zaman damgalarına (Timestamp) göre hesaplanır (tolerans ±10 dakika; eşleşen gerçek zaman `target_ts_24h` sütunundadır). Geçerli gelecek gözlemi yoksa hedef `NaN` bırakılır.
+- `legacy_*` sütunları kesinlikle girdi veya hedef olarak kullanılmamalıdır; `irrigation_min_next_24h_UNVERIFIED` ise doğrulanmadan model eğitiminde kullanılmamalıdır.
+- Eğitim/test ayrımı kronolojik yapılmalı, arada en az 24 saat tampon (buffer) bırakılmalı ve zaman serisi rastgele karıştırılmamalıdır.
 
-Rebuild: `python src/preprocessing/build_processed_datasets.py`; test: `pytest tests`.
+Doğrulama testlerini çalıştırmak için: `pytest tests`

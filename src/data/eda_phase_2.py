@@ -18,15 +18,15 @@ OUT_FIG.mkdir(parents=True, exist_ok=True)
 
 ZONES = [1, 2, 4, 5]
 VARS = [
-    ("soil_moisture", "Soil Moisture (%)"),
-    ("soil_temperature_0-7cm", "Soil Temp 0-7cm (°C)"),
-    ("soil_temperature_7-18cm", "Soil Temp 7-18cm (°C)"),
+    ("soil_moisture", "Toprak Nemi (%)"),
+    ("soil_temperature_0-7cm", "Toprak Sıcaklığı 0-7 cm (°C)"),
+    ("soil_temperature_7-18cm", "Toprak Sıcaklığı 7-18 cm (°C)"),
     ("ec", "EC (µS/cm*)"),
     ("ph", "pH"),
-    ("weather_temp", "Air Temp (°C)"),
-    ("weather_humidity", "Humidity (%)"),
-    ("weather_rain", "Rainfall (raw units)"),
-    ("irrigation_duration_minutes", "Irrigation Duration (min)"),
+    ("weather_temp", "Hava Sıcaklığı (°C)"),
+    ("weather_humidity", "Bağıl Nem (%)"),
+    ("weather_rain", "Yağış (ham birim)"),
+    ("irrigation_duration_minutes", "Sulama Süresi (dk)"),
 ]
 VAR_NAMES = [v[0] for v in VARS]
 
@@ -106,8 +106,8 @@ def main():
 
     # ---------- Visualizations ----------
     sns.set_theme(style="whitegrid")
-    all_df = pd.concat([df.assign(Zone=f"Zone {z}") for z, df in dfs.items()], ignore_index=True)
-    order = [f"Zone {z}" for z in ZONES]
+    all_df = pd.concat([df.assign(Zone=f"Bölge {z}") for z, df in dfs.items()], ignore_index=True)
+    order = [f"Bölge {z}" for z in ZONES]
 
     # 1. Per-zone Histogram + KDE grids
     for z, df in dfs.items():
@@ -117,15 +117,15 @@ def main():
             if col in ("weather_rain", "irrigation_duration_minutes"):
                 ax.hist(s, bins=30, color="steelblue", edgecolor="black", alpha=0.7)
                 ax.set_yscale("log")
-                ax.set_ylabel("Count (log scale)")
+                ax.set_ylabel("Gözlem Sayısı (log ölçek)")
             else:
                 sns.histplot(s, bins=35, kde=True, stat="density", ax=ax, color="steelblue", alpha=0.55)
-                ax.set_ylabel("Density")
+                ax.set_ylabel("Yoğunluk (Density)")
             sk = dist_df.loc[(dist_df.zone == z) & (dist_df.variable == col), "skewness"].values[0]
             ku = dist_df.loc[(dist_df.zone == z) & (dist_df.variable == col), "excess_kurtosis"].values[0]
             ax.set_title(f"{label}\n(n={len(s):,}, skew={sk:.2f}, kurt={ku:.2f})", fontsize=9)
             ax.set_xlabel("")
-        fig.suptitle(f"Phase 2 – Zone {z}: Histograms & KDEs (log-y for zero-inflated variables)", fontsize=13)
+        fig.suptitle(f"Aşama 2 – Bölge {z}: Histogram ve KDE Grafikleri (Sıfır Yığılmalı Değişkenler Log-Y)", fontsize=13)
         fig.tight_layout()
         fig.savefig(OUT_FIG / f"hist_kde_zone_{z}.png", dpi=120)
         plt.close(fig)
@@ -136,12 +136,12 @@ def main():
     for ax, (col, label) in zip(axes.ravel(), cont_vars):
         for z in ZONES:
             s = dfs[z][col].dropna()
-            sns.kdeplot(s, ax=ax, label=f"Z{z} (n={len(s):,})", linewidth=1.6)
+            sns.kdeplot(s, ax=ax, label=f"B{z} (n={len(s):,})", linewidth=1.6)
         ax.set_title(label, fontsize=10)
         ax.set_xlabel("")
         ax.legend(fontsize=7)
     axes.ravel()[-1].axis("off")
-    fig.suptitle("Phase 2 – Cross-Zone KDE Comparison (Valid Observations Only)", fontsize=13)
+    fig.suptitle("Aşama 2 – Bölgeler Arası KDE Karşılaştırması (Yalnızca Geçerli Gözlemler)", fontsize=13)
     fig.tight_layout()
     fig.savefig(OUT_FIG / "kde_comparison_by_feature.png", dpi=120)
     plt.close(fig)
@@ -154,27 +154,27 @@ def main():
         ax.set_title(label, fontsize=10)
         ax.set_xlabel("")
         ax.set_ylabel("")
-    fig.suptitle("Phase 2 – Cross-Zone Boxplots (All Extreme Values Preserved)", fontsize=13)
+    fig.suptitle("Aşama 2 – Bölgeler Arası Kutu Grafikleri (Tüm Uç Değerler Korunmuştur)", fontsize=13)
     fig.tight_layout()
     fig.savefig(OUT_FIG / "boxplots_by_feature.png", dpi=120)
     plt.close(fig)
 
     # 4. Zero-inflated variables: Rain & Irrigation (Full log-y vs Positive-only)
     fig, axes = plt.subplots(2, 2, figsize=(13, 8))
-    for r, (col, label) in enumerate([("weather_rain", "Rainfall (raw units)"), ("irrigation_duration_minutes", "Irrigation Duration (min)")]):
+    for r, (col, label) in enumerate([("weather_rain", "Yağış (ham birim)"), ("irrigation_duration_minutes", "Sulama Süresi (dk)")]):
         for z in ZONES:
             s = dfs[z][col].dropna()
             axes[r, 0].hist(s, bins=25, alpha=0.45, label=f"Z{z}")
             pos = s[s > 0]
             axes[r, 1].hist(pos, bins=20, alpha=0.45, density=True, label=f"Z{z} (n={len(pos):,})")
         axes[r, 0].set_yscale("log")
-        axes[r, 0].set_title(f"{label} – Full Distribution (Log Y-Scale)")
-        axes[r, 0].set_ylabel("Count (log)")
+        axes[r, 0].set_title(f"{label} – Tüm Dağılım (Log Y-Ölçeği)")
+        axes[r, 0].set_ylabel("Gözlem Sayısı (log)")
         axes[r, 0].legend(fontsize=8)
-        axes[r, 1].set_title(f"{label} – Active/Positive Events Only (> 0)")
-        axes[r, 1].set_ylabel("Density")
+        axes[r, 1].set_title(f"{label} – Yalnızca Pozitif Olaylar (> 0)")
+        axes[r, 1].set_ylabel("Yoğunluk (Density)")
         axes[r, 1].legend(fontsize=8)
-    fig.suptitle("Phase 2 – Zero-Inflated Variables: Full vs Positive-Only Distributions", fontsize=13)
+    fig.suptitle("Aşama 2 – Sıfır Yığılmalı Değişkenler: Tüm Dağılım ve Pozitif Olaylar", fontsize=13)
     fig.tight_layout()
     fig.savefig(OUT_FIG / "zero_inflated_distributions.png", dpi=120)
     plt.close(fig)
