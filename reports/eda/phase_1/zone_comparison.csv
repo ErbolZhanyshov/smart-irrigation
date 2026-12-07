@@ -1,0 +1,5 @@
+zone,sm_valid_n,avg_soil_moisture,median_soil_moisture,ec_valid_n,avg_ec,ph_valid_n,avg_ph,temp_valid_n,avg_air_temp_shared,avg_soil_temp_0_7_shared,avg_rain_shared,rain_events_n,avg_irr_duration_all_min,irr_events_n,total_irr_minutes,avg_irr_when_active_min
+Zone 1,9531,32.44,23.0,9531,236.0,9531,6.22,9531,26.58,29.15,0.036,792,0.316,347,3012,8.68
+Zone 2,11929,25.51,19.0,8002,129.22,11929,6.17,11929,24.19,26.34,0.0458,1161,0.441,610,5262,8.63
+Zone 4,12676,76.73,80.0,12676,260.29,12676,6.64,12676,25.59,27.97,0.0325,962,0.723,1060,9163,8.64
+Zone 5,11373,56.19,67.0,9457,262.76,11781,4.99,11814,24.0,26.11,0.0474,1226,0.136,228,1607,7.05
