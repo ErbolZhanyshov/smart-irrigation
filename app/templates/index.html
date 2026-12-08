@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akıllı Sulama Sistemi – Veri Madenciliği &amp; EDA Paneli</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body data-initial-section="{{ initial_section | default('home') }}" data-initial-phase="{{ initial_phase | default('overview') }}">
+
+<div class="app-shell">
+    <!-- Mobil Üst Çubuk -->
+    <header class="mobile-header">
+        <button id="sidebar-toggle" class="icon-btn" aria-label="Menüyü Aç/Kapat">☰</button>
+        <div class="brand-text">AKILLI<span>SULAMA</span></div>
+    </header>
+
+    <!-- Sol Sidebar Navigasyon -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-badge">🌱</div>
+            <div>
+                <div class="brand-text">AKILLI<span>SULAMA</span></div>
+                <div class="brand-sub">Veri Madenciliği Projesi</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-group-label">MENÜ</div>
+            <button class="nav-item active" data-section="home">
+                <span class="nav-icon">🏠</span>
+                <span>Ana Sayfa</span>
+            </button>
+            <button class="nav-item" data-section="eda">
+                <span class="nav-icon">📊</span>
+                <span>EDA (Keşifsel Veri Analizi)</span>
+            </button>
+
+            <div class="nav-group-label eda-sub-label">EDA AŞAMALARI</div>
+            <div class="sidebar-subnav" id="sidebar-eda-subnav">
+                <button class="subnav-item active" data-phase="overview">Genel Bakış</button>
+                <button class="subnav-item" data-phase="phase1">Phase 1 – Betimsel Analiz</button>
+                <button class="subnav-item" data-phase="phase2">Phase 2 – Dağılım Analizi</button>
+                <button class="subnav-item" data-phase="phase3">Phase 3 – Korelasyon Analizi</button>
+                <button class="subnav-item" data-phase="phase4">Phase 4 – Zamansal Analiz</button>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status-pill"><span class="dot"></span> Aktif Bölgeler: 1, 2, 4, 5</div>
+            <div class="status-note">Bölge 3 arşivlenmiştir • ML eğitimi sonraki aşama</div>
+        </div>
+    </aside>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="main-content">
+
+        <!-- ANA SAYFA BÖLÜMÜ -->
+        <section id="section-home" class="page-section">
+            <div class="hero-card">
+                <span class="badge">HASSAS TARIM &amp; VERİ MADENCİLİĞİ</span>
+                <h1>Akıllı Sulama Sistemi</h1>
+                <p class="hero-desc">
+                    Dört tarımsal sulama bölgesinden (Bölge 1, 2, 4 ve 5) toplanan zaman serisi sensör,
+                    toprak kimyası (EC, pH), sulama aktüatörü ve meteoroloji verilerinin bilimsel temizlik,
+                    kalite kontrol ve Keşifsel Veri Analizi (EDA) sunum platformu.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" id="btn-go-eda">EDA Sunumunu Aç →</button>
+                    <button class="btn btn-outline" id="btn-go-quality">Veri Kalitesi &amp; Eksik Değerler</button>
+                </div>
+            </div>
+
+            <div class="kpi-grid" id="home-kpis">
+                <div class="kpi-card">
+                    <div class="kpi-value" id="home-total-rows">-</div>
+                    <div class="kpi-label">Toplam Temiz Gözlem</div>
+                    <div class="kpi-sub">4 Aktif Bölge (Doğal Satır Sayıları)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="home-total-cols">-</div>
+                    <div class="kpi-label">Özellik &amp; Kalite Sütunu</div>
+                    <div class="kpi-sub">Toprak, Hava, Sulama, Zaman &amp; Bayraklar</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value">4 Aşama</div>
+                    <div class="kpi-label">Tamamlanan EDA Fazı</div>
+                    <div class="kpi-sub">Betimsel, Dağılım, Korelasyon, Zamansal</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value">24 Saat</div>
+                    <div class="kpi-label">Hedef Ufku (±10 dk)</div>
+                    <div class="kpi-sub">Gerçek Zaman Damgası Eşleştirmeli</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Hızlı Aşama Geçişi</h2>
+                <p class="muted">Sunum sırasında incelemek istediğiniz Keşifsel Veri Analizi aşamasını doğrudan seçebilirsiniz:</p>
+                <div class="phase-cards-grid">
+                    <div class="phase-launch-card" data-launch-phase="overview">
+                        <span class="phase-tag">BAŞLANGIÇ</span>
+                        <h3>Genel Bakış &amp; Veri Kalitesi</h3>
+                        <p>Veri seti künyesi, 5 kategoride sütun açıklamaları, Bölge 3'ün neden çıkarıldığı ve temizleme bulguları.</p>
+                    </div>
+                    <div class="phase-launch-card" data-launch-phase="phase1">
+                        <span class="phase-tag">PHASE 1</span>
+                        <h3>Betimsel İstatistiksel Analiz</h3>
+                        <p>Ortalama, medyan, std, Q1–Q3 ve 4 bölgenin toprak nemi, EC, pH, sıcaklık, yağış ve sulama karşılaştırmaları.</p>
+                    </div>
+                    <div class="phase-launch-card" data-launch-phase="phase2">
+                        <span class="phase-tag">PHASE 2</span>
+                        <h3>Dağılım Analizi</h3>
+                        <p>Bölge ve özellik seçimiyle histogramlar, KDE eğrileri, kutu özeti, çarpıklık, basıklık ve sıfır yığılması.</p>
+                    </div>
+                    <div class="phase-launch-card" data-launch-phase="phase3">
+                        <span class="phase-tag">PHASE 3</span>
+                        <h3>Korelasyon Analizi</h3>
+                        <p>Bölge ve yöntem (Pearson / Spearman) seçmeli kare korelasyon matrisleri ve toprak nemi ilişkileri.</p>
+                    </div>
+                    <div class="phase-launch-card" data-launch-phase="phase4">
+                        <span class="phase-tag">PHASE 4</span>
+                        <h3>Zamansal Analiz</h3>
+                        <p>Zaman serisi seyri, saatlik/haftalık eğilimler, sulama/yağış olay tepkisi ve gerçek zamanlı gecikme analizi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EDA ANA BÖLÜMÜ (TEK SEFERDE YALNIZCA SEÇİLİ PHASE GÖSTERİLİR) -->
+        <section id="section-eda" class="page-section hidden">
+            <div class="eda-header">
+                <div>
+                    <span class="badge">KEŞİFSEL VERİ ANALİZİ (EDA)</span>
+                    <h1 id="eda-main-title">Genel Bakış – Veri Setini Tanıyalım</h1>
+                </div>
+                <div class="phase-tabs" role="tablist" aria-label="EDA Aşamaları">
+                    <button class="phase-tab active" data-phase="overview">Genel Bakış</button>
+                    <button class="phase-tab" data-phase="phase1">Phase 1 – Betimsel</button>
+                    <button class="phase-tab" data-phase="phase2">Phase 2 – Dağılım</button>
+                    <button class="phase-tab" data-phase="phase3">Phase 3 – Korelasyon</button>
+                    <button class="phase-tab" data-phase="phase4">Phase 4 – Zamansal</button>
+                </div>
+            </div>
+
+            <!-- PHASE 0: GENEL BAKIŞ -->
+            <div id="eda-panel-overview" class="eda-panel">
+                <div class="card">
+                    <h2>1. Veri Setinin Genel Bilgileri</h2>
+                    <div class="info-list" id="ov-general-info">Yükleniyor...</div>
+                </div>
+
+                <div class="card">
+                    <h2>2. Veri Setinin Boyutu ve Kapsamı</h2>
+                    <div class="kpi-grid" id="ov-size-kpis"></div>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ov-zones-table">
+                            <thead>
+                                <tr>
+                                    <th>Bölge</th>
+                                    <th>Kayıt Sayısı</th>
+                                    <th>Sütun</th>
+                                    <th>Başlangıç Tarihi</th>
+                                    <th>Bitiş Tarihi</th>
+                                    <th>Aktif Gün</th>
+                                    <th>10 dk Aralık (%)</th>
+                                    <th>&gt;30 dk Boşluk</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="callout callout-info" id="ov-zone3-note"></div>
+                </div>
+
+                <div class="card">
+                    <h2>3. Veri Setinin Özellikleri (Sütun Kataloğu)</h2>
+                    <p class="muted">Ham ve işlenmiş dosyalardaki sütun adları korunmuştur; aşağıda her kategorideki değişkenlerin Türkçe açıklamaları sunulmaktadır.</p>
+                    <div id="ov-feature-catalog" class="catalog-grid"></div>
+                </div>
+
+                <div class="card" id="ov-quality-section">
+                    <h2>4. Veri Kalitesi, Eksik ve Şüpheli Değerler</h2>
+                    <p class="muted">
+                        <strong>Temel İlke:</strong> Eksik değerler (<code>NaN</code>) hiçbir zaman sıfır olarak kabul edilmemiş ve tüm eksik veriler doldurulmamıştır.
+                        Şüpheli değerler otomatik olarak silinmemiş; kanıtlanan sensör arızaları <code>NaN</code> yapılmış, makul uç/sıfır gözlemler ise kalite bayraklarıyla korunmuştur.
+                    </p>
+                    <div class="kpi-grid" id="ov-quality-highlights"></div>
+
+                    <div class="two-col">
+                        <div class="chart-box">
+                            <h3>Eksik Değer Oranları (%) – Temizlenmiş Veri Setleri</h3>
+                            <div class="canvas-wrap"><canvas id="chart-ov-missing"></canvas></div>
+                            <p class="chart-note">Bölge 1 ve Bölge 4'te sensör sütunlarında eksik değer bulunmamaktadır (%0).</p>
+                        </div>
+                        <div class="chart-box">
+                            <h3>Zaman Damgası Boşlukları (&gt;30 dk ve &gt;24 saat)</h3>
+                            <div class="canvas-wrap"><canvas id="chart-ov-gaps"></canvas></div>
+                            <p class="chart-note">Nominal 10 dk örneklemeye karşın her bölgede 389–777 adet &gt;30 dk veri kesintisi vardır.</p>
+                        </div>
+                    </div>
+
+                    <h3>Temizleme ve Kalite Bayrağı Özeti</h3>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ov-flags-table">
+                            <thead>
+                                <tr>
+                                    <th>Bölge</th>
+                                    <th>EC Hatalı (NaN)</th>
+                                    <th>EC Korunan Şüpheli (0)</th>
+                                    <th>pH Hatalı (NaN)</th>
+                                    <th>pH Enterpole (≤30 dk)</th>
+                                    <th>pH Korunan Şüpheli</th>
+                                    <th>Nem Hatalı (NaN)</th>
+                                    <th>Nem Korunan (0,0)</th>
+                                    <th>Uzun Boşluk Bayrağı</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <details class="code-box">
+                        <summary>Örnek Kod: Eksik Değer Kontrolü ve 24 Saatlik Hedef Eşleştirme</summary>
+                        <pre><code># Eksik değerlerin sıfır sayılmadan kontrolü
+missing_pct = (df.isna().sum() / len(df) * 100).round(3)
+
+# 24 saat sonraki hedefin gerçek zaman damgası üzerinden (±10 dk) bulunması
+target_time = ts_current + pd.Timedelta("24h")
+# 144 satır kaydırma yerine gerçek zaman penceresi [t+24h-10m, t+24h+10m] kullanılır.</code></pre>
+                    </details>
+                </div>
+            </div>
+
+            <!-- PHASE 1: BETİMSEL İSTATİSTİKSEL ANALİZ -->
+            <div id="eda-panel-phase1" class="eda-panel hidden">
+                <div class="phase-meta-grid">
+                    <div class="meta-card"><strong>Analizin Amacı:</strong> Dört aktif bölgenin merkezi eğilim, yayılım ve çeyreklik istatistiklerini karşılaştırmak.</div>
+                    <div class="meta-card"><strong>Kullanılan Yöntem:</strong> Yalnızca geçerli (<code>NaN</code> olmayan) gözlemler üzerinden Count, Mean, Median, Std, Min, Q1, Q3 ve Max hesaplaması.</div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Toprak Nemi: Ortalama vs Medyan (%)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p1-sm"></canvas></div>
+                        <p class="chart-note"><strong>Bulgu:</strong> Bölge 4 en nemli bölgedir (Ort. %76,73, Medyan %80,0). Bölge 1 ve 2 sağa çarpıktır (Ort. &gt; Medyan); Bölge 5 ise sola çarpıktır (%56,19 &lt; %67,0).</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Ortalama EC ve Toprak pH Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p1-ec-ph"></canvas></div>
+                        <p class="chart-note"><strong>Bulgu:</strong> Bölge 5 en asidik pH'a sahiptir (4,99). Bölge 2 EC ortalaması (129,22) sezon sonu düşüş/kesinti öncesi dönem nedeniyle düşüktür.</p>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Hava ve Toprak Sıcaklığı (Ortak Çevresel Kaynak, °C)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p1-temp"></canvas></div>
+                        <p class="chart-note"><strong>Bulgu:</strong> Eşleşen zaman damgalarında sıcaklıklar dört bölgede özdeştir; küçük farklar tarih kapsamından kaynaklanır.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Toplam Sulama Süresi (dk) ve Aktif Olay Sayısı</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p1-irr"></canvas></div>
+                        <p class="chart-note"><strong>Bulgu:</strong> Bölge 4 toplam 9.163 dk (1.060 kayıt) ile en çok sulanan bölgedir; Bölge 5 yalnızca 1.607 dk (228 kayıt) almıştır.</p>
+                    </div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3>Ortak Kaynaklı Yağış Ortalaması ve Yağışlı Kayıt Sayısı</h3>
+                    <div class="canvas-wrap-sm"><canvas id="chart-p1-rain"></canvas></div>
+                    <p class="chart-note"><strong>Bulgu:</strong> Yağış değerleri ortak hava kaynağından gelmektedir; kayıt başına ortalama 0,0325–0,0474 ham birim aralığındadır.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-flex">
+                        <h3>Bölge Bazında Ayrıntılı Betimsel İstatistikler</h3>
+                        <select id="p1-zone-filter" class="select-input">
+                            <option value="1">Bölge 1</option>
+                            <option value="2">Bölge 2</option>
+                            <option value="4">Bölge 4</option>
+                            <option value="5">Bölge 5</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table" id="p1-stats-table">
+                            <thead>
+                                <tr>
+                                    <th>Özellik</th>
+                                    <th>Geçerli N</th>
+                                    <th>Eksik (%)</th>
+                                    <th>Ortalama</th>
+                                    <th>Medyan</th>
+                                    <th>Std. Sapma</th>
+                                    <th>Min</th>
+                                    <th>Q1 (%25)</th>
+                                    <th>Q3 (%75)</th>
+                                    <th>Max</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <details class="code-box">
+                        <summary>Örnek Kod: Geçerli Gözlemlerle Betimsel İstatistik Hesaplama</summary>
+                        <pre><code>desc = df[MEASUREMENT_COLS].describe().T[["count", "mean", "50%", "std", "min", "25%", "75%", "max"]]
+# NaN değerler pandas .describe() içinde otomatik hariç tutulur, sıfır sayılmaz.</code></pre>
+                    </details>
+                    <div class="callout callout-success">
+                        <strong>Bilimsel Yorum:</strong> Bölgeler toprak nemi ve pH açısından belirgin biçimde ayrışmaktadır; buna karşılık hava ve toprak sıcaklığı verileri ortak istasyon/model kaynaklı olduğundan bölge farkı olarak yorumlanmamalıdır.
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 2: DAĞILIM ANALİZİ -->
+            <div id="eda-panel-phase2" class="eda-panel hidden">
+                <div class="phase-meta-grid">
+                    <div class="meta-card"><strong>Analizin Amacı:</strong> Değişkenlerin normallikten sapmasını, çarpıklık (Skewness), basıklık (Kurtosis), çok tepelilik ve sıfır yığılmasını incelemek.</div>
+                    <div class="meta-card"><strong>Kullanılan Yöntem:</strong> Seçili bölge ve özellik için dinamik Histogram, KDE yoğunluk eğrisi ve 5-sayılı Kutu Grafiği özeti.</div>
+                </div>
+
+                <div class="card filter-bar">
+                    <div class="filter-group">
+                        <label for="p2-zone-select">Bölge Seçimi:</label>
+                        <select id="p2-zone-select" class="select-input">
+                            <option value="1">Bölge 1</option>
+                            <option value="2">Bölge 2</option>
+                            <option value="4">Bölge 4</option>
+                            <option value="5">Bölge 5</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="p2-feature-select">Özellik Seçimi:</label>
+                        <select id="p2-feature-select" class="select-input">
+                            <option value="soil_moisture">Toprak Nemi (soil_moisture)</option>
+                            <option value="ec">EC (ec)</option>
+                            <option value="ph">pH (ph)</option>
+                            <option value="weather_temp">Hava Sıcaklığı (weather_temp)</option>
+                            <option value="soil_temperature_0-7cm">Toprak Sıcaklığı 0–7 cm</option>
+                            <option value="soil_temperature_7-18cm">Toprak Sıcaklığı 7–18 cm</option>
+                            <option value="weather_humidity">Bağıl Nem (weather_humidity)</option>
+                            <option value="weather_rain">Yağış (weather_rain)</option>
+                            <option value="irrigation_duration_minutes">Sulama Süresi (irrigation_duration_minutes)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" id="p2-feature-kpis"></div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3 id="p2-hist-title">Histogram ve Yoğunluk</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p2-hist"></canvas></div>
+                        <p class="chart-note" id="p2-hist-note"></p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="p2-box-title">Bölgeler Arası Kutu Özeti (Min / Q1 / Medyan / Q3 / Max)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p2-box"></canvas></div>
+                        <p class="chart-note">Tüm uç değerler korunmuştur; eksik değerler hesaplamaya dahil edilmemiştir.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Sıfır Yığılmalı (Zero-Inflated) Değişkenlerin Doğrulaması</h3>
+                    <p class="muted">Sulama süresi gözlemlerin <strong>%91,6–98,1</strong>'inde, yağış ise <strong>%89,6–92,4</strong>'ünde tam sıfır değerini almaktadır. Bu sıfırlar hata değil, "sulama kapalı" / "yağış yok" durumlarıdır.</p>
+                    <div class="table-wrap">
+                        <table class="data-table" id="p2-zero-table">
+                            <thead>
+                                <tr>
+                                    <th>Bölge</th>
+                                    <th>Sulama Süresi = 0 Oranı (%)</th>
+                                    <th>Yağış = 0 Oranı (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Seçili Bölge – Çarpıklık, Fazlalık Basıklığı ve Dağılım Şekli</h3>
+                    <div class="table-wrap">
+                        <table class="data-table" id="p2-dist-table">
+                            <thead>
+                                <tr>
+                                    <th>Değişken</th>
+                                    <th>Geçerli N</th>
+                                    <th>Eksik (%)</th>
+                                    <th>Çarpıklık (Skew)</th>
+                                    <th>Fazlalık Basıklığı (Kurt)</th>
+                                    <th>KDE Tepe</th>
+                                    <th>Dağılım Şekli</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="callout callout-success">
+                        <strong>Bilimsel Yorum:</strong> Hava sıcaklığı ve yüzey toprak sıcaklığı yaklaşık simetriktir. Derin toprak sıcaklığı (7–18 cm) güçlü sola çarpık, yağış ve sulama ise aşırı sağa çarpıktır. Toprak nemi Bölge 1, 2 ve 4'te iki tepeli (bimodal) yapı sergiler; bu nedenle normallik varsayan parametrik yöntemler yerine rank tabanlı veya dönüşümlü yöntemler tercih edilmelidir.
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 3: KORELASYON ANALİZİ -->
+            <div id="eda-panel-phase3" class="eda-panel hidden">
+                <div class="phase-meta-grid">
+                    <div class="meta-card"><strong>Analizin Amacı:</strong> Değişkenler arasındaki eş zamanlı doğrusal (Pearson) ve monoton (Spearman) ilişkileri -1 ile +1 aralığında incelemek.</div>
+                    <div class="meta-card"><strong>Kullanılan Yöntem:</strong> İkili tam gözlemler (pairwise complete) üzerinden Pearson <em>r</em> ve Spearman <em>ρ</em> matrisleri. <em>Korelasyon nedensellik değildir.</em></div>
+                </div>
+
+                <div class="card filter-bar">
+                    <div class="filter-group">
+                        <label for="p3-zone-select">1. Bölge Seçimi:</label>
+                        <select id="p3-zone-select" class="select-input">
+                            <option value="1">Bölge 1</option>
+                            <option value="2">Bölge 2</option>
+                            <option value="4">Bölge 4</option>
+                            <option value="5">Bölge 5</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="p3-method-select">2. Korelasyon Yöntemi:</label>
+                        <select id="p3-method-select" class="select-input">
+                            <option value="pearson">Pearson (Doğrusal r)</option>
+                            <option value="spearman">Spearman (Monoton ρ)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 id="p3-matrix-title">Korelasyon Matrisi</h3>
+                    <p class="muted">Alt üçgen görünümlü kare matris; renk skalası <strong>-1,0 (kırmızı/soğuk)</strong> ile <strong>+1,0 (yeşil/sıcak)</strong> arasındadır. Hücrelerin üzerine gelerek ikili gözlem sayısını (N) görebilirsiniz.</p>
+                    <div id="p3-heatmap-container" class="heatmap-container"></div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Seçili Bölgede Toprak Nemi Korelasyonları (Pearson vs Spearman)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p3-sm-bar"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3>Önemli İlişkilerin Bilimsel Açıklaması</h3>
+                        <ul class="bullet-list">
+                            <li><strong>Toprak Nemi – EC:</strong> Tüm bölgelerde en güçlü pozitif ilişki (<em>r</em> = +0,57 ile +0,94). Islak toprakta iyon iletimi ve prob teması artar; gübreleme de tuzluluk ve nemi birlikte artırabilir.</li>
+                            <li><strong>Toprak Nemi – pH:</strong> Bölge 1 (+0,85) ve Bölge 2'de (+0,77) güçlü pozitif; Bölge 4'te doygunluk nedeniyle zayıf negatiftir (−0,18).</li>
+                            <li><strong>Toprak Nemi – Sulama &amp; Yağış:</strong> Eş zamanlı ilişki zayıftır (yağış <em>r</em> ≈ 0; sulama <em>r</em> = +0,10 ile +0,29), çünkü sıfır yığılması yüksektir ve nem artışı olaydan <em>sonra</em> (gecikmeli) gerçekleşir.</li>
+                            <li><strong>Toprak Nemi – Hava/Toprak Sıcaklığı:</strong> Bölge 2'de 7–18 cm sıcaklıkta Pearson (<em>r</em> = −0,79) ile Spearman (<em>ρ</em> = −0,18) arasında büyük fark vardır; ilkbahar soğuk kuyruğu doğrusal eğimi yapay olarak büyütmektedir.</li>
+                            <li><strong>Toprak Nemi – Hava Nemi:</strong> Negatif eş zamanlı ilişki (<em>r</em> = −0,04 ile −0,38) gün içi döngüyü yansıtır.</li>
+                            <li><strong>Hava Sıcaklığı – Toprak Sıcaklığı:</strong> Güçlü pozitif ilişki (<em>r</em> ≈ +0,94), ancak her iki sütun da bölgeler arasında <strong>ortak kaynaktan</strong> gelmektedir.</li>
+                        </ul>
+                        <details class="code-box">
+                            <summary>Örnek Kod: Pearson ve Spearman Korelasyonu</summary>
+                            <pre><code>pearson_mat = df[FEATURES].corr(method="pearson")
+spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 4: ZAMANSAL ANALİZ -->
+            <div id="eda-panel-phase4" class="eda-panel hidden">
+                <div class="phase-meta-grid">
+                    <div class="meta-card"><strong>Analizin Amacı:</strong> Toprak neminin zaman içindeki değişimini, günlük/haftalık örüntüleri, sulama/yağış olay tepkilerini ve gecikmeli ilişkileri incelemek.</div>
+                    <div class="meta-card"><strong>Kullanılan Yöntem:</strong> Gerçek zaman damgası (<code>ts - τ</code>) eşleştirmesi; uzun boşluklar birleştirilmez ve 10 dk satır sayısı saat varsayılmaz.</div>
+                </div>
+
+                <div class="card filter-bar">
+                    <div class="filter-group">
+                        <label for="p4-zone-select">Bölge Seçimi:</label>
+                        <select id="p4-zone-select" class="select-input">
+                            <option value="1">Bölge 1</option>
+                            <option value="2">Bölge 2</option>
+                            <option value="4" selected>Bölge 4</option>
+                            <option value="5">Bölge 5</option>
+                        </select>
+                    </div>
+                    <div class="muted" id="p4-zone-summary-badge">Seçili bölge için gerçek zamanlı zamansal profil</div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3 id="p4-ts-title">Günlük Ortalama Toprak Nemi Zaman Serisi (Boş Günler Kesiktir)</h3>
+                    <div class="canvas-wrap"><canvas id="chart-p4-timeseries"></canvas></div>
+                    <p class="chart-note">Veri bulunmayan takvim günleri <code>null</code> bırakılmıştır; uzun veri boşlukları çizgiyle yapay olarak birleştirilmemiştir.</p>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Gün İçi Saatlik Nem Profili (0–23 Saat)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p4-hourly"></canvas></div>
+                        <p class="chart-note">Nem genellikle 06:00 ve 12:00–16:00 sulama saatlerinde yükselir.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Haftalık Ortalama Toprak Nemi Eğilimi</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p4-weekly"></canvas></div>
+                        <p class="chart-note">Mevsimsel kuruma ve ıslanma dönemlerini gösterir.</p>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Sulama Öncesi ve Sonrası Toprak Nemi Değişimi (Δ % puan)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p4-irr-event"></canvas></div>
+                        <p class="chart-note" id="p4-irr-note"></p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Yağış Öncesi ve Sonrası Toprak Nemi Değişimi (Δ % puan)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p4-rain-event"></canvas></div>
+                        <p class="chart-note">Yalnızca olay başlangıcında ve hedef dakikada gerçek zaman eşleşmesi bulunan (boşluksuz) olaylar dahildir.</p>
+                    </div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3>Gecikmeli Korelasyon Analizi (Lag Analysis – Spearman ρ)</h3>
+                    <div class="canvas-wrap"><canvas id="chart-p4-lag"></canvas></div>
+                    <div class="callout callout-success" id="p4-zone-interpretation"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="/static/js/eda.js"></script>
+</body>
+</html>
