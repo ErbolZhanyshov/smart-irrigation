@@ -32,10 +32,13 @@ function showMlPage(page = "overview") {
 /* ---------------- 1. ML Overview ---------------- */
 async function loadMlOverview() {
     if (mlState.overviewLoaded) return;
-    const res = await fetch("/api/ml/overview");
-    const d = await res.json();
+    const objEl = document.getElementById("ml-ov-objective");
+    try {
+        const res = await fetch("/api/ml/overview");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
 
-    document.getElementById("ml-ov-objective").innerHTML = `
+        objEl.innerHTML = `
         <div class="info-row"><strong>Project Objective</strong><span>${d.project_objective}</span></div>
         <div class="info-row"><strong>Primary Target</strong><span><code>${d.prediction_target.primary}</code> (${d.prediction_target.horizon})</span></div>
         <div class="info-row"><strong>Secondary Target (Future)</strong><span><code>${d.prediction_target.secondary_future}</code></span></div>
@@ -43,62 +46,72 @@ async function loadMlOverview() {
         <div class="info-row"><strong>Linear Regression (OLS)</strong><span>${d.linear_regression_explanation}</span></div>
     `;
 
-    document.getElementById("ml-ov-workflow").innerHTML = d.workflow
-        .map(
-            (w) => `
+        document.getElementById("ml-ov-workflow").innerHTML = d.workflow
+            .map(
+                (w) => `
         <div class="ml-workflow-step">
             <span class="step-num">Step ${w.step}</span>
             <h4>${w.name}</h4>
             <p class="muted" style="font-size:13px; margin-top:4px;">${w.description}</p>
         </div>`
-        )
-        .join("");
+            )
+            .join("");
 
-    document.getElementById("ml-ov-test-notice").innerHTML =
-        `<strong>Test Set Status:</strong> ${d.split_info.test_set_status} (${d.split_info.strategy})`;
+        document.getElementById("ml-ov-test-notice").innerHTML =
+            `<strong>Test Set Status:</strong> ${d.split_info.test_set_status} (${d.split_info.strategy})`;
 
-    document.getElementById("ml-ov-kpis").innerHTML = `
+        document.getElementById("ml-ov-kpis").innerHTML = `
         <div class="kpi-card"><div class="kpi-value">${d.experiments_count}</div><div class="kpi-label">Saved Experiments</div><div class="kpi-sub">5 datasets × 2 EC modes</div></div>
         <div class="kpi-card"><div class="kpi-value">${d.split_info.combined_train_rows.toLocaleString("en-US")}</div><div class="kpi-label">Combined Train Rows</div><div class="kpi-sub">Chronological 70%</div></div>
         <div class="kpi-card"><div class="kpi-value">${d.split_info.combined_val_rows.toLocaleString("en-US")}</div><div class="kpi-label">Combined Val Rows</div><div class="kpi-sub">After 24h embargo</div></div>
     `;
 
-    document.getElementById("ml-ov-zones").innerHTML =
-        d.active_zones
-            .map((z) => `<div class="info-row"><strong>Zone ${z.zone}</strong><span>${z.crop}</span></div>`)
-            .join("") +
-        `<div class="info-row"><strong>Zone ${d.excluded_zone.zone} (Excluded)</strong><span>${d.excluded_zone.reason}</span></div>`;
+        document.getElementById("ml-ov-zones").innerHTML =
+            d.active_zones
+                .map((z) => `<div class="info-row"><strong>Zone ${z.zone}</strong><span>${z.crop}</span></div>`)
+                .join("") +
+            `<div class="info-row"><strong>Zone ${d.excluded_zone.zone} (Excluded)</strong><span>${d.excluded_zone.reason}</span></div>`;
 
-    document.getElementById("ml-ov-metrics").innerHTML = d.metrics_guide
-        .map((m) => `<div class="info-row"><strong>${m.metric} (${m.full_name})</strong><span>${m.description}</span></div>`)
-        .join("");
+        document.getElementById("ml-ov-metrics").innerHTML = d.metrics_guide
+            .map((m) => `<div class="info-row"><strong>${m.metric} (${m.full_name})</strong><span>${m.description}</span></div>`)
+            .join("");
 
-    mlState.overviewLoaded = true;
+        mlState.overviewLoaded = true;
+    } catch (err) {
+        objEl.innerHTML = `<div class="callout callout-warn">Unable to load ML overview data (${err.message}). Ensure the FastAPI server has been restarted with the latest Phase 6.1 routes.</div>`;
+    }
 }
 
 /* ---------------- 2. Linear Regression Dashboard ---------------- */
 async function loadLrDashboard(selectedExperiment = null) {
+    const tbody = document.querySelector("#ml-lr-table tbody");
     const url = selectedExperiment
         ? `/api/ml/linear-regression?experiment=${encodeURIComponent(selectedExperiment)}`
         : "/api/ml/linear-regression";
-    const res = await fetch(url);
-    const d = await res.json();
-    mlState.dashboardData = d;
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        if (!Array.isArray(d.experiments)) throw new Error("Invalid experiment payload");
+        mlState.dashboardData = d;
 
-    // Populate experiment selector once
-    const expSel = document.getElementById("ml-select-experiment");
-    if (expSel.options.length === 0) {
-        d.experiments.forEach((e) => {
-            const opt = document.createElement("option");
-            opt.value = e.experiment;
-            opt.textContent = `${e.experiment} (Val MAE=${e.val_mae.toFixed(2)}, R²=${e.val_r2.toFixed(2)})`;
-            expSel.appendChild(opt);
-        });
+        // Populate experiment selector once
+        const expSel = document.getElementById("ml-select-experiment");
+        if (expSel.options.length === 0) {
+            d.experiments.forEach((e) => {
+                const opt = document.createElement("option");
+                opt.value = e.experiment;
+                opt.textContent = `${e.experiment} (Val MAE=${e.val_mae.toFixed(2)}, R²=${e.val_r2.toFixed(2)})`;
+                expSel.appendChild(opt);
+            });
+        }
+        expSel.value = d.selected_experiment;
+
+        renderLrFilteredView();
+        renderLrDetailCharts(d);
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9"><div class="callout callout-warn">Failed to load Linear Regression results (${err.message}). Ensure the FastAPI server is running the updated app.</div></td></tr>`;
     }
-    expSel.value = d.selected_experiment;
-
-    renderLrFilteredView();
-    renderLrDetailCharts(d);
 }
 
 function getFilteredExperiments() {
@@ -114,9 +127,12 @@ function getFilteredExperiments() {
 function renderLrFilteredView() {
     const rows = getFilteredExperiments();
     const tbody = document.querySelector("#ml-lr-table tbody");
-    tbody.innerHTML = rows
-        .map(
-            (r) => `
+    if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="muted">No experiments match the selected filters.</td></tr>';
+    } else {
+        tbody.innerHTML = rows
+            .map(
+                (r) => `
         <tr>
             <td><code>${r.experiment}</code></td>
             <td>${r.train_rows.toLocaleString("en-US")}</td>
@@ -128,8 +144,9 @@ function renderLrFilteredView() {
             <td>${r.val_rmse.toFixed(4)}</td>
             <td>${r.val_r2.toFixed(4)}</td>
         </tr>`
-        )
-        .join("");
+            )
+            .join("");
+    }
 
     const sel = mlState.dashboardData?.selected_summary;
     const combWithEc = mlState.dashboardData?.experiments.find((e) => e.experiment === "combined_all_zones_with_ec");
@@ -392,6 +409,7 @@ async function handleManualPredictSubmit(e) {
             <div class="kpi-card"><div class="kpi-value">${data.ec_mode === "with_ec" ? "With EC" : "Without EC"}</div><div class="kpi-label">Model &amp; EC Mode</div><div class="kpi-sub"><code>${data.experiment}</code></div></div>
             <div class="kpi-card"><div class="kpi-value" style="font-size:18px;">${data.prediction_timestamp}</div><div class="kpi-label">Prediction Timestamp</div><div class="kpi-sub">Input time (t)</div></div>
             <div class="kpi-card"><div class="kpi-value" style="font-size:18px;">${data.target_timestamp_24h}</div><div class="kpi-label">Target Timestamp</div><div class="kpi-sub">24h horizon (t + 24h)</div></div>
+            <div class="kpi-card"><div class="kpi-value" style="font-size:18px;">${data.provided_historical_count} / ${data.provided_historical_count + data.imputed_historical_count}</div><div class="kpi-label">Historical Features Provided</div><div class="kpi-sub">${data.imputed_historical_count > 0 ? `${data.imputed_historical_count} training-median imputed` : "All historical features provided"}</div></div>
         `;
         resCard.classList.remove("hidden");
     } catch (_err) {
