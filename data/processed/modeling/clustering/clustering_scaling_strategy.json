@@ -1,0 +1,45 @@
+{
+  "note": "Scaling strategy for future K-Means experiments. Fit scalers only in Phase 6+.",
+  "standard_scaler_features": [
+    "soil_moisture",
+    "soil_temperature_0-7cm",
+    "soil_temperature_7-18cm",
+    "ph",
+    "ec",
+    "weather_temp",
+    "weather_humidity",
+    "weather_pressure",
+    "weather_wind_speed",
+    "weather_radiation"
+  ],
+  "robust_scaler_features": [
+    "weather_rain",
+    "irrigation_duration_minutes",
+    "irr_min_past_4h",
+    "rain_sum_past_24h"
+  ],
+  "already_bounded_cyclical_features": [
+    "hour_sin",
+    "hour_cos",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "excluded_columns": [
+    "ts",
+    "zone_id",
+    "target_sm_24h_point",
+    "target_sm_24h_mean",
+    "ec_flag",
+    "ph_flag",
+    "soil_moisture_flag",
+    "ec_zero_kept_flag",
+    "sm_zero_kept_flag",
+    "gap_prev_min",
+    "long_missing_period_flag"
+  ],
+  "datasets": {
+    "all_rows_with_ec": 45950,
+    "complete_with_ec": 25226,
+    "complete_without_ec": 30976
+  }
+}

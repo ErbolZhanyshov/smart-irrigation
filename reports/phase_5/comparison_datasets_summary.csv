@@ -1,0 +1,5 @@
+experiment,zones,n_features,train_rows,val_rows,test_rows,notes
+all_zones_with_ec,"1,2,4,5",50,26742,5167,5309,Includes EC (100% missing in Zone 2 val/test and Zone 5 test).
+all_zones_without_ec,"1,2,4,5",49,26742,5167,5309,Excludes EC so all zones have uniform sensor availability at test time.
+excl_zone4_with_ec,"1,2,5",50,19213,3694,3838,Excludes high-moisture/high-irrigation Zone 4 (zucchini).
+excl_zone4_without_ec,"1,2,5",49,19213,3694,3838,Excludes both Zone 4 and EC.

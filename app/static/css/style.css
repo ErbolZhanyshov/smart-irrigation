@@ -745,3 +745,168 @@ body {
         width: 90px;
     }
 }
+
+/* ---------------- Machine Learning & Manual Prediction ---------------- */
+.ml-subnav-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ml-subnav-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.ml-subnav-item.active {
+    background: rgba(140, 201, 166, 0.22);
+    color: var(--mint);
+    font-weight: 600;
+}
+
+.ml-tab {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ml-tab.active {
+    background: var(--forest);
+    color: #fff;
+    border-color: var(--forest);
+}
+
+.ml-workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.ml-workflow-step {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.ml-workflow-step .step-num {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 4px;
+}
+
+.ml-model-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.ml-model-selector .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.ml-model-selector select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+}
+
+.pred-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.pred-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.pred-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.pred-field .req {
+    color: #b91c1c;
+}
+
+.pred-field input {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+}
+
+.pred-field input:focus {
+    outline: none;
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(40, 86, 64, 0.14);
+}
+
+.field-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.pred-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+.pred-result-card {
+    margin-top: 18px;
+    border-left: 5px solid var(--sage);
+}
+
+.pred-result-main {
+    margin-top: 10px;
+}
+
+.pred-result-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--forest);
+}
+
+.pred-result-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+    .ml-workflow-grid {
+        grid-template-columns: 1fr;
+    }
+}

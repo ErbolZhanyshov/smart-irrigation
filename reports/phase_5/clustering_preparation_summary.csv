@@ -1,0 +1,6 @@
+zone_id,total_rows,complete_with_ec_rows,complete_with_ec_pct,complete_without_ec_rows,complete_without_ec_pct
+1,9531,6352,66.65,6352,66.65
+2,11929,4561,38.23,8406,70.47
+4,12676,8792,69.36,8792,69.36
+5,11814,5521,46.73,7426,62.86
+ALL,45950,25226,54.9,30976,67.41

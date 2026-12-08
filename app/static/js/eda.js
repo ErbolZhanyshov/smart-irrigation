@@ -47,6 +47,8 @@ function showSection(section, phase = "overview", scrollTarget = null) {
 
     if (section === "eda") {
         showPhase(phase, scrollTarget);
+    } else if (section === "ml") {
+        if (typeof showMlPage === "function") showMlPage(phase);
     } else {
         loadOverviewForHome();
     }

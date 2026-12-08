@@ -1,0 +1,18 @@
+{
+  "experiment": "combined_all_zones_with_ec",
+  "dataset": "combined_all_zones",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "train_rows": 26742,
+  "val_rows": 5167,
+  "n_input_features": 50,
+  "n_transformed_features": 52,
+  "val_ec_missing_pct": 30.52,
+  "train_mae": 2.8879,
+  "train_rmse": 4.5702,
+  "train_r2": 0.9691,
+  "val_mae": 5.2198,
+  "val_rmse": 7.9632,
+  "val_r2": 0.8965,
+  "intercept": 45.9304
+}

@@ -1,0 +1,66 @@
+feature_name,description,data_type,source_or_calculation,suitable_for_regression,suitable_for_clustering,leakage_or_quality_notes
+ts,Observation timestamp (UTC/local aligned 10-min grid),datetime64[ns],cleaned: ts,False,False,"Identifier only; used for chronological split and alignment, never as numeric feature."
+zone_id,"Active zone identifier (1, 2, 4, 5)",int64,metadata: zone_id,True,False,Included only in combined multi-zone regression; excluded from clustering.
+soil_moisture,Volumetric soil moisture (%),float64,cleaned: soil_moisture,True,True,Zone 5 has 441 NaNs (3.73%) from sensor outages; Zone 4 has 260 readings at 100% saturation.
+soil_temperature_0-7cm,Soil temperature at 0-7 cm depth (C),float64,cleaned: soil_temperature_0-7cm,True,True,Shared across zones at matching timestamps.
+soil_temperature_7-18cm,Soil temperature at 7-18 cm depth (C),float64,cleaned: soil_temperature_7-18cm,True,True,Shared across zones at matching timestamps.
+ec,Soil electrical conductivity (uS/cm),float64,cleaned: ec,True,True,"Substantial missingness in Zone 2 (32.9%, 100% of val/test) and Zone 5 (20.0%, 100% of test). Evaluated in with-EC vs without-EC comparisons."
+ph,Soil pH,float64,cleaned: ph,True,True,Zone 5 has 33 NaNs (0.28%) and 12 flagged low-pH fertigation readings (ph_flag=3).
+weather_temp,Air temperature (C),float64,cleaned: weather_temp,True,True,Shared weather source across all zones at matching timestamps.
+weather_humidity,Relative humidity (%),float64,cleaned: weather_humidity,True,True,Shared weather source across all zones at matching timestamps.
+weather_rain,Precipitation in 10-min slot (mm),float64,cleaned: weather_rain,True,True,Zero-inflated (>90% zeros); shared weather source across zones.
+weather_pressure,Atmospheric pressure (hPa),float64,cleaned: weather_pressure,True,True,Shared weather source across zones.
+weather_wind_speed,Wind speed (m/s),float64,cleaned: weather_wind_speed,True,True,Shared weather source across zones.
+weather_radiation,Solar radiation (W/m2),float64,cleaned: weather_radiation,True,True,Shared weather source across zones.
+irrigation_duration_minutes,Active irrigation minutes in 10-min slot (0-10),int64,cleaned: irrigation_duration_minutes,True,True,Zero-inflated; actuator log.
+water_vol_past_4h,Raw 24-row rolling water volume (DEFECTIVE),float64,cleaned: water_vol_past_4h,False,False,"EXCLUDED: computed over 24 rows instead of 4h timestamps, carrying stale values across multi-day gaps. Replaced by irr_min_past_4h."
+irr_vol_past_4h_est,Estimated irrigation volume in past 4h (L),float64,irr_min_past_4h * 1.1,False,False,"Excluded from X to avoid exact collinearity with irr_min_past_4h; volume is estimated (duration * 1.1 L/min), not metered."
+day,Day of month (1-31),int64,cleaned: day,False,False,Excluded: non-informative calendar artifact for soil moisture.
+day_period,Coarse 4-bin time of day (0-3),int64,cleaned: day_period,False,False,Excluded: superseded by continuous cyclical hour_sin/hour_cos and hour.
+quarter,Calendar quarter (1-3),int64,cleaned: quarter,False,False,Excluded: coarse proxy superseded by month and cyclical dayofyear.
+hour,Hour of day (0-23),int64,ts.dt.hour,True,False,Retained for tree models; cyclical hour_sin/cos preferred for linear/distance models.
+dayofweek,Day of week (0=Mon..6=Sun),int64,ts.dt.dayofweek,True,False,Captures weekly operational irrigation schedules.
+month,Calendar month (2-9),int64,ts.dt.month,True,False,Captures seasonal regime; note Test is late Aug-Sep.
+dayofyear,Day of year (42-266),int64,ts.dt.dayofyear,True,False,Monotonic seasonal index within single-year span; watch extrapolation in linear models.
+hour_sin,Sine of fractional hour (period 24h),float64,sin(2*pi*(hour + min/60)/24),True,True,Continuous diurnal phase.
+hour_cos,Cosine of fractional hour (period 24h),float64,cos(2*pi*(hour + min/60)/24),True,True,Continuous diurnal phase.
+dow_sin,Sine of day of week (period 7d),float64,sin(2*pi*dayofweek/7),True,False,Continuous weekly phase.
+dow_cos,Cosine of day of week (period 7d),float64,cos(2*pi*dayofweek/7),True,False,Continuous weekly phase.
+doy_sin,Sine of day of year (period 365.25d),float64,sin(2*pi*dayofyear/365.25),True,True,Continuous seasonal phase.
+doy_cos,Cosine of day of year (period 365.25d),float64,cos(2*pi*dayofyear/365.25),True,True,Continuous seasonal phase.
+sm_lag_1h,Soil moisture 1h prior (matched within +-10 min),float64,exact timestamp match at ts - 1h (+-10 min),True,False,NaN when no valid reading exists within +-10 min of ts - lag (respects gaps).
+sm_diff_1h,Soil moisture change over past 1h,float64,soil_moisture - sm_lag_1h,True,False,NaN if either current or lagged soil moisture is missing.
+sm_lag_3h,Soil moisture 3h prior (matched within +-10 min),float64,exact timestamp match at ts - 3h (+-10 min),True,False,NaN when no valid reading exists within +-10 min of ts - lag (respects gaps).
+sm_diff_3h,Soil moisture change over past 3h,float64,soil_moisture - sm_lag_3h,True,False,NaN if either current or lagged soil moisture is missing.
+sm_lag_6h,Soil moisture 6h prior (matched within +-10 min),float64,exact timestamp match at ts - 6h (+-10 min),True,False,NaN when no valid reading exists within +-10 min of ts - lag (respects gaps).
+sm_diff_6h,Soil moisture change over past 6h,float64,soil_moisture - sm_lag_6h,True,False,NaN if either current or lagged soil moisture is missing.
+sm_lag_12h,Soil moisture 12h prior (matched within +-10 min),float64,exact timestamp match at ts - 12h (+-10 min),True,False,NaN when no valid reading exists within +-10 min of ts - lag (respects gaps).
+sm_diff_12h,Soil moisture change over past 12h,float64,soil_moisture - sm_lag_12h,True,False,NaN if either current or lagged soil moisture is missing.
+sm_lag_24h,Soil moisture 24h prior (matched within +-10 min),float64,exact timestamp match at ts - 24h (+-10 min),True,False,NaN when no valid reading exists within +-10 min of ts - lag (respects gaps).
+sm_diff_24h,Soil moisture change over past 24h,float64,soil_moisture - sm_lag_24h,True,False,NaN if either current or lagged soil moisture is missing.
+sm_roll_mean_3h,Backward 3h rolling mean of soil moisture,float64,"rolling('3h', min_periods=9).mean() on ts",True,False,Requires >= 9 valid readings in (3h] window; NaN across sparse/missing segments.
+sm_roll_std_3h,Backward 3h rolling std of soil moisture,float64,"rolling('3h', min_periods=9).std() on ts",True,False,Requires >= 9 valid readings in (3h] window; measures recent volatility.
+sm_roll_mean_6h,Backward 6h rolling mean of soil moisture,float64,"rolling('6h', min_periods=18).mean() on ts",True,False,Requires >= 18 valid readings in (6h] window; NaN across sparse/missing segments.
+sm_roll_std_6h,Backward 6h rolling std of soil moisture,float64,"rolling('6h', min_periods=18).std() on ts",True,False,Requires >= 18 valid readings in (6h] window; measures recent volatility.
+sm_roll_mean_24h,Backward 24h rolling mean of soil moisture,float64,"rolling('24h', min_periods=72).mean() on ts",True,False,Requires >= 72 valid readings in (24h] window; NaN across sparse/missing segments.
+sm_roll_std_24h,Backward 24h rolling std of soil moisture,float64,"rolling('24h', min_periods=72).std() on ts",True,False,Requires >= 72 valid readings in (24h] window; measures recent volatility.
+irr_min_past_1h,Cumulative irrigation minutes in past 1h,float64,"rolling('1h', min_periods=3).sum() on ts",True,False,Time-based window (replaces row-based water_vol_past_4h); NaN if < 3 records in window.
+irr_min_past_4h,Cumulative irrigation minutes in past 4h,float64,"rolling('4h', min_periods=12).sum() on ts",True,True,Time-based window (replaces row-based water_vol_past_4h); NaN if < 12 records in window.
+irr_min_past_24h,Cumulative irrigation minutes in past 24h,float64,"rolling('24h', min_periods=72).sum() on ts",True,False,Time-based window (replaces row-based water_vol_past_4h); NaN if < 72 records in window.
+rain_sum_past_1h,Cumulative rainfall (mm) in past 1h,float64,"rolling('1h', min_periods=3).sum() on ts",True,False,Time-based window; NaN if < 3 records in window. Shared weather source.
+rain_sum_past_6h,Cumulative rainfall (mm) in past 6h,float64,"rolling('6h', min_periods=18).sum() on ts",True,False,Time-based window; NaN if < 18 records in window. Shared weather source.
+rain_sum_past_24h,Cumulative rainfall (mm) in past 24h,float64,"rolling('24h', min_periods=72).sum() on ts",True,True,Time-based window; NaN if < 72 records in window. Shared weather source.
+temp_roll_mean_24h,Backward 24h rolling mean of air temperature,float64,"weather_temp.rolling('24h', min_periods=72).mean()",True,False,Requires >= 72 records in past 24h; shared weather source.
+humidity_roll_mean_24h,Backward 24h rolling mean of relative humidity,float64,"weather_humidity.rolling('24h', min_periods=72).mean()",True,False,Requires >= 72 records in past 24h; shared weather source.
+radiation_roll_mean_24h,Backward 24h rolling mean of solar radiation,float64,"weather_radiation.rolling('24h', min_periods=72).mean()",True,False,Requires >= 72 records in past 24h; shared weather source.
+hours_since_last_irrigation,Hours elapsed since last positive irrigation record,float64,(ts - last_irr_ts) / 3600,True,False,Strictly backward-looking; NaN before first observed irrigation.
+hours_since_last_rain,Hours elapsed since last positive rainfall record,float64,(ts - last_rain_ts) / 3600,True,False,Strictly backward-looking; NaN before first observed rain.
+ec_flag,"EC quality flag (0=orig, 1=NaN, 2=interp<=30m, 3=suspicious)",int64,cleaned: ec_flag,False,False,Metadata/audit flag; excluded from model X.
+ph_flag,"pH quality flag (0=orig, 1=NaN, 2=interp<=30m, 3=suspicious)",int64,cleaned: ph_flag,False,False,Metadata/audit flag; excluded from model X.
+soil_moisture_flag,"Soil moisture quality flag (0=orig, 1=NaN, 3=suspicious)",int64,cleaned: soil_moisture_flag,False,False,Metadata/audit flag; excluded from model X.
+ec_zero_kept_flag,Indicator for short EC==0 runs retained,int64,cleaned: ec_zero_kept_flag,False,False,Metadata/audit flag; excluded from model X.
+sm_zero_kept_flag,Indicator for dry-soil SM==0 readings retained,int64,cleaned: sm_zero_kept_flag,False,False,Metadata/audit flag; excluded from model X.
+gap_prev_min,Minutes since previous observation,float64,cleaned: gap_prev_min,False,False,Metadata/audit flag; excluded from model X.
+long_missing_period_flag,Indicator for gap > 30 min or >= 6 NaN outage,int64,cleaned: long_missing_period_flag,False,False,Metadata/audit flag; excluded from model X.
+target_sm_24h_point,Target: soil moisture closest to ts + 24h (+-10 min),float64,targets: target_sm_24h_point,False,False,PRIMARY TARGET: strictly excluded from all input features.
+target_sm_24h_mean,"Target: mean soil moisture in (ts, ts + 24h] with full coverage",float64,targets: target_sm_24h_mean,False,False,SECONDARY TARGET: strictly excluded from all input features.

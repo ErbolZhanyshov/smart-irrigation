@@ -1,0 +1,18 @@
+{
+  "experiment": "zone_4_with_ec",
+  "dataset": "zone_4",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "train_rows": 7529,
+  "val_rows": 1469,
+  "n_input_features": 49,
+  "n_transformed_features": 49,
+  "val_ec_missing_pct": 0.0,
+  "train_mae": 2.8855,
+  "train_rmse": 4.0702,
+  "train_r2": 0.5115,
+  "val_mae": 8.1872,
+  "val_rmse": 8.5287,
+  "val_r2": -9.6213,
+  "intercept": 81.5744
+}
