@@ -1,0 +1,15 @@
+{
+  "experiment": "zone_2_with_ec",
+  "dataset": "zone_2",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "random_state": 42,
+  "selection_metric": "val_rmse",
+  "best_hyperparameters": {
+    "max_depth": 5,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+  },
+  "tree_depth_actual": 5,
+  "tree_n_leaves": 32
+}

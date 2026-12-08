@@ -1,0 +1,22 @@
+{
+  "experiment": "zone_5_with_ec",
+  "dataset": "zone_5",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "train_rows": 6883,
+  "val_rows": 1340,
+  "n_input_features": 49,
+  "n_transformed_features": 49,
+  "val_ec_missing_pct": 16.57,
+  "best_max_depth": 5,
+  "best_min_samples_split": 2,
+  "best_min_samples_leaf": 10,
+  "actual_tree_depth": 5,
+  "actual_n_leaves": 26,
+  "train_mae": 2.485,
+  "train_rmse": 3.6984,
+  "train_r2": 0.7306,
+  "val_mae": 32.0048,
+  "val_rmse": 38.4009,
+  "val_r2": -2.1534
+}
