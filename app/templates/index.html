@@ -55,13 +55,14 @@
                 <button class="ml-subnav-item active" data-ml-page="overview">Genel Bakış</button>
                 <button class="ml-subnav-item" data-ml-page="linear-regression">Doğrusal Regresyon</button>
                 <button class="ml-subnav-item" data-ml-page="decision-tree">Karar Ağacı (Decision Tree)</button>
+                <button class="ml-subnav-item" data-ml-page="random-forest">Rastgele Orman (Random Forest)</button>
                 <button class="ml-subnav-item" data-ml-page="predict">Manuel Tahmin</button>
             </div>
         </nav>
 
         <div class="sidebar-footer">
             <div class="status-pill"><span class="dot"></span> Aktif Bölgeler: 1, 2, 4, 5</div>
-            <div class="status-note">Bölge 3 arşivlenmiştir • Faz 6.1 LR &amp; Faz 6.2 Karar Ağacı</div>
+            <div class="status-note">Bölge 3 arşivlenmiştir • Faz 6.1 LR, 6.2 DT &amp; 6.3 RF</div>
         </div>
     </aside>
 
@@ -533,13 +534,14 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
         <section id="section-ml" class="page-section hidden">
             <div class="eda-header">
                 <div>
-                    <span class="badge">MACHINE LEARNING • FAZ 6.1 &amp; 6.2</span>
+                    <span class="badge">MACHINE LEARNING • FAZ 6.1, 6.2 &amp; 6.3</span>
                     <h1 id="ml-main-title">Makine Öğrenmesi Genel Bakış</h1>
                 </div>
                 <div class="phase-tabs" role="tablist" aria-label="Makine Öğrenmesi Sayfaları">
                     <button class="ml-tab active" data-ml-page="overview">Genel Bakış</button>
                     <button class="ml-tab" data-ml-page="linear-regression">Doğrusal Regresyon</button>
                     <button class="ml-tab" data-ml-page="decision-tree">Karar Ağacı</button>
+                    <button class="ml-tab" data-ml-page="random-forest">Rastgele Orman</button>
                     <button class="ml-tab" data-ml-page="predict">Manuel Tahmin</button>
                 </div>
             </div>
@@ -798,7 +800,149 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 </div>
             </div>
 
-            <!-- ML 4: MANUEL TAHMİN SAYFASI -->
+            <!-- ML 4: RASTGELE ORMAN REGRESYONU PANELİ (FAZ 6.3) -->
+            <div id="ml-panel-random-forest" class="ml-panel hidden">
+                <div class="card">
+                    <h2>Rastgele Orman Regresyonu (Random Forest Regressor) — Genel Bakış</h2>
+                    <div class="info-list">
+                        <div class="info-row"><strong>Algoritma ve Matematik</strong><span><code>sklearn.ensemble.RandomForestRegressor</code> (<code>random_state=42</code>) — bootstrap örnekleme ve rastgele özellik alt-seçimiyle eğitilen <em>B</em> adet karar ağacının ortalamasını (<code>ŷ = (1/B) Σ T_b(x)</code>) alarak varyansı düşürür.</span></div>
+                        <div class="info-row"><strong>Tahmin Hedefi ve Bölgeler</strong><span><code>target_sm_24h_point</code> — 24 saat sonraki hacimsel toprak nemi (%). Aktif bölgeler: 1, 2, 4, 5 (Bölge 3 hariç tutulmuştur).</span></div>
+                        <div class="info-row"><strong>Veri Ön İşleme</strong><span>Sayısal özellikler için yalnızca <code>train.csv</code> üzerinde eğitilen medyan <code>SimpleImputer</code>, birleşik deneylerde <code>zone_id</code> için <code>OneHotEncoder</code> uygulanır. Ağaç tabanlı olduğu için <code>StandardScaler</code> <strong>kullanılmaz</strong>.</span></div>
+                        <div class="info-row"><strong>Hiperparametre Aramaları</strong><span>Her deney için <code>n_estimators</code> [100, 200], <code>max_depth</code> [5, 10, None], <code>min_samples_split</code> [2, 10], <code>min_samples_leaf</code> [1, 5] ve <code>max_features</code> ["sqrt", 1.0] olmak üzere <strong>48 konfigürasyon</strong> yalnızca <code>val.csv</code> RMSE değerine göre optimize edilmiştir (<code>test.csv</code> dokunulmamıştır).</span></div>
+                    </div>
+                </div>
+
+                <div class="card filter-bar">
+                    <div class="filter-group">
+                        <label for="rf-filter-dataset">Veri Seti:</label>
+                        <select id="rf-filter-dataset">
+                            <option value="all">Tüm Veri Setleri</option>
+                            <option value="zone_1">Bölge 1 (Domates)</option>
+                            <option value="zone_2">Bölge 2 (Domates)</option>
+                            <option value="zone_4">Bölge 4 (Kabak)</option>
+                            <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
+                            <option value="combined_all_zones">Birleşik Tüm Bölgeler</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="rf-filter-ec">EC Modu:</label>
+                        <select id="rf-filter-ec">
+                            <option value="all">Tümü (EC Dahil &amp; Hariç)</option>
+                            <option value="with_ec">EC Dahil</option>
+                            <option value="without_ec">EC Hariç</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="rf-select-experiment">Detay Grafikleri Deneyi:</label>
+                        <select id="rf-select-experiment"></select>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" id="ml-rf-kpis"></div>
+
+                <div class="card">
+                    <h2>10 Rastgele Orman Deneyi ve En İyi Hiperparametreler</h2>
+                    <p class="muted">Birleşik EC dahil model <strong>MAE = 3.5495%</strong>, <strong>RMSE = 6.1649%</strong> ve <strong>R² = 0.9380</strong> elde etmiş; tekil Bölge 1'de (<code>MAE = 0.4673%</code>) ve Bölge 4–5'te ise tekil Karar Ağacına göre daha düşük RMSE üretmiştir.</p>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ml-rf-table">
+                            <thead>
+                                <tr>
+                                    <th>Deney</th>
+                                    <th>Veri Seti</th>
+                                    <th>EC Durumu</th>
+                                    <th>En İyi Hiperparametreler</th>
+                                    <th>Train MAE</th>
+                                    <th>Train R²</th>
+                                    <th>Val MAE</th>
+                                    <th>Val RMSE</th>
+                                    <th>Val R²</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Rastgele Orman — Doğrulama MAE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-mae"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Rastgele Orman — Doğrulama RMSE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-rmse"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Rastgele Orman — Doğrulama R² Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-r2"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Üç Algoritma Karşılaştırması (Val RMSE)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-3models"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3 id="rf-imp-title">Özellik Önemi (Feature Importance)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-importance"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="rf-tuning-title">Hiperparametre Optimizasyonu (max_depth vs. RMSE)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-tuning"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3 id="rf-scatter-title">Gerçek vs. Tahmin Toprak Nemi (Doğrulama)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-scatter"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="rf-ts-title">Gerçek vs. Tahmin Zaman Serisi (Doğrulama)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-rf-timeseries"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Üç Algoritma Karşılaştırma Tablosu (Faz 6.1 LR vs. Faz 6.2 DT vs. Faz 6.3 RF)</h2>
+                    <p class="muted">Tüm değerler aynı kronolojik <code>val.csv</code> doğrulama seti üzerinde hesaplanan gerçek sonuçlardır.</p>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ml-rf-3models-table">
+                            <thead>
+                                <tr>
+                                    <th>Deney</th>
+                                    <th>LR MAE</th>
+                                    <th>DT MAE</th>
+                                    <th>RF MAE</th>
+                                    <th>LR RMSE</th>
+                                    <th>DT RMSE</th>
+                                    <th>RF RMSE</th>
+                                    <th>LR R²</th>
+                                    <th>DT R²</th>
+                                    <th>RF R²</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Sonuçların Yorumlanması ve Üç Algoritma Değerlendirmesi</h2>
+                    <div class="info-list">
+                        <div class="info-row"><strong>Birleşik Performans</strong><span>Birleşik veri setinde hem <code>DecisionTreeRegressor</code> (R²=0.9389) hem <code>RandomForestRegressor</code> (R²=0.9380), <code>LinearRegression</code> (R²=0.8965) modelini belirgin şekilde geride bırakmıştır.</span></div>
+                        <div class="info-row"><strong>Bölge Bazlı Farklar</strong><span>Rastgele Orman Bölge 1'de (MAE=0.4673%) en iyi sonucu vermiş, Bölge 4 ve 5'te ise tekil Karar Ağacına göre RMSE'yi azaltmıştır; ancak tüm ağaç modelleri gibi eğitim aralığı dışındaki kuruma değerlerine ekstrapolasyon yapamaz.</span></div>
+                        <div class="info-row"><strong>EC Etkisi</strong><span>Birleşik modelde EC dahil edilmesi MAE'yi 0.12 puan düşürmüştür. Bölge 2'de doğrulama EC'si %100 eksik olduğu için <code>without_ec</code> (0.1537% MAE) daha düşük hata vermiştir.</span></div>
+                        <div class="info-row"><strong>Özellik Önemi</strong><span>Birleşik modelde <code>soil_moisture</code> (%94.47), <code>zone_id_4</code> (%1.46), <code>dayofyear</code> (%1.27) ve <code>doy_sin</code> (%1.05) en yüksek bölme katkısını sağlamıştır.</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML 5: MANUEL TAHMİN SAYFASI -->
             <div id="ml-panel-predict" class="ml-panel hidden">
                 <div class="card">
                     <h2>Mevcut Koşulları Girin → 24 Saat Sonraki Toprak Nemini Tahmin Edin</h2>

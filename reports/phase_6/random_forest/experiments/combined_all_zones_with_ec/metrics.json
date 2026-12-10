@@ -1,0 +1,22 @@
+{
+  "experiment": "combined_all_zones_with_ec",
+  "dataset": "combined_all_zones",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "train_rows": 26742,
+  "val_rows": 5167,
+  "n_input_features": 50,
+  "n_transformed_features": 53,
+  "val_ec_missing_pct": 30.52,
+  "best_n_estimators": 200,
+  "best_max_depth": 5,
+  "best_min_samples_split": 10,
+  "best_min_samples_leaf": 1,
+  "best_max_features": "1.0",
+  "train_mae": 2.6287,
+  "train_rmse": 4.3089,
+  "train_r2": 0.9725,
+  "val_mae": 3.5495,
+  "val_rmse": 6.1649,
+  "val_r2": 0.938
+}

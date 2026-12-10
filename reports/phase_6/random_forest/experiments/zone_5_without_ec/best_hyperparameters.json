@@ -1,0 +1,15 @@
+{
+  "experiment": "zone_5_without_ec",
+  "dataset": "zone_5",
+  "ec_mode": "without_ec",
+  "target": "target_sm_24h_point",
+  "random_state": 42,
+  "selection_metric": "val_rmse",
+  "best_hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": null,
+    "min_samples_split": 10,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt"
+  }
+}

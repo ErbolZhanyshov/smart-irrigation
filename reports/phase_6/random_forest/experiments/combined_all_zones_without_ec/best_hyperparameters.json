@@ -1,0 +1,15 @@
+{
+  "experiment": "combined_all_zones_without_ec",
+  "dataset": "combined_all_zones",
+  "ec_mode": "without_ec",
+  "target": "target_sm_24h_point",
+  "random_state": 42,
+  "selection_metric": "val_rmse",
+  "best_hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 5,
+    "min_samples_split": 10,
+    "min_samples_leaf": 5,
+    "max_features": 1.0
+  }
+}
