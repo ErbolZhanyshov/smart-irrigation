@@ -15,6 +15,7 @@ from app.services.eda_service import (
     get_phase4_data,
 )
 from app.services.ml_service import (
+    get_decision_tree_dashboard_data,
     get_linear_regression_dashboard_data,
     get_manual_prediction_schema,
     get_ml_overview_data,
@@ -102,8 +103,8 @@ class LinearRegressionPredictRequest(BaseModel):
 
 @app.get("/ml", response_class=HTMLResponse)
 def read_ml(request: Request, page: str = Query("overview")):
-    """Machine Learning (Phase 6.1 Linear Regression) sayfası."""
-    valid_pages = {"overview", "linear-regression", "predict"}
+    """Machine Learning (Phase 6.1 Linear Regression & Phase 6.2 Decision Tree) sayfası."""
+    valid_pages = {"overview", "linear-regression", "decision-tree", "predict"}
     if page not in valid_pages:
         page = "overview"
     return templates.TemplateResponse(
@@ -123,6 +124,12 @@ def api_ml_overview():
 def api_ml_linear_regression(experiment: Optional[str] = Query(None)):
     """Linear Regression 10 deney sonucu, saçılım/zaman serisi verisi ve katsayılar."""
     return get_linear_regression_dashboard_data(experiment=experiment)
+
+
+@app.get("/api/ml/decision-tree")
+def api_ml_decision_tree(experiment: Optional[str] = Query(None)):
+    """Decision Tree 10 deney sonucu, özellik önemi, hiperparametre optimizasyonu ve LR karşılaştırması."""
+    return get_decision_tree_dashboard_data(experiment=experiment)
 
 
 @app.get("/api/ml/linear-regression/schema")

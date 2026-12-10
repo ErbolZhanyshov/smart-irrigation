@@ -52,15 +52,16 @@
                 <span>Machine Learning</span>
             </button>
             <div class="sidebar-subnav" id="sidebar-ml-subnav">
-                <button class="ml-subnav-item active" data-ml-page="overview">Overview</button>
-                <button class="ml-subnav-item" data-ml-page="linear-regression">Linear Regression</button>
-                <button class="ml-subnav-item" data-ml-page="predict">Manual Prediction</button>
+                <button class="ml-subnav-item active" data-ml-page="overview">Genel Bakış</button>
+                <button class="ml-subnav-item" data-ml-page="linear-regression">Doğrusal Regresyon</button>
+                <button class="ml-subnav-item" data-ml-page="decision-tree">Karar Ağacı (Decision Tree)</button>
+                <button class="ml-subnav-item" data-ml-page="predict">Manuel Tahmin</button>
             </div>
         </nav>
 
         <div class="sidebar-footer">
             <div class="status-pill"><span class="dot"></span> Aktif Bölgeler: 1, 2, 4, 5</div>
-            <div class="status-note">Bölge 3 arşivlenmiştir • Phase 6.1: Linear Regression</div>
+            <div class="status-note">Bölge 3 arşivlenmiştir • Faz 6.1 LR &amp; Faz 6.2 Karar Ağacı</div>
         </div>
     </aside>
 
@@ -528,70 +529,71 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
             </div>
         </section>
 
-        <!-- MACHINE LEARNING BÖLÜMÜ (PHASE 6.1 – LINEAR REGRESSION) -->
+        <!-- MACHINE LEARNING BÖLÜMÜ (FAZ 6.1 LR & FAZ 6.2 KARAR AĞACI) -->
         <section id="section-ml" class="page-section hidden">
             <div class="eda-header">
                 <div>
-                    <span class="badge">MACHINE LEARNING • PHASE 6.1</span>
-                    <h1 id="ml-main-title">Machine Learning Overview</h1>
+                    <span class="badge">MACHINE LEARNING • FAZ 6.1 &amp; 6.2</span>
+                    <h1 id="ml-main-title">Makine Öğrenmesi Genel Bakış</h1>
                 </div>
-                <div class="phase-tabs" role="tablist" aria-label="Machine Learning Pages">
-                    <button class="ml-tab active" data-ml-page="overview">Overview</button>
-                    <button class="ml-tab" data-ml-page="linear-regression">Linear Regression</button>
-                    <button class="ml-tab" data-ml-page="predict">Manual Prediction</button>
+                <div class="phase-tabs" role="tablist" aria-label="Makine Öğrenmesi Sayfaları">
+                    <button class="ml-tab active" data-ml-page="overview">Genel Bakış</button>
+                    <button class="ml-tab" data-ml-page="linear-regression">Doğrusal Regresyon</button>
+                    <button class="ml-tab" data-ml-page="decision-tree">Karar Ağacı</button>
+                    <button class="ml-tab" data-ml-page="predict">Manuel Tahmin</button>
                 </div>
             </div>
 
-            <!-- ML 1: OVERVIEW -->
+            <!-- ML 1: GENEL BAKIŞ -->
             <div id="ml-panel-overview" class="ml-panel">
                 <div class="card">
-                    <h2>1. Project Objective &amp; 24-Hour Regression Task</h2>
+                    <h2>1. Proje Amacı ve 24 Saatlik Regresyon Problemi</h2>
                     <div class="info-list" id="ml-ov-objective">Yükleniyor...</div>
                 </div>
 
                 <div class="card">
-                    <h2>2. Modeling Workflow &amp; Test-Set Protection</h2>
+                    <h2>2. Modelleme İş Akışı ve Test Seti Koruması</h2>
                     <div class="ml-workflow-grid" id="ml-ov-workflow"></div>
                     <div class="callout callout-warn" id="ml-ov-test-notice" style="margin-top: 14px;"></div>
                 </div>
 
                 <div class="two-col">
                     <div class="card">
-                        <h2>3. Dataset &amp; Active Zones</h2>
+                        <h2>3. Veri Seti ve Aktif Bölgeler</h2>
                         <div class="kpi-grid" id="ml-ov-kpis"></div>
                         <div class="info-list" id="ml-ov-zones"></div>
                     </div>
                     <div class="card">
-                        <h2>4. Evaluation Metrics Guide</h2>
+                        <h2>4. Değerlendirme Metrikleri Rehberi</h2>
                         <div class="info-list" id="ml-ov-metrics"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- ML 2: LINEAR REGRESSION RESULTS DASHBOARD -->
+            <!-- ML 2: DOĞRUSAL REGRESYON PANELİ -->
             <div id="ml-panel-linear-regression" class="ml-panel hidden">
                 <div class="card filter-bar">
                     <div class="filter-group">
-                        <label for="ml-filter-dataset">Dataset:</label>
+                        <label for="ml-filter-dataset">Veri Seti:</label>
                         <select id="ml-filter-dataset">
-                            <option value="all">All Datasets</option>
-                            <option value="zone_1">Zone 1 (Tomato)</option>
-                            <option value="zone_2">Zone 2 (Tomato)</option>
-                            <option value="zone_4">Zone 4 (Zucchini)</option>
-                            <option value="zone_5">Zone 5 (Blueberry)</option>
-                            <option value="combined_all_zones">Combined All Zones</option>
+                            <option value="all">Tüm Veri Setleri</option>
+                            <option value="zone_1">Bölge 1 (Domates)</option>
+                            <option value="zone_2">Bölge 2 (Domates)</option>
+                            <option value="zone_4">Bölge 4 (Kabak)</option>
+                            <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
+                            <option value="combined_all_zones">Birleşik Tüm Bölgeler</option>
                         </select>
                     </div>
                     <div class="filter-group">
-                        <label for="ml-filter-ec">EC Mode:</label>
+                        <label for="ml-filter-ec">EC Modu:</label>
                         <select id="ml-filter-ec">
-                            <option value="all">All (With &amp; Without EC)</option>
-                            <option value="with_ec">EC Included</option>
-                            <option value="without_ec">EC Excluded</option>
+                            <option value="all">Tümü (EC Dahil &amp; Hariç)</option>
+                            <option value="with_ec">EC Dahil</option>
+                            <option value="without_ec">EC Hariç</option>
                         </select>
                     </div>
                     <div class="filter-group">
-                        <label for="ml-select-experiment">Detailed Plots Experiment:</label>
+                        <label for="ml-select-experiment">Detay Grafikleri Deneyi:</label>
                         <select id="ml-select-experiment"></select>
                     </div>
                 </div>
@@ -599,16 +601,16 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="kpi-grid" id="ml-lr-kpis"></div>
 
                 <div class="card">
-                    <h2>10 Linear Regression Experiments (Train vs. Validation)</h2>
-                    <p class="muted">Individual-zone models and the combined multi-zone model are shown separately. Negative validation R² values indicate higher MSE than a constant validation-mean baseline (driven by low validation variance in Zones 1–2 and late-season drying drift in Zones 4–5). The combined EC-included model achieves <strong>R² = 0.8965</strong> across the 0–100% multi-zone moisture span.</p>
+                    <h2>10 Doğrusal Regresyon Deneyi (Eğitim vs. Doğrulama)</h2>
+                    <p class="muted">Tekil bölge modelleri ve birleşik çok-bölgeli model ayrı gösterilmektedir. Negatif doğrulama R² değerleri, sabit doğrulama ortalaması tahmincisinden daha yüksek MSE oluştuğunu gösterir (Bölge 1–2'de düşük doğrulama varyansı, Bölge 4–5'te ise sezon sonu kuruma kayması nedeniyle). Birleşik EC dahil model <strong>R² = 0.8965</strong> başarımına ulaşmıştır.</p>
                     <div class="table-wrap">
                         <table class="data-table" id="ml-lr-table">
                             <thead>
                                 <tr>
-                                    <th>Experiment</th>
-                                    <th>Train Rows</th>
-                                    <th>Val Rows</th>
-                                    <th>Val EC Missing</th>
+                                    <th>Deney</th>
+                                    <th>Eğitim Satır</th>
+                                    <th>Doğrulama Satır</th>
+                                    <th>Val EC Eksik</th>
                                     <th>Train MAE</th>
                                     <th>Train R²</th>
                                     <th>Val MAE</th>
@@ -623,127 +625,269 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
 
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3>Validation MAE Comparison</h3>
+                        <h3>Doğrulama MAE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-mae"></canvas></div>
                     </div>
                     <div class="card chart-box">
-                        <h3>Validation RMSE Comparison</h3>
+                        <h3>Doğrulama RMSE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-rmse"></canvas></div>
                     </div>
                 </div>
 
                 <div class="card chart-box">
-                    <h3>Validation R² Comparison</h3>
+                    <h3>Doğrulama R² Karşılaştırması</h3>
                     <div class="canvas-wrap"><canvas id="chart-ml-r2"></canvas></div>
                 </div>
 
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3 id="ml-scatter-title">Actual vs Predicted Soil Moisture (Validation)</h3>
+                        <h3 id="ml-scatter-title">Gerçek vs. Tahmin Toprak Nemi (Doğrulama)</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-scatter"></canvas></div>
                     </div>
                     <div class="card chart-box">
-                        <h3 id="ml-coef-title">Top Standardized Feature Coefficients</h3>
+                        <h3 id="ml-coef-title">En Yüksek Standartlaştırılmış Katsayılar</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-coef"></canvas></div>
                     </div>
                 </div>
 
                 <div class="card chart-box">
-                    <h3 id="ml-ts-title">Actual vs Predicted Time-Series (Validation)</h3>
+                    <h3 id="ml-ts-title">Gerçek vs. Tahmin Zaman Serisi (Doğrulama)</h3>
                     <div class="canvas-wrap"><canvas id="chart-ml-timeseries"></canvas></div>
                 </div>
             </div>
 
-            <!-- ML 3: MANUAL PREDICTION PAGE -->
+            <!-- ML 3: KARAR AĞACI REGRESYONU PANELİ (FAZ 6.2) -->
+            <div id="ml-panel-decision-tree" class="ml-panel hidden">
+                <div class="card">
+                    <h2>Karar Ağacı Regresyonu (Decision Tree Regressor) — Genel Bakış</h2>
+                    <div class="info-list">
+                        <div class="info-row"><strong>Algoritma</strong><span><code>sklearn.tree.DecisionTreeRegressor</code> (<code>random_state=42</code>) — veri uzayını doğrusal olmayan ikili eşik kurallarıyla böler ve yaprak ortalamaları üzerinden tahmin üretir.</span></div>
+                        <div class="info-row"><strong>Tahmin Hedefi</strong><span><code>target_sm_24h_point</code> — 24 saat sonraki hacimsel toprak nemi (%). Aktif bölgeler: 1, 2, 4, 5 (Bölge 3 hariç tutulmuştur).</span></div>
+                        <div class="info-row"><strong>Veri Ön İşleme</strong><span>Sayısal özellikler için yalnızca <code>train.csv</code> üzerinde eğitilen medyan <code>SimpleImputer</code>, birleşik deneylerde <code>zone_id</code> için <code>OneHotEncoder</code> uygulanır. Karar ağaçları ölçekten bağımsız olduğu için <code>StandardScaler</code> <strong>kullanılmaz</strong>.</span></div>
+                        <div class="info-row"><strong>Hiperparametre Optimizasyonu</strong><span>Her deney için <code>max_depth</code> [3, 5, 10, 15, None], <code>min_samples_split</code> [2, 10, 20] ve <code>min_samples_leaf</code> [1, 5, 10] olmak üzere <strong>45 konfigürasyon</strong> yalnızca <code>val.csv</code> RMSE değerine göre değerlendirilmiştir (<code>test.csv</code> dokunulmamıştır).</span></div>
+                    </div>
+                </div>
+
+                <div class="card filter-bar">
+                    <div class="filter-group">
+                        <label for="dt-filter-dataset">Veri Seti:</label>
+                        <select id="dt-filter-dataset">
+                            <option value="all">Tüm Veri Setleri</option>
+                            <option value="zone_1">Bölge 1 (Domates)</option>
+                            <option value="zone_2">Bölge 2 (Domates)</option>
+                            <option value="zone_4">Bölge 4 (Kabak)</option>
+                            <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
+                            <option value="combined_all_zones">Birleşik Tüm Bölgeler</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="dt-filter-ec">EC Modu:</label>
+                        <select id="dt-filter-ec">
+                            <option value="all">Tümü (EC Dahil &amp; Hariç)</option>
+                            <option value="with_ec">EC Dahil</option>
+                            <option value="without_ec">EC Hariç</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="dt-select-experiment">Detay Grafikleri Deneyi:</label>
+                        <select id="dt-select-experiment"></select>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" id="ml-dt-kpis"></div>
+
+                <div class="card">
+                    <h2>10 Karar Ağacı Deneyi ve En İyi Hiperparametreler</h2>
+                    <p class="muted">Tüm 10 deneyde en iyi doğrulama RMSE değeri <strong>max_depth = 5</strong> ile elde edilmiştir. Birleşik EC dahil model <strong>MAE = 3.5451%</strong>, <strong>RMSE = 6.1155%</strong> ve <strong>R² = 0.9389</strong> ile Doğrusal Regresyonun önüne geçmiştir.</p>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ml-dt-table">
+                            <thead>
+                                <tr>
+                                    <th>Deney</th>
+                                    <th>Veri Seti</th>
+                                    <th>EC Durumu</th>
+                                    <th>En İyi Hiperparametreler</th>
+                                    <th>Train MAE</th>
+                                    <th>Train R²</th>
+                                    <th>Val MAE</th>
+                                    <th>Val RMSE</th>
+                                    <th>Val R²</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Karar Ağacı — Doğrulama MAE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-mae"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Karar Ağacı — Doğrulama RMSE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-rmse"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Karar Ağacı — Doğrulama R² Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-r2"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Doğrusal Regresyon vs. Karar Ağacı (Val RMSE)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-lr-comp"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3 id="dt-imp-title">Özellik Önemi (Feature Importance)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-importance"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="dt-tuning-title">Hiperparametre Optimizasyonu (max_depth vs. RMSE)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-tuning"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3 id="dt-scatter-title">Gerçek vs. Tahmin Toprak Nemi (Doğrulama)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-scatter"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="dt-ts-title">Gerçek vs. Tahmin Zaman Serisi (Doğrulama)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-dt-timeseries"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Faz 6.1 Doğrusal Regresyon vs. Faz 6.2 Karar Ağacı Karşılaştırma Tablosu</h2>
+                    <p class="muted">Negatif Δ MAE ve Δ RMSE değerleri, Karar Ağacının Doğrusal Regresyona kıyasla daha düşük hata ürettiğini gösterir.</p>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ml-dt-lr-table">
+                            <thead>
+                                <tr>
+                                    <th>Deney</th>
+                                    <th>LR Val MAE</th>
+                                    <th>DT Val MAE</th>
+                                    <th>Δ MAE (DT−LR)</th>
+                                    <th>LR Val RMSE</th>
+                                    <th>DT Val RMSE</th>
+                                    <th>Δ RMSE (DT−LR)</th>
+                                    <th>LR Val R²</th>
+                                    <th>DT Val R²</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Sonuçların Yorumlanması ve Sınırlılıklar</h2>
+                    <div class="info-list">
+                        <div class="info-row"><strong>Birleşik Model Başarımı</strong><span><code>combined_all_zones_with_ec</code> (MAE=3.5451%, RMSE=6.1155%, R²=0.9389) ve <code>combined_all_zones_without_ec</code> (MAE=3.6661%, RMSE=6.2224%, R²=0.9368), karşılık gelen Doğrusal Regresyon modellerinden daha başarılıdır.</span></div>
+                        <div class="info-row"><strong>Bölge Bazlı Farklar</strong><span>Bölge 1 (MAE: 2.90% → 0.50%) ve Bölge 2 (MAE: 0.73% → 0.14%) belirgin şekilde iyileşirken, Bölge 4 (MAE: 14.98%) ve Bölge 5 (MAE: 32.00%) daha kötü sonuç vermiştir.</span></div>
+                        <div class="info-row"><strong>EC Etkisi</strong><span>Birleşik modelde EC kullanımı MAE'yi 0.12 puan düşürmüştür. Bölge 2 doğrulama setinde EC %100 eksik olduğu için <code>with_ec</code> ve <code>without_ec</code> sonuçları özdeştir (0.1447% MAE).</span></div>
+                        <div class="info-row"><strong>Özellik Önemi</strong><span>Birleşik modelde <code>soil_moisture</code> (%94.54), <code>dayofyear</code> (%2.13), <code>zone_id_4</code> (%1.54) ve <code>ph</code> (%0.72) öne çıkar. Bu değerler fiziksel nedenselliği değil, ağaç bölmelerindeki hata azaltma katkısını gösterir.</span></div>
+                        <div class="info-row"><strong>Algoritma Sınırlılığı</strong><span>Karar ağaçları yaprak ortalamaları üzerinden parçalı sabit tahmin üretir; bu nedenle eğitim aralığının dışındaki mevsimsel kuruma değerlerine (özellikle Bölge 5'te) ekstrapolasyon yapamaz.</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML 4: MANUEL TAHMİN SAYFASI -->
             <div id="ml-panel-predict" class="ml-panel hidden">
                 <div class="card">
-                    <h2>Enter Current Conditions → Predict Soil Moisture 24 Hours Later</h2>
-                    <p class="muted">Predictions use the saved Phase 6.1 Linear Regression pipeline (including its training-fitted median imputer, StandardScaler, and OneHotEncoder). No models are retrained, and no fabricated default sensor readings are used.</p>
+                    <h2>Mevcut Koşulları Girin → 24 Saat Sonraki Toprak Nemini Tahmin Edin</h2>
+                    <p class="muted">Tahminler, kayıtlı Faz 6.1 Doğrusal Regresyon pipeline'ı (eğitimde fit edilmiş medyan imputer, StandardScaler ve OneHotEncoder dahil) kullanılarak üretilir. Modeller yeniden eğitilmez ve uydurma varsayılan sensör değerleri kullanılmaz.</p>
 
                     <div class="ml-model-selector">
                         <div class="filter-group">
-                            <label for="pred-dataset">Model / Zone:</label>
+                            <label for="pred-dataset">Model / Bölge:</label>
                             <select id="pred-dataset">
-                                <option value="combined_all_zones">Combined All Zones (1, 2, 4, 5)</option>
-                                <option value="zone_1">Zone 1 (Open-field Tomato)</option>
-                                <option value="zone_2">Zone 2 (Open-field Tomato)</option>
-                                <option value="zone_4">Zone 4 (Zucchini)</option>
-                                <option value="zone_5">Zone 5 (Blueberry)</option>
+                                <option value="combined_all_zones">Birleşik Tüm Bölgeler (1, 2, 4, 5)</option>
+                                <option value="zone_1">Bölge 1 (Açık Tarla Domates)</option>
+                                <option value="zone_2">Bölge 2 (Açık Tarla Domates)</option>
+                                <option value="zone_4">Bölge 4 (Kabak)</option>
+                                <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
                             </select>
                         </div>
                         <div class="filter-group">
-                            <label for="pred-ec-mode">EC Mode:</label>
+                            <label for="pred-ec-mode">EC Modu:</label>
                             <select id="pred-ec-mode">
-                                <option value="with_ec">Model with EC</option>
-                                <option value="without_ec">Model without EC</option>
+                                <option value="with_ec">EC Dahil Model</option>
+                                <option value="without_ec">EC Hariç Model</option>
                             </select>
                         </div>
                         <div class="filter-group hidden" id="pred-zone-id-group">
-                            <label for="pred-zone-id">Target Zone (for Combined Model):</label>
+                            <label for="pred-zone-id">Hedef Bölge (Birleşik Model İçin):</label>
                             <select id="pred-zone-id">
-                                <option value="1">Zone 1 (Tomato)</option>
-                                <option value="2">Zone 2 (Tomato)</option>
-                                <option value="4">Zone 4 (Zucchini)</option>
-                                <option value="5">Zone 5 (Blueberry)</option>
+                                <option value="1">Bölge 1 (Domates)</option>
+                                <option value="2">Bölge 2 (Domates)</option>
+                                <option value="4">Bölge 4 (Kabak)</option>
+                                <option value="5">Bölge 5 (Yaban Mersini)</option>
                             </select>
                         </div>
                         <div class="filter-group">
-                            <label for="pred-history-mode">Historical Features Mode:</label>
+                            <label for="pred-history-mode">Geçmiş Özellik Modu:</label>
                             <select id="pred-history-mode">
-                                <option value="current_only">Current Observation Only (Use Saved Imputer for History)</option>
-                                <option value="full_history">Full 24h History Available (Manual Entry)</option>
+                                <option value="current_only">Yalnızca Anlık Gözlem (Geçmiş İçin Kayıtlı Imputer Kullan)</option>
+                                <option value="full_history">Tam 24 Saatlik Geçmiş Mevcut (Manuel Giriş)</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="callout callout-warn" id="pred-history-note" style="margin-top: 12px;">
-                        <strong>Historical Feature Notice:</strong> The saved Linear Regression pipelines include 22 backward-looking lag/rolling features. In <em>Current Observation Only</em> mode, unavailable historical features are NOT fabricated or set to zero — they are passed as missing (<code>NaN</code>) so the saved training-fitted median imputer handles them transparently.
+                        <strong>Geçmiş Özellikler Notu:</strong> Kayıtlı modeller 22 adet geriye dönük gecikme/kayan pencere özelliği içerir. <em>Yalnızca Anlık Gözlem</em> modunda mevcut olmayan geçmiş özellikler sıfırla doldurulmaz; eksik (<code>NaN</code>) olarak iletilir ve eğitimde öğrenilen medyan imputer tarafından işlenir.
                     </div>
                 </div>
 
                 <form id="manual-predict-form" novalidate>
                     <div class="card">
-                        <h3>Time Information (Deterministic Time Features Auto-Calculated)</h3>
+                        <h3>Zaman Bilgisi (Zaman Özellikleri Otomatik Hesaplanır)</h3>
                         <div class="pred-grid">
                             <div class="pred-field">
-                                <label for="pred-timestamp">Current Date &amp; Time <span class="req">*</span></label>
+                                <label for="pred-timestamp">Mevcut Tarih ve Saat <span class="req">*</span></label>
                                 <input type="datetime-local" id="pred-timestamp" name="timestamp" required>
-                                <small class="field-hint">Automatically computes hour, dayofweek, month, dayofyear, and sin/cos encodings.</small>
+                                <small class="field-hint">hour, dayofweek, month, dayofyear ve sin/cos değerleri otomatik hesaplanır.</small>
                             </div>
                         </div>
                     </div>
 
                     <div class="card">
-                        <h3>Soil Measurements</h3>
+                        <h3>Toprak Ölçümleri</h3>
                         <div class="pred-grid" id="pred-group-soil"></div>
                     </div>
 
                     <div class="card">
-                        <h3>Weather Measurements</h3>
+                        <h3>Hava Durumu Ölçümleri</h3>
                         <div class="pred-grid" id="pred-group-weather"></div>
                     </div>
 
                     <div class="card">
-                        <h3>Irrigation Measurements</h3>
+                        <h3>Sulama Ölçümleri</h3>
                         <div class="pred-grid" id="pred-group-irrigation"></div>
                     </div>
 
                     <div class="card hidden" id="pred-history-card">
-                        <h3>Historical Lag &amp; Rolling Features (Optional — Leave Blank to Use Saved Training Median Imputer)</h3>
-                        <p class="muted"><code>sm_diff_*</code> features are automatically computed from <code>soil_moisture - sm_lag_*</code>.</p>
+                        <h3>Geçmiş Gecikme ve Kayan Pencere Özellikleri (İsteğe Bağlı — Boş Bırakılırsa Eğitim Medyanı Kullanılır)</h3>
+                        <p class="muted"><code>sm_diff_*</code> özellikleri <code>soil_moisture - sm_lag_*</code> formülüyle otomatik hesaplanır.</p>
                         <div class="pred-grid" id="pred-group-history"></div>
                     </div>
 
                     <div class="pred-actions">
-                        <button type="submit" class="btn btn-primary" id="btn-predict-submit">Predict Soil Moisture After 24 Hours</button>
-                        <button type="button" class="btn btn-outline" id="btn-predict-clear">Clear Form</button>
+                        <button type="submit" class="btn btn-primary" id="btn-predict-submit">24 Saat Sonraki Toprak Nemini Tahmin Et</button>
+                        <button type="button" class="btn btn-outline" id="btn-predict-clear">Formu Temizle</button>
                     </div>
                 </form>
 
                 <div class="callout callout-warn hidden" id="pred-error-box" style="margin-top: 16px;"></div>
 
                 <div class="card pred-result-card hidden" id="pred-result-card">
-                    <span class="badge">24-HOUR PREDICTION RESULT</span>
+                    <span class="badge">24 SAATLİK TAHMİN SONUCU</span>
                     <div class="pred-result-main">
                         <div class="pred-result-value" id="res-sm-value">-</div>
                         <div class="pred-result-sub" id="res-explanation"></div>

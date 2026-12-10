@@ -20,6 +20,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 LR_ROOT = ROOT / "reports/phase_6/linear_regression"
 EXP_ROOT = LR_ROOT / "experiments"
+DT_ROOT = ROOT / "reports/phase_6/decision_tree"
+DT_EXP_ROOT = DT_ROOT / "experiments"
 
 ALLOWED_DATASETS = ("zone_1", "zone_2", "zone_4", "zone_5", "combined_all_zones")
 ALLOWED_EC_MODES = ("with_ec", "without_ec")
@@ -281,36 +283,37 @@ def get_ml_overview_data() -> Dict[str, Any]:
         5167,
     )
     return {
-        "project_objective": "Predict volumetric soil moisture (%) 24 hours into the future using historical soil, weather, irrigation, and temporal features.",
+        "project_objective": "Geçmiş toprak, hava durumu, sulama ve zamansal özellikleri kullanarak 24 saat sonraki hacimsel toprak nemini (%) tahmin etmek.",
         "prediction_target": {
             "primary": "target_sm_24h_point",
             "secondary_future": "target_sm_24h_mean",
-            "horizon": "24 hours (±10 minutes timestamp matching)",
+            "horizon": "24 saat (±10 dakika zaman damgası eşleştirmesi)",
         },
-        "regression_explanation": "Regression models estimate a continuous numerical outcome (future soil moisture percentage) from observed sensor, weather, and actuator inputs.",
-        "linear_regression_explanation": "Ordinary Least Squares (OLS) Linear Regression fits a weighted linear combination of standardized numerical features (and one-hot encoded zone indicators for the combined model) by minimizing squared residuals on the training set.",
+        "regression_explanation": "Regresyon modelleri, gözlemlenen sensör, hava durumu ve sulama girdilerinden sürekli bir sayısal değeri (gelecekteki toprak nemi yüzdesini) tahmin eder.",
+        "linear_regression_explanation": "Doğrusal Regresyon (OLS), eğitim setinde hata kareler toplamını en aza indirerek standartlaştırılmış sayısal özelliklerin (ve birleşik modelde one-hot kodlanmış bölge göstergelerinin) doğrusal birleşimini öğrenir.",
+        "decision_tree_explanation": "Karar Ağacı Regresyonu (DecisionTreeRegressor), veri uzayını doğrusal olmayan eşik kurallarıyla bölerek yaprak ortalamaları üzerinden tahmin üretir; ölçeklendirme (StandardScaler) gerektirmez ve hiperparametreleri yalnızca doğrulama seti üzerinde optimize edilir.",
         "active_zones": [
-            {"zone": 1, "crop": "Open-field Tomato"},
-            {"zone": 2, "crop": "Open-field Tomato"},
-            {"zone": 4, "crop": "Zucchini"},
-            {"zone": 5, "crop": "Blueberry"},
+            {"zone": 1, "crop": "Açık Tarla Domates"},
+            {"zone": 2, "crop": "Açık Tarla Domates"},
+            {"zone": 4, "crop": "Kabak"},
+            {"zone": 5, "crop": "Yaban Mersini"},
         ],
-        "excluded_zone": {"zone": 3, "reason": "Insufficient data / sensor issues (archived in Phase 1)."},
+        "excluded_zone": {"zone": 3, "reason": "Yetersiz veri / sensör sorunları (1.118 satır; Faz 1'de arşivlendi)."},
         "split_info": {
-            "strategy": "Chronological split with 24-hour embargo gaps (no random shuffling).",
+            "strategy": "24 saatlik ambargo boşluklu kronolojik bölme (rastgele karıştırma yok).",
             "combined_train_rows": total_train_combined,
             "combined_val_rows": total_val_combined,
-            "test_set_status": "Untouched — held out until all model comparisons are finalized.",
+            "test_set_status": "Dokunulmadı — tüm model karşılaştırmaları tamamlanana kadar ayrı tutulmaktadır.",
         },
         "workflow": [
-            {"step": 1, "name": "Train", "description": "Fit median imputer, StandardScaler, OneHotEncoder (if combined), and Linear Regression strictly on train.csv."},
-            {"step": 2, "name": "Validation", "description": "Apply frozen training pipeline to val.csv (after 24h embargo gap) to generate out-of-sample predictions."},
-            {"step": 3, "name": "Model Evaluation", "description": "Compare MAE, RMSE, and R² across all 10 experiments while keeping test.csv untouched."},
+            {"step": 1, "name": "Eğitim (Train)", "description": "Ön işleme adımlarını (medyan imputer, OneHotEncoder ve LR için StandardScaler) ve modeli yalnızca train.csv üzerinde eğit."},
+            {"step": 2, "name": "Doğrulama (Validation)", "description": "Eğitimden öğrenilen hattı 24 saatlik ambargo sonrasındaki val.csv verisine uygulayarak örnek dışı tahminler üret."},
+            {"step": 3, "name": "Model Değerlendirme", "description": "test.csv'ye dokunmadan tüm 10 deneyde MAE, RMSE ve R² metriklerini karşılaştır."},
         ],
         "metrics_guide": [
-            {"metric": "MAE", "full_name": "Mean Absolute Error", "description": "Average absolute error in soil moisture percentage points; robust to isolated outliers."},
-            {"metric": "RMSE", "full_name": "Root Mean Squared Error", "description": "Square root of mean squared error; penalizes large errors more heavily than MAE."},
-            {"metric": "R²", "full_name": "Coefficient of Determination", "description": "Proportion of validation variance explained relative to a validation-mean baseline (negative values mean worse MSE than predicting the validation mean)."},
+            {"metric": "MAE", "full_name": "Ortalama Mutlak Hata", "description": "Toprak nemi yüzde puanı cinsinden ortalama mutlak hata; aykırı değerlere karşı daha dayanıklıdır."},
+            {"metric": "RMSE", "full_name": "Kök Ortalama Kare Hata", "description": "Ortalama kare hatanın karekökü; büyük sapmaları MAE'den daha ağır cezalandırır."},
+            {"metric": "R²", "full_name": "Determinasyon Katsayısı", "description": "Doğrulama ortalaması tahmincisine kıyasla açıklanan varyans oranı (negatif değerler, sabit ortalama tahmincisinden daha yüksek MSE anlamına gelir)."},
         ],
         "experiments_count": len(experiments),
     }
@@ -541,6 +544,138 @@ def predict_linear_regression(
         "out_of_physical_range": out_of_range,
         "provided_historical_count": provided_hist,
         "imputed_historical_count": imputed_hist,
-        "explanation": "This prediction is generated by the trained Linear Regression model using the values you entered.",
+        "explanation": "Bu tahmin, girdiğiniz değerler kullanılarak eğitilmiş Linear Regression modeli tarafından üretilmiştir.",
         "warnings": warnings_list,
+    }
+
+
+def get_dt_available_experiments() -> List[Dict[str, Any]]:
+    """Return metadata for all available saved Decision Tree experiments."""
+    summary_path = DT_ROOT / "metrics_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    out = []
+    for _, row in df.iterrows():
+        exp_id = str(row["experiment"])
+        if not (DT_EXP_ROOT / exp_id / "metrics.json").exists():
+            continue
+        max_depth_val = row["best_max_depth"]
+        best_depth = "None" if pd.isna(max_depth_val) or str(max_depth_val) == "None" else int(float(max_depth_val))
+        out.append({
+            "experiment": exp_id,
+            "dataset": str(row["dataset"]),
+            "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
+            "ec_mode": str(row["ec_mode"]),
+            "target": str(row["target"]),
+            "train_rows": int(row["train_rows"]),
+            "val_rows": int(row["val_rows"]),
+            "n_input_features": int(row["n_input_features"]),
+            "n_transformed_features": int(row["n_transformed_features"]),
+            "val_ec_missing_pct": None if pd.isna(row["val_ec_missing_pct"]) else float(row["val_ec_missing_pct"]),
+            "best_max_depth": best_depth,
+            "best_min_samples_split": int(row["best_min_samples_split"]),
+            "best_min_samples_leaf": int(row["best_min_samples_leaf"]),
+            "actual_tree_depth": int(row["actual_tree_depth"]),
+            "actual_n_leaves": int(row["actual_n_leaves"]),
+            "train_mae": float(row["train_mae"]),
+            "train_rmse": float(row["train_rmse"]),
+            "train_r2": float(row["train_r2"]),
+            "val_mae": float(row["val_mae"]),
+            "val_rmse": float(row["val_rmse"]),
+            "val_r2": float(row["val_r2"]),
+        })
+    return out
+
+
+def get_decision_tree_dashboard_data(experiment: Optional[str] = None) -> Dict[str, Any]:
+    """Return saved Decision Tree metrics, predictions, feature importance, tuning, and LR comparison."""
+    experiments = get_dt_available_experiments()
+    valid_ids = {e["experiment"] for e in experiments}
+    selected_id = experiment if experiment in valid_ids else "combined_all_zones_with_ec"
+    if selected_id not in valid_ids and experiments:
+        selected_id = experiments[0]["experiment"]
+
+    exp_dir = DT_EXP_ROOT / selected_id
+    pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
+    imp_df = pd.read_csv(exp_dir / "feature_importance.csv").head(20)
+    tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
+    comp_path = DT_ROOT / "linear_vs_decision_tree_comparison.csv"
+    comp_df = pd.read_csv(comp_path) if comp_path.exists() else pd.DataFrame()
+
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        scatter_df = pred_df.iloc[idx]
+        ts_df = pred_df.iloc[idx].reset_index(drop=True)
+    else:
+        scatter_df = pred_df
+        ts_df = pred_df.copy()
+
+    tun_df["depth_label"] = tun_df["max_depth"].apply(
+        lambda v: "None" if pd.isna(v) or str(v) == "None" else str(int(float(v)))
+    )
+    depth_order = ["3", "5", "10", "15", "None"]
+    depth_agg = (
+        tun_df.groupby("depth_label")[["train_rmse", "val_rmse"]]
+        .mean()
+        .reindex([d for d in depth_order if d in tun_df["depth_label"].values])
+    )
+
+    return {
+        "experiments": experiments,
+        "selected_experiment": selected_id,
+        "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
+        "scatter": {
+            "y_true": [round(float(v), 4) for v in scatter_df["y_true"]],
+            "y_pred": [round(float(v), 4) for v in scatter_df["y_pred"]],
+        },
+        "timeseries": {
+            "ts": ts_df["ts"].astype(str).tolist(),
+            "y_true": [round(float(v), 4) for v in ts_df["y_true"]],
+            "y_pred": [round(float(v), 4) for v in ts_df["y_pred"]],
+        },
+        "feature_importance": [
+            {
+                "feature_name": str(r["feature_name"]),
+                "importance": round(float(r["importance"]), 6),
+                "importance_pct": round(float(r["importance"]) * 100.0, 2),
+            }
+            for _, r in imp_df.iterrows()
+        ],
+        "tuning_by_depth": {
+            "depths": depth_agg.index.tolist(),
+            "train_rmse": [round(float(v), 4) for v in depth_agg["train_rmse"]],
+            "val_rmse": [round(float(v), 4) for v in depth_agg["val_rmse"]],
+        },
+        "tuning_results": [
+            {
+                "max_depth": "None" if pd.isna(r["max_depth"]) or str(r["max_depth"]) == "None" else int(float(r["max_depth"])),
+                "min_samples_split": int(r["min_samples_split"]),
+                "min_samples_leaf": int(r["min_samples_leaf"]),
+                "train_mae": round(float(r["train_mae"]), 4),
+                "train_rmse": round(float(r["train_rmse"]), 4),
+                "train_r2": round(float(r["train_r2"]), 4),
+                "val_mae": round(float(r["val_mae"]), 4),
+                "val_rmse": round(float(r["val_rmse"]), 4),
+                "val_r2": round(float(r["val_r2"]), 4),
+            }
+            for _, r in tun_df.iterrows()
+        ],
+        "lr_vs_dt_comparison": [
+            {
+                "experiment": str(r["experiment"]),
+                "dataset": str(r["dataset"]),
+                "ec_mode": str(r["ec_mode"]),
+                "val_mae_lr": round(float(r["val_mae_lr"]), 4),
+                "val_mae_dt": round(float(r["val_mae_dt"]), 4),
+                "mae_delta_dt_minus_lr": round(float(r["mae_delta_dt_minus_lr"]), 4),
+                "val_rmse_lr": round(float(r["val_rmse_lr"]), 4),
+                "val_rmse_dt": round(float(r["val_rmse_dt"]), 4),
+                "rmse_delta_dt_minus_lr": round(float(r["rmse_delta_dt_minus_lr"]), 4),
+                "val_r2_lr": round(float(r["val_r2_lr"]), 4),
+                "val_r2_dt": round(float(r["val_r2_dt"]), 4),
+                "r2_delta_dt_minus_lr": round(float(r["r2_delta_dt_minus_lr"]), 4),
+            }
+            for _, r in comp_df.iterrows()
+        ],
     }
