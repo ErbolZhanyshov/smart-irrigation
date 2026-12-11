@@ -20,6 +20,7 @@ from app.services.ml_service import (
     get_manual_prediction_schema,
     get_ml_overview_data,
     get_random_forest_dashboard_data,
+    get_three_models_comparison_data,
     predict_linear_regression,
 )
 
@@ -104,8 +105,8 @@ class LinearRegressionPredictRequest(BaseModel):
 
 @app.get("/ml", response_class=HTMLResponse)
 def read_ml(request: Request, page: str = Query("overview")):
-    """Machine Learning (Phase 6.1 LR, Phase 6.2 DT, Phase 6.3 RF) sayfası."""
-    valid_pages = {"overview", "linear-regression", "decision-tree", "random-forest", "predict"}
+    """Machine Learning (Phase 6.1 LR, Phase 6.2 DT, Phase 6.3 RF & Karşılaştırma) sayfası."""
+    valid_pages = {"overview", "linear-regression", "decision-tree", "random-forest", "comparison", "predict"}
     if page not in valid_pages:
         page = "overview"
     return templates.TemplateResponse(
@@ -137,6 +138,12 @@ def api_ml_decision_tree(experiment: Optional[str] = Query(None)):
 def api_ml_random_forest(experiment: Optional[str] = Query(None)):
     """Random Forest 10 deney sonucu, özellik önemi, hiperparametre optimizasyonu ve 3 model karşılaştırması."""
     return get_random_forest_dashboard_data(experiment=experiment)
+
+
+@app.get("/api/ml/comparison")
+def api_ml_comparison():
+    """Üç algoritmanın (LR, DT, RF) tüm 10 deney üzerinden karşılaştırması."""
+    return get_three_models_comparison_data()
 
 
 @app.get("/api/ml/linear-regression/schema")

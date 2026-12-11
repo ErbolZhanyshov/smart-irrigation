@@ -60,3 +60,28 @@ def test_random_forest_api_rejects_invalid_experiment_safely():
     d = r.json()
     assert d["selected_experiment"] == "combined_all_zones_with_ec"
     assert "/Users/" not in r.text
+
+
+def test_comparison_page_and_turkish_display_labels():
+    r_page = client.get("/ml?page=comparison")
+    assert r_page.status_code == 200
+    assert "Üç Algoritmanın Karşılaştırılması" in r_page.text
+
+    r_api = client.get("/api/ml/comparison")
+    assert r_api.status_code == 200
+    d = r_api.json()
+    assert len(d["experiments"]) == 10
+    assert d["combined_with_ec"]["experiment_label"] == "Birleşik Model — EC Dahil"
+    assert d["combined_without_ec"]["experiment_label"] == "Birleşik Model — EC Hariç"
+
+    # Verify LR coefficients and DT/RF feature importance strip num__/cat__ in display_label
+    lr = client.get("/api/ml/linear-regression?experiment=combined_all_zones_with_ec").json()
+    assert lr["selected_summary"]["experiment_label"] == "Birleşik Model — EC Dahil"
+    assert len(lr["timeseries"]["ts"]) == len(set(lr["timeseries"]["ts"]))  # no zig-zag duplicate timestamps
+    for c in lr["coefficients"]:
+        assert not c["display_label"].startswith(("num__", "cat__"))
+
+    dt = client.get("/api/ml/decision-tree?experiment=zone_5_without_ec").json()
+    assert dt["selected_summary"]["experiment_label"] == "Bölge 5 — EC Hariç"
+    for f in dt["feature_importance"]:
+        assert not f["display_label"].startswith(("num__", "cat__"))

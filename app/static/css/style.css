@@ -500,13 +500,19 @@ body {
 
 .chart-box .canvas-wrap {
     position: relative;
-    height: 310px;
+    height: 360px;
+    width: 100%;
+}
+
+.chart-box .canvas-wrap-lg {
+    position: relative;
+    height: 430px;
     width: 100%;
 }
 
 .chart-box .canvas-wrap-sm {
     position: relative;
-    height: 240px;
+    height: 260px;
     width: 100%;
 }
 
@@ -747,46 +753,283 @@ body {
 }
 
 /* ---------------- Machine Learning & Manual Prediction ---------------- */
+/* ---------------- Classroom Presentation Enhancements ---------------- */
+.sidebar {
+    width: 288px;
+}
+
+.nav-item {
+    font-size: 15px;
+    padding: 12px 14px;
+}
+
 .ml-subnav-item {
     display: block;
     width: 100%;
     text-align: left;
-    padding: 8px 12px;
+    padding: 10px 14px;
     border: none;
     background: transparent;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 14px;
+    font-weight: 500;
     border-radius: 8px;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
 }
 
 .ml-subnav-item:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.1);
     color: #fff;
 }
 
 .ml-subnav-item.active {
-    background: rgba(140, 201, 166, 0.22);
+    background: rgba(140, 201, 166, 0.24);
     color: var(--mint);
-    font-weight: 600;
+    font-weight: 700;
+    border-left: 3px solid var(--mint);
 }
 
 .ml-tab {
-    padding: 8px 14px;
+    padding: 10px 18px;
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--ink);
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 700;
     cursor: pointer;
+    transition: all 0.15s ease;
 }
 
 .ml-tab.active {
     background: var(--forest);
     color: #fff;
     border-color: var(--forest);
+}
+
+.algo-hero {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--sage) 100%);
+    color: #fff;
+    padding: 26px 30px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+}
+
+.algo-hero h2 {
+    color: #fff;
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    letter-spacing: -0.3px;
+}
+
+.algo-hero .algo-sub {
+    color: var(--mint);
+    font-size: 15.5px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.algo-hero .val-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(140, 201, 166, 0.4);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--sage);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+}
+
+.kpi-card.kpi-blue { border-left-color: #1d4ed8; background: #f8fbff; }
+.kpi-card.kpi-green { border-left-color: #15803d; background: #f4fbf6; }
+.kpi-card.kpi-purple { border-left-color: #7e22ce; background: #faf7ff; }
+.kpi-card.kpi-orange { border-left-color: #d97706; background: #fffaf3; }
+.kpi-card.kpi-red { border-left-color: #dc2626; background: #fff6f6; }
+
+.kpi-value {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--forest);
+    line-height: 1.15;
+}
+
+.kpi-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 6px;
+}
+
+.kpi-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.zone-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.zone-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--sage);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+}
+
+.zone-card.zone-pos { border-top-color: #15803d; background: #f6fcf8; }
+.zone-card.zone-neg { border-top-color: #dc2626; background: #fff8f8; }
+
+.zone-card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--forest);
+    margin-bottom: 12px;
+    min-height: 42px;
+}
+
+.zone-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+}
+
+.zone-metric-item {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 4px;
+}
+
+.zone-metric-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--forest);
+}
+
+.zone-metric-val.pos { color: #15803d; }
+.zone-metric-val.neg { color: #dc2626; }
+
+.zone-metric-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 22px;
+    padding: 20px 24px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    min-width: 260px;
+    flex: 1;
+}
+
+.filter-group label {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--forest);
+}
+
+.filter-group select,
+.select-input {
+    width: 100%;
+    height: 46px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #c5d4cb;
+    background: #fff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.filter-group select:focus,
+.select-input:focus {
+    outline: none;
+    border-color: var(--sage);
+    box-shadow: 0 0 0 3px rgba(40, 86, 64, 0.16);
+}
+
+.data-table {
+    font-size: 15px;
+}
+
+.data-table th {
+    font-size: 14px;
+    padding: 13px 16px;
+}
+
+.data-table td {
+    padding: 13px 16px;
+}
+
+.r2-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 13.5px;
+}
+
+.r2-pill.pos { background: #dcfce7; color: #166534; }
+.r2-pill.neg { background: #fee2e2; color: #991b1b; }
+
+.chart-box h3 {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--forest);
+    margin-bottom: 14px;
+}
+
+.chart-explain {
+    margin-top: 14px;
+    padding: 11px 14px;
+    background: #f5f9f6;
+    border-left: 4px solid var(--sage);
+    border-radius: 6px;
+    font-size: 14.5px;
+    color: #263f35;
+    line-height: 1.5;
 }
 
 .ml-workflow-grid {

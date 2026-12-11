@@ -17,6 +17,13 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from app.services.ml_labels import (
+    DATASET_DISPLAY_LABELS,
+    EC_MODE_LABELS,
+    get_experiment_display_label,
+    get_feature_display_label,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 LR_ROOT = ROOT / "reports/phase_6/linear_regression"
 EXP_ROOT = LR_ROOT / "experiments"
@@ -30,13 +37,43 @@ ALLOWED_EC_MODES = ("with_ec", "without_ec")
 ALLOWED_HISTORY_MODES = ("current_only", "full_history")
 ACTIVE_ZONES = (1, 2, 4, 5)
 
-DATASET_LABELS = {
-    "zone_1": "Zone 1 (Open-field Tomato)",
-    "zone_2": "Zone 2 (Open-field Tomato)",
-    "zone_4": "Zone 4 (Zucchini)",
-    "zone_5": "Zone 5 (Blueberry)",
-    "combined_all_zones": "Combined All Zones (1, 2, 4, 5)",
-}
+DATASET_LABELS = DATASET_DISPLAY_LABELS
+
+
+def _prepare_scatter_and_timeseries(pred_df: pd.DataFrame, is_combined: bool) -> Dict[str, Any]:
+    """Prepare scatter and timestamp-aligned time-series arrays without shifting targets."""
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        scatter_df = pred_df.iloc[idx]
+    else:
+        scatter_df = pred_df
+
+    if is_combined:
+        ts_df = (
+            pred_df.groupby("ts", as_index=False)[["y_true", "y_pred"]]
+            .mean()
+            .sort_values("ts")
+            .reset_index(drop=True)
+        )
+    else:
+        ts_df = pred_df.sort_values("ts").reset_index(drop=True)
+
+    if len(ts_df) > 1500:
+        idx = np.linspace(0, len(ts_df) - 1, 1500, dtype=int)
+        ts_df = ts_df.iloc[idx].reset_index(drop=True)
+
+    return {
+        "scatter": {
+            "y_true": [round(float(v), 4) for v in scatter_df["y_true"]],
+            "y_pred": [round(float(v), 4) for v in scatter_df["y_pred"]],
+        },
+        "timeseries": {
+            "ts": ts_df["ts"].astype(str).tolist(),
+            "y_true": [round(float(v), 4) for v in ts_df["y_true"]],
+            "y_pred": [round(float(v), 4) for v in ts_df["y_pred"]],
+            "is_zone_mean": bool(is_combined),
+        },
+    }
 
 # Field schema for manual entry: (name, group, label, unit, min_val, max_val, step, required_mode, tooltip)
 # Deterministic time features and sm_diff_* are computed on the backend and NOT requested as raw inputs.
@@ -253,9 +290,11 @@ def get_available_experiments() -> List[Dict[str, Any]]:
             continue
         out.append({
             "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
             "dataset": str(row["dataset"]),
             "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
             "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
             "target": str(row["target"]),
             "train_rows": int(row["train_rows"]),
             "val_rows": int(row["val_rows"]),
@@ -333,36 +372,18 @@ def get_linear_regression_dashboard_data(experiment: Optional[str] = None) -> Di
     exp_dir = EXP_ROOT / selected_id
     pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
     coef_df = pd.read_csv(exp_dir / "coefficients.csv").head(20)
-
-    # Scatter: keep up to 1,500 evenly spaced points for responsive browser rendering
-    if len(pred_df) > 1500:
-        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
-        scatter_df = pred_df.iloc[idx]
-    else:
-        scatter_df = pred_df
-
-    # Time-series: break lines at gaps > 30 min using null, downsample if > 1,500 rows
-    ts_df = pred_df.copy()
-    if len(ts_df) > 1500:
-        idx = np.linspace(0, len(ts_df) - 1, 1500, dtype=int)
-        ts_df = ts_df.iloc[idx].reset_index(drop=True)
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
 
     return {
         "experiments": experiments,
         "selected_experiment": selected_id,
         "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
-        "scatter": {
-            "y_true": [round(float(v), 4) for v in scatter_df["y_true"]],
-            "y_pred": [round(float(v), 4) for v in scatter_df["y_pred"]],
-        },
-        "timeseries": {
-            "ts": ts_df["ts"].astype(str).tolist(),
-            "y_true": [round(float(v), 4) for v in ts_df["y_true"]],
-            "y_pred": [round(float(v), 4) for v in ts_df["y_pred"]],
-        },
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
         "coefficients": [
             {
                 "feature_name": str(r["feature_name"]),
+                "display_label": get_feature_display_label(str(r["feature_name"])),
                 "coefficient": round(float(r["coefficient"]), 4),
                 "abs_coefficient": round(float(r["abs_coefficient"]), 4),
             }
@@ -567,9 +588,11 @@ def get_dt_available_experiments() -> List[Dict[str, Any]]:
         best_depth = "None" if pd.isna(max_depth_val) or str(max_depth_val) == "None" else int(float(max_depth_val))
         out.append({
             "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
             "dataset": str(row["dataset"]),
             "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
             "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
             "target": str(row["target"]),
             "train_rows": int(row["train_rows"]),
             "val_rows": int(row["val_rows"]),
@@ -605,14 +628,7 @@ def get_decision_tree_dashboard_data(experiment: Optional[str] = None) -> Dict[s
     tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
     comp_path = DT_ROOT / "linear_vs_decision_tree_comparison.csv"
     comp_df = pd.read_csv(comp_path) if comp_path.exists() else pd.DataFrame()
-
-    if len(pred_df) > 1500:
-        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
-        scatter_df = pred_df.iloc[idx]
-        ts_df = pred_df.iloc[idx].reset_index(drop=True)
-    else:
-        scatter_df = pred_df
-        ts_df = pred_df.copy()
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
 
     tun_df["depth_label"] = tun_df["max_depth"].apply(
         lambda v: "None" if pd.isna(v) or str(v) == "None" else str(int(float(v)))
@@ -628,18 +644,12 @@ def get_decision_tree_dashboard_data(experiment: Optional[str] = None) -> Dict[s
         "experiments": experiments,
         "selected_experiment": selected_id,
         "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
-        "scatter": {
-            "y_true": [round(float(v), 4) for v in scatter_df["y_true"]],
-            "y_pred": [round(float(v), 4) for v in scatter_df["y_pred"]],
-        },
-        "timeseries": {
-            "ts": ts_df["ts"].astype(str).tolist(),
-            "y_true": [round(float(v), 4) for v in ts_df["y_true"]],
-            "y_pred": [round(float(v), 4) for v in ts_df["y_pred"]],
-        },
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
         "feature_importance": [
             {
                 "feature_name": str(r["feature_name"]),
+                "display_label": get_feature_display_label(str(r["feature_name"])),
                 "importance": round(float(r["importance"]), 6),
                 "importance_pct": round(float(r["importance"]) * 100.0, 2),
             }
@@ -699,9 +709,11 @@ def get_rf_available_experiments() -> List[Dict[str, Any]]:
         best_depth = "None" if pd.isna(max_depth_val) or str(max_depth_val) == "None" else int(float(max_depth_val))
         out.append({
             "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
             "dataset": str(row["dataset"]),
             "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
             "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
             "target": str(row["target"]),
             "train_rows": int(row["train_rows"]),
             "val_rows": int(row["val_rows"]),
@@ -737,14 +749,7 @@ def get_random_forest_dashboard_data(experiment: Optional[str] = None) -> Dict[s
     tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
     comp_path = RF_ROOT / "three_models_comparison.csv"
     comp_df = pd.read_csv(comp_path) if comp_path.exists() else pd.DataFrame()
-
-    if len(pred_df) > 1500:
-        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
-        scatter_df = pred_df.iloc[idx]
-        ts_df = pred_df.iloc[idx].reset_index(drop=True)
-    else:
-        scatter_df = pred_df
-        ts_df = pred_df.copy()
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
 
     tun_df["depth_label"] = tun_df["max_depth"].apply(
         lambda v: "None" if pd.isna(v) or str(v) == "None" else str(int(float(v)))
@@ -760,18 +765,12 @@ def get_random_forest_dashboard_data(experiment: Optional[str] = None) -> Dict[s
         "experiments": experiments,
         "selected_experiment": selected_id,
         "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
-        "scatter": {
-            "y_true": [round(float(v), 4) for v in scatter_df["y_true"]],
-            "y_pred": [round(float(v), 4) for v in scatter_df["y_pred"]],
-        },
-        "timeseries": {
-            "ts": ts_df["ts"].astype(str).tolist(),
-            "y_true": [round(float(v), 4) for v in ts_df["y_true"]],
-            "y_pred": [round(float(v), 4) for v in ts_df["y_pred"]],
-        },
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
         "feature_importance": [
             {
                 "feature_name": str(r["feature_name"]),
+                "display_label": get_feature_display_label(str(r["feature_name"])),
                 "importance": round(float(r["importance"]), 6),
                 "importance_pct": round(float(r["importance"]) * 100.0, 2),
             }
@@ -801,8 +800,11 @@ def get_random_forest_dashboard_data(experiment: Optional[str] = None) -> Dict[s
         "three_models_comparison": [
             {
                 "experiment": str(r["experiment"]),
+                "experiment_label": get_experiment_display_label(str(r["dataset"]), str(r["ec_mode"])),
                 "dataset": str(r["dataset"]),
+                "dataset_label": DATASET_LABELS.get(str(r["dataset"]), str(r["dataset"])),
                 "ec_mode": str(r["ec_mode"]),
+                "ec_label": EC_MODE_LABELS.get(str(r["ec_mode"]), str(r["ec_mode"])),
                 "val_mae_lr": round(float(r["val_mae_lr"]), 4),
                 "val_mae_dt": round(float(r["val_mae_dt"]), 4),
                 "val_mae_rf": round(float(r["val_mae_rf"]), 4),
@@ -819,4 +821,40 @@ def get_random_forest_dashboard_data(experiment: Optional[str] = None) -> Dict[s
             }
             for _, r in comp_df.iterrows()
         ],
+    }
+
+
+def get_three_models_comparison_data() -> Dict[str, Any]:
+    """Return full 3-algorithm comparison dataset for the dedicated comparison page."""
+    comp_path = RF_ROOT / "three_models_comparison.csv"
+    if not comp_path.exists():
+        return {"experiments": [], "combined_with_ec": None, "combined_without_ec": None}
+    comp_df = pd.read_csv(comp_path)
+    rows = []
+    for _, r in comp_df.iterrows():
+        ds = str(r["dataset"])
+        ec = str(r["ec_mode"])
+        rows.append({
+            "experiment": str(r["experiment"]),
+            "experiment_label": get_experiment_display_label(ds, ec),
+            "dataset": ds,
+            "dataset_label": DATASET_LABELS.get(ds, ds),
+            "ec_mode": ec,
+            "ec_label": EC_MODE_LABELS.get(ec, ec),
+            "train_rows": int(r["train_rows"]),
+            "val_rows": int(r["val_rows"]),
+            "val_mae_lr": round(float(r["val_mae_lr"]), 4),
+            "val_mae_dt": round(float(r["val_mae_dt"]), 4),
+            "val_mae_rf": round(float(r["val_mae_rf"]), 4),
+            "val_rmse_lr": round(float(r["val_rmse_lr"]), 4),
+            "val_rmse_dt": round(float(r["val_rmse_dt"]), 4),
+            "val_rmse_rf": round(float(r["val_rmse_rf"]), 4),
+            "val_r2_lr": round(float(r["val_r2_lr"]), 4),
+            "val_r2_dt": round(float(r["val_r2_dt"]), 4),
+            "val_r2_rf": round(float(r["val_r2_rf"]), 4),
+        })
+    return {
+        "experiments": rows,
+        "combined_with_ec": next((x for x in rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+        "combined_without_ec": next((x for x in rows if x["experiment"] == "combined_all_zones_without_ec"), None),
     }

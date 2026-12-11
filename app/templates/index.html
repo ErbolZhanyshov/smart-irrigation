@@ -52,11 +52,12 @@
                 <span>Machine Learning</span>
             </button>
             <div class="sidebar-subnav" id="sidebar-ml-subnav">
-                <button class="ml-subnav-item active" data-ml-page="overview">Genel Bakış</button>
-                <button class="ml-subnav-item" data-ml-page="linear-regression">Doğrusal Regresyon</button>
-                <button class="ml-subnav-item" data-ml-page="decision-tree">Karar Ağacı (Decision Tree)</button>
-                <button class="ml-subnav-item" data-ml-page="random-forest">Rastgele Orman (Random Forest)</button>
-                <button class="ml-subnav-item" data-ml-page="predict">Manuel Tahmin</button>
+                <button class="ml-subnav-item active" data-ml-page="overview">📊 Genel Bakış</button>
+                <button class="ml-subnav-item" data-ml-page="linear-regression">📈 Doğrusal Regresyon</button>
+                <button class="ml-subnav-item" data-ml-page="decision-tree">🌳 Karar Ağacı</button>
+                <button class="ml-subnav-item" data-ml-page="random-forest">🌲 Rastgele Orman</button>
+                <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Üç Algoritmanın Karşılaştırılması</button>
+                <button class="ml-subnav-item" data-ml-page="predict">🎯 Manuel Tahmin</button>
             </div>
         </nav>
 
@@ -542,6 +543,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <button class="ml-tab" data-ml-page="linear-regression">Doğrusal Regresyon</button>
                     <button class="ml-tab" data-ml-page="decision-tree">Karar Ağacı</button>
                     <button class="ml-tab" data-ml-page="random-forest">Rastgele Orman</button>
+                    <button class="ml-tab" data-ml-page="comparison">Üç Algoritma Karşılaştırması</button>
                     <button class="ml-tab" data-ml-page="predict">Manuel Tahmin</button>
                 </div>
             </div>
@@ -572,30 +574,37 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 </div>
             </div>
 
-            <!-- ML 2: DOĞRUSAL REGRESYON PANELİ -->
+            <!-- ML 2: DOĞRUSAL REGRESYON PANELİ (FAZ 6.1) -->
             <div id="ml-panel-linear-regression" class="ml-panel hidden">
+                <div class="algo-hero">
+                    <div>
+                        <h2>Doğrusal Regresyon</h2>
+                        <p class="algo-sub">Faz 6.1 — Linear Regression</p>
+                    </div>
+                    <span class="val-pill">Doğrulama Sonuçları • 5 Deney</span>
+                </div>
+
+                <div class="kpi-grid" id="ml-lr-overview-kpis"></div>
+
+                <div class="card">
+                    <h2>Tarımsal Bölgelere Göre Sonuçlar</h2>
+                    <div class="zone-cards-grid" id="ml-lr-zone-cards"></div>
+                </div>
+
                 <div class="card filter-bar">
                     <div class="filter-group">
-                        <label for="ml-filter-dataset">Veri Seti:</label>
+                        <label for="ml-filter-dataset">Bölge / Veri Seti:</label>
                         <select id="ml-filter-dataset">
-                            <option value="all">Tüm Veri Setleri</option>
-                            <option value="zone_1">Bölge 1 (Domates)</option>
-                            <option value="zone_2">Bölge 2 (Domates)</option>
-                            <option value="zone_4">Bölge 4 (Kabak)</option>
-                            <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
-                            <option value="combined_all_zones">Birleşik Tüm Bölgeler</option>
+                            <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                            <option value="combined_all_zones">Birleşik Model — Tüm Aktif Bölgeler</option>
+                            <option value="zone_1">Bölge 1 — Açık Alanda Domates</option>
+                            <option value="zone_2">Bölge 2 — Açık Alanda Domates</option>
+                            <option value="zone_4">Bölge 4 — Saksıda Kabak</option>
+                            <option value="zone_5">Bölge 5 — Yaban Mersini</option>
                         </select>
                     </div>
                     <div class="filter-group">
-                        <label for="ml-filter-ec">EC Modu:</label>
-                        <select id="ml-filter-ec">
-                            <option value="all">Tümü (EC Dahil &amp; Hariç)</option>
-                            <option value="with_ec">EC Dahil</option>
-                            <option value="without_ec">EC Hariç</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="ml-select-experiment">Detay Grafikleri Deneyi:</label>
+                        <label for="ml-select-experiment">İncelenecek Deney:</label>
                         <select id="ml-select-experiment"></select>
                     </div>
                 </div>
@@ -603,21 +612,17 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="kpi-grid" id="ml-lr-kpis"></div>
 
                 <div class="card">
-                    <h2>10 Doğrusal Regresyon Deneyi (Eğitim vs. Doğrulama)</h2>
-                    <p class="muted">Tekil bölge modelleri ve birleşik çok-bölgeli model ayrı gösterilmektedir. Negatif doğrulama R² değerleri, sabit doğrulama ortalaması tahmincisinden daha yüksek MSE oluştuğunu gösterir (Bölge 1–2'de düşük doğrulama varyansı, Bölge 4–5'te ise sezon sonu kuruma kayması nedeniyle). Birleşik EC dahil model <strong>R² = 0.8965</strong> başarımına ulaşmıştır.</p>
+                    <h2>Ayrıntılı Sonuçlar</h2>
                     <div class="table-wrap">
                         <table class="data-table" id="ml-lr-table">
                             <thead>
                                 <tr>
-                                    <th>Deney</th>
-                                    <th>Eğitim Satır</th>
-                                    <th>Doğrulama Satır</th>
-                                    <th>Val EC Eksik</th>
-                                    <th>Train MAE</th>
-                                    <th>Train R²</th>
-                                    <th>Val MAE</th>
-                                    <th>Val RMSE</th>
-                                    <th>Val R²</th>
+                                    <th>Bölge / Model</th>
+                                    <th>Eğitim Satırı</th>
+                                    <th>Doğrulama Satırı</th>
+                                    <th>Doğrulama MAE (%)</th>
+                                    <th>Doğrulama RMSE (%)</th>
+                                    <th>Doğrulama R²</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -629,69 +634,72 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <div class="card chart-box">
                         <h3>Doğrulama MAE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-mae"></canvas></div>
+                        <p class="chart-explain">Seçili deneylerin ortalama mutlak hatasını (%) karşılaştırır. Değer ne kadar düşükse tahminler gerçek toprak nemine o kadar yakındır.</p>
                     </div>
                     <div class="card chart-box">
                         <h3>Doğrulama RMSE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-rmse"></canvas></div>
+                        <p class="chart-explain">Büyük hataları daha ağır cezalandıran kök ortalama kare hatayı (%) gösterir. Düşük değerler daha tutarlı tahmin anlamına gelir.</p>
                     </div>
                 </div>
 
                 <div class="card chart-box">
                     <h3>Doğrulama R² Karşılaştırması</h3>
                     <div class="canvas-wrap"><canvas id="chart-ml-r2"></canvas></div>
+                    <p class="chart-explain">Modelin açıkladığı varyans oranını gösterir. 1'e yakın pozitif değerler başarılı uyumu; negatif R² değerleri ise dar varyans veya mevsimsel kayma nedeniyle sabit ortalama tahmininden daha yüksek hata oluştuğunu ifade eder.</p>
                 </div>
 
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3 id="ml-scatter-title">Gerçek vs. Tahmin Toprak Nemi (Doğrulama)</h3>
+                        <h3 id="ml-scatter-title">Gerçek ve Tahmin Edilen Toprak Nemi</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-scatter"></canvas></div>
+                        <p class="chart-explain">Yatay eksen (X) gerçek toprak nemini (%), dikey eksen (Y) modelin 24 saat sonrası için yaptığı tahmini (%) gösterir. Köşegen referans çizgisi mükemmel tahminleri temsil eder; çizgiye yakın noktalar daha başarılıdır.</p>
                     </div>
                     <div class="card chart-box">
-                        <h3 id="ml-coef-title">En Yüksek Standartlaştırılmış Katsayılar</h3>
+                        <h3 id="ml-coef-title">Model Katsayıları</h3>
                         <div class="canvas-wrap"><canvas id="chart-ml-coef"></canvas></div>
+                        <p class="chart-explain">Pozitif katsayılar değişken arttığında tahminin yükseldiğini, negatif katsayılar düştüğünü gösterir. Katsayılar modeldeki ilişkinin yönünü ifade eder ve doğrudan nedensellik olarak yorumlanmamalıdır.</p>
                     </div>
                 </div>
 
                 <div class="card chart-box">
-                    <h3 id="ml-ts-title">Gerçek vs. Tahmin Zaman Serisi (Doğrulama)</h3>
-                    <div class="canvas-wrap"><canvas id="chart-ml-timeseries"></canvas></div>
+                    <h3 id="ml-ts-title">Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap-lg"><canvas id="chart-ml-timeseries"></canvas></div>
+                    <p class="chart-explain">Yatay eksen tarih ve saati, dikey eksen toprak nemini (%) gösterir. Mavi çizgi 24 saat sonraki gerçek ölçümleri, kırmızı çizgi aynı zaman noktasına hizalanmış model tahminlerini temsil eder ve modelin değişimleri hangi dönemlerde yakaladığını gösterir.</p>
                 </div>
             </div>
 
             <!-- ML 3: KARAR AĞACI REGRESYONU PANELİ (FAZ 6.2) -->
             <div id="ml-panel-decision-tree" class="ml-panel hidden">
-                <div class="card">
-                    <h2>Karar Ağacı Regresyonu (Decision Tree Regressor) — Genel Bakış</h2>
-                    <div class="info-list">
-                        <div class="info-row"><strong>Algoritma</strong><span><code>sklearn.tree.DecisionTreeRegressor</code> (<code>random_state=42</code>) — veri uzayını doğrusal olmayan ikili eşik kurallarıyla böler ve yaprak ortalamaları üzerinden tahmin üretir.</span></div>
-                        <div class="info-row"><strong>Tahmin Hedefi</strong><span><code>target_sm_24h_point</code> — 24 saat sonraki hacimsel toprak nemi (%). Aktif bölgeler: 1, 2, 4, 5 (Bölge 3 hariç tutulmuştur).</span></div>
-                        <div class="info-row"><strong>Veri Ön İşleme</strong><span>Sayısal özellikler için yalnızca <code>train.csv</code> üzerinde eğitilen medyan <code>SimpleImputer</code>, birleşik deneylerde <code>zone_id</code> için <code>OneHotEncoder</code> uygulanır. Karar ağaçları ölçekten bağımsız olduğu için <code>StandardScaler</code> <strong>kullanılmaz</strong>.</span></div>
-                        <div class="info-row"><strong>Hiperparametre Optimizasyonu</strong><span>Her deney için <code>max_depth</code> [3, 5, 10, 15, None], <code>min_samples_split</code> [2, 10, 20] ve <code>min_samples_leaf</code> [1, 5, 10] olmak üzere <strong>45 konfigürasyon</strong> yalnızca <code>val.csv</code> RMSE değerine göre değerlendirilmiştir (<code>test.csv</code> dokunulmamıştır).</span></div>
+                <div class="algo-hero">
+                    <div>
+                        <h2>Karar Ağacı Regresyonu</h2>
+                        <p class="algo-sub">Faz 6.2 — Decision Tree Regressor</p>
                     </div>
+                    <span class="val-pill">Doğrulama Sonuçları • 5 Deney</span>
+                </div>
+
+                <div class="kpi-grid" id="ml-dt-overview-kpis"></div>
+
+                <div class="card">
+                    <h2>Tarımsal Bölgelere Göre Sonuçlar</h2>
+                    <div class="zone-cards-grid" id="ml-dt-zone-cards"></div>
                 </div>
 
                 <div class="card filter-bar">
                     <div class="filter-group">
-                        <label for="dt-filter-dataset">Veri Seti:</label>
+                        <label for="dt-filter-dataset">Bölge / Veri Seti:</label>
                         <select id="dt-filter-dataset">
-                            <option value="all">Tüm Veri Setleri</option>
-                            <option value="zone_1">Bölge 1 (Domates)</option>
-                            <option value="zone_2">Bölge 2 (Domates)</option>
-                            <option value="zone_4">Bölge 4 (Kabak)</option>
-                            <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
-                            <option value="combined_all_zones">Birleşik Tüm Bölgeler</option>
+                            <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                            <option value="combined_all_zones">Birleşik Model — Tüm Aktif Bölgeler</option>
+                            <option value="zone_1">Bölge 1 — Açık Alanda Domates</option>
+                            <option value="zone_2">Bölge 2 — Açık Alanda Domates</option>
+                            <option value="zone_4">Bölge 4 — Saksıda Kabak</option>
+                            <option value="zone_5">Bölge 5 — Yaban Mersini</option>
                         </select>
                     </div>
                     <div class="filter-group">
-                        <label for="dt-filter-ec">EC Modu:</label>
-                        <select id="dt-filter-ec">
-                            <option value="all">Tümü (EC Dahil &amp; Hariç)</option>
-                            <option value="with_ec">EC Dahil</option>
-                            <option value="without_ec">EC Hariç</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="dt-select-experiment">Detay Grafikleri Deneyi:</label>
+                        <label for="dt-select-experiment">İncelenecek Deney:</label>
                         <select id="dt-select-experiment"></select>
                     </div>
                 </div>
@@ -699,21 +707,17 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="kpi-grid" id="ml-dt-kpis"></div>
 
                 <div class="card">
-                    <h2>10 Karar Ağacı Deneyi ve En İyi Hiperparametreler</h2>
-                    <p class="muted">Tüm 10 deneyde en iyi doğrulama RMSE değeri <strong>max_depth = 5</strong> ile elde edilmiştir. Birleşik EC dahil model <strong>MAE = 3.5451%</strong>, <strong>RMSE = 6.1155%</strong> ve <strong>R² = 0.9389</strong> ile Doğrusal Regresyonun önüne geçmiştir.</p>
+                    <h2>Ayrıntılı Sonuçlar</h2>
                     <div class="table-wrap">
                         <table class="data-table" id="ml-dt-table">
                             <thead>
                                 <tr>
-                                    <th>Deney</th>
-                                    <th>Veri Seti</th>
-                                    <th>EC Durumu</th>
+                                    <th>Bölge / Model</th>
+                                    <th>Eğitim / Doğrulama</th>
                                     <th>En İyi Hiperparametreler</th>
-                                    <th>Train MAE</th>
-                                    <th>Train R²</th>
-                                    <th>Val MAE</th>
-                                    <th>Val RMSE</th>
-                                    <th>Val R²</th>
+                                    <th>Doğrulama MAE (%)</th>
+                                    <th>Doğrulama RMSE (%)</th>
+                                    <th>Doğrulama R²</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -723,117 +727,80 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
 
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3>Karar Ağacı — Doğrulama MAE Karşılaştırması</h3>
+                        <h3>Doğrulama MAE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-dt-mae"></canvas></div>
+                        <p class="chart-explain">Seçili deneylerin ortalama mutlak hatasını (%) karşılaştırır. Düşük değerler daha isabetli tahmin anlamına gelir.</p>
                     </div>
                     <div class="card chart-box">
-                        <h3>Karar Ağacı — Doğrulama RMSE Karşılaştırması</h3>
+                        <h3>Doğrulama RMSE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-dt-rmse"></canvas></div>
+                        <p class="chart-explain">Büyük hataları cezalandıran RMSE (%) değerlerini karşılaştırır. Düşük değerler daha kararlı tahminleri gösterir.</p>
                     </div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3>Doğrulama R² Karşılaştırması</h3>
+                    <div class="canvas-wrap"><canvas id="chart-dt-r2"></canvas></div>
+                    <p class="chart-explain">Birleşik model yüksek pozitif R² (0.9389) üretirken, tekil Bölge 4 ve 5'teki negatif değerler ağacın eğitim aralığı dışına çıkamamasından kaynaklanır.</p>
                 </div>
 
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3>Karar Ağacı — Doğrulama R² Karşılaştırması</h3>
-                        <div class="canvas-wrap"><canvas id="chart-dt-r2"></canvas></div>
-                    </div>
-                    <div class="card chart-box">
-                        <h3>Doğrusal Regresyon vs. Karar Ağacı (Val RMSE)</h3>
-                        <div class="canvas-wrap"><canvas id="chart-dt-lr-comp"></canvas></div>
-                    </div>
-                </div>
-
-                <div class="two-col">
-                    <div class="card chart-box">
-                        <h3 id="dt-imp-title">Özellik Önemi (Feature Importance)</h3>
+                        <h3 id="dt-imp-title">Özellik Önem Düzeyleri</h3>
                         <div class="canvas-wrap"><canvas id="chart-dt-importance"></canvas></div>
+                        <p class="chart-explain">Özellik önem düzeyleri, her değişkenin ağaç bölmelerindeki hata azaltma katkısını (%) gösterir; fiziksel nedensellik anlamı taşımaz.</p>
                     </div>
                     <div class="card chart-box">
-                        <h3 id="dt-tuning-title">Hiperparametre Optimizasyonu (max_depth vs. RMSE)</h3>
+                        <h3 id="dt-tuning-title">Hiperparametre Optimizasyonu</h3>
                         <div class="canvas-wrap"><canvas id="chart-dt-tuning"></canvas></div>
+                        <p class="chart-explain">Ağaç derinliği arttıkça eğitim hatası düşerken doğrulama hatasının derinlik 5 sonrasında yükseldiğini (aşırı öğrenme) gösterir.</p>
                     </div>
                 </div>
 
-                <div class="two-col">
-                    <div class="card chart-box">
-                        <h3 id="dt-scatter-title">Gerçek vs. Tahmin Toprak Nemi (Doğrulama)</h3>
-                        <div class="canvas-wrap"><canvas id="chart-dt-scatter"></canvas></div>
-                    </div>
-                    <div class="card chart-box">
-                        <h3 id="dt-ts-title">Gerçek vs. Tahmin Zaman Serisi (Doğrulama)</h3>
-                        <div class="canvas-wrap"><canvas id="chart-dt-timeseries"></canvas></div>
-                    </div>
+                <div class="card chart-box">
+                    <h3 id="dt-scatter-title">Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap"><canvas id="chart-dt-scatter"></canvas></div>
+                    <p class="chart-explain">Yatay eksen (X) gerçek toprak nemini (%), dikey eksen (Y) model tahminini (%) gösterir. Köşegen çizgiye yakın noktalar daha başarılı tahminleri temsil eder.</p>
                 </div>
 
-                <div class="card">
-                    <h2>Faz 6.1 Doğrusal Regresyon vs. Faz 6.2 Karar Ağacı Karşılaştırma Tablosu</h2>
-                    <p class="muted">Negatif Δ MAE ve Δ RMSE değerleri, Karar Ağacının Doğrusal Regresyona kıyasla daha düşük hata ürettiğini gösterir.</p>
-                    <div class="table-wrap">
-                        <table class="data-table" id="ml-dt-lr-table">
-                            <thead>
-                                <tr>
-                                    <th>Deney</th>
-                                    <th>LR Val MAE</th>
-                                    <th>DT Val MAE</th>
-                                    <th>Δ MAE (DT−LR)</th>
-                                    <th>LR Val RMSE</th>
-                                    <th>DT Val RMSE</th>
-                                    <th>Δ RMSE (DT−LR)</th>
-                                    <th>LR Val R²</th>
-                                    <th>DT Val R²</th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h2>Sonuçların Yorumlanması ve Sınırlılıklar</h2>
-                    <div class="info-list">
-                        <div class="info-row"><strong>Birleşik Model Başarımı</strong><span><code>combined_all_zones_with_ec</code> (MAE=3.5451%, RMSE=6.1155%, R²=0.9389) ve <code>combined_all_zones_without_ec</code> (MAE=3.6661%, RMSE=6.2224%, R²=0.9368), karşılık gelen Doğrusal Regresyon modellerinden daha başarılıdır.</span></div>
-                        <div class="info-row"><strong>Bölge Bazlı Farklar</strong><span>Bölge 1 (MAE: 2.90% → 0.50%) ve Bölge 2 (MAE: 0.73% → 0.14%) belirgin şekilde iyileşirken, Bölge 4 (MAE: 14.98%) ve Bölge 5 (MAE: 32.00%) daha kötü sonuç vermiştir.</span></div>
-                        <div class="info-row"><strong>EC Etkisi</strong><span>Birleşik modelde EC kullanımı MAE'yi 0.12 puan düşürmüştür. Bölge 2 doğrulama setinde EC %100 eksik olduğu için <code>with_ec</code> ve <code>without_ec</code> sonuçları özdeştir (0.1447% MAE).</span></div>
-                        <div class="info-row"><strong>Özellik Önemi</strong><span>Birleşik modelde <code>soil_moisture</code> (%94.54), <code>dayofyear</code> (%2.13), <code>zone_id_4</code> (%1.54) ve <code>ph</code> (%0.72) öne çıkar. Bu değerler fiziksel nedenselliği değil, ağaç bölmelerindeki hata azaltma katkısını gösterir.</span></div>
-                        <div class="info-row"><strong>Algoritma Sınırlılığı</strong><span>Karar ağaçları yaprak ortalamaları üzerinden parçalı sabit tahmin üretir; bu nedenle eğitim aralığının dışındaki mevsimsel kuruma değerlerine (özellikle Bölge 5'te) ekstrapolasyon yapamaz.</span></div>
-                    </div>
+                <div class="card chart-box">
+                    <h3 id="dt-ts-title">Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap-lg"><canvas id="chart-dt-timeseries"></canvas></div>
+                    <p class="chart-explain">Yatay eksen tarih ve saati, dikey eksen toprak nemini (%) gösterir. Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış Karar Ağacı tahminlerini gösterir.</p>
                 </div>
             </div>
 
             <!-- ML 4: RASTGELE ORMAN REGRESYONU PANELİ (FAZ 6.3) -->
             <div id="ml-panel-random-forest" class="ml-panel hidden">
-                <div class="card">
-                    <h2>Rastgele Orman Regresyonu (Random Forest Regressor) — Genel Bakış</h2>
-                    <div class="info-list">
-                        <div class="info-row"><strong>Algoritma ve Matematik</strong><span><code>sklearn.ensemble.RandomForestRegressor</code> (<code>random_state=42</code>) — bootstrap örnekleme ve rastgele özellik alt-seçimiyle eğitilen <em>B</em> adet karar ağacının ortalamasını (<code>ŷ = (1/B) Σ T_b(x)</code>) alarak varyansı düşürür.</span></div>
-                        <div class="info-row"><strong>Tahmin Hedefi ve Bölgeler</strong><span><code>target_sm_24h_point</code> — 24 saat sonraki hacimsel toprak nemi (%). Aktif bölgeler: 1, 2, 4, 5 (Bölge 3 hariç tutulmuştur).</span></div>
-                        <div class="info-row"><strong>Veri Ön İşleme</strong><span>Sayısal özellikler için yalnızca <code>train.csv</code> üzerinde eğitilen medyan <code>SimpleImputer</code>, birleşik deneylerde <code>zone_id</code> için <code>OneHotEncoder</code> uygulanır. Ağaç tabanlı olduğu için <code>StandardScaler</code> <strong>kullanılmaz</strong>.</span></div>
-                        <div class="info-row"><strong>Hiperparametre Aramaları</strong><span>Her deney için <code>n_estimators</code> [100, 200], <code>max_depth</code> [5, 10, None], <code>min_samples_split</code> [2, 10], <code>min_samples_leaf</code> [1, 5] ve <code>max_features</code> ["sqrt", 1.0] olmak üzere <strong>48 konfigürasyon</strong> yalnızca <code>val.csv</code> RMSE değerine göre optimize edilmiştir (<code>test.csv</code> dokunulmamıştır).</span></div>
+                <div class="algo-hero">
+                    <div>
+                        <h2>Rastgele Orman Regresyonu</h2>
+                        <p class="algo-sub">Faz 6.3 — Random Forest Regressor</p>
                     </div>
+                    <span class="val-pill">Doğrulama Sonuçları • 5 Deney</span>
+                </div>
+
+                <div class="kpi-grid" id="ml-rf-overview-kpis"></div>
+
+                <div class="card">
+                    <h2>Tarımsal Bölgelere Göre Sonuçlar</h2>
+                    <div class="zone-cards-grid" id="ml-rf-zone-cards"></div>
                 </div>
 
                 <div class="card filter-bar">
                     <div class="filter-group">
-                        <label for="rf-filter-dataset">Veri Seti:</label>
+                        <label for="rf-filter-dataset">Bölge / Veri Seti:</label>
                         <select id="rf-filter-dataset">
-                            <option value="all">Tüm Veri Setleri</option>
-                            <option value="zone_1">Bölge 1 (Domates)</option>
-                            <option value="zone_2">Bölge 2 (Domates)</option>
-                            <option value="zone_4">Bölge 4 (Kabak)</option>
-                            <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
-                            <option value="combined_all_zones">Birleşik Tüm Bölgeler</option>
+                            <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                            <option value="combined_all_zones">Birleşik Model — Tüm Aktif Bölgeler</option>
+                            <option value="zone_1">Bölge 1 — Açık Alanda Domates</option>
+                            <option value="zone_2">Bölge 2 — Açık Alanda Domates</option>
+                            <option value="zone_4">Bölge 4 — Saksıda Kabak</option>
+                            <option value="zone_5">Bölge 5 — Yaban Mersini</option>
                         </select>
                     </div>
                     <div class="filter-group">
-                        <label for="rf-filter-ec">EC Modu:</label>
-                        <select id="rf-filter-ec">
-                            <option value="all">Tümü (EC Dahil &amp; Hariç)</option>
-                            <option value="with_ec">EC Dahil</option>
-                            <option value="without_ec">EC Hariç</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="rf-select-experiment">Detay Grafikleri Deneyi:</label>
+                        <label for="rf-select-experiment">İncelenecek Deney:</label>
                         <select id="rf-select-experiment"></select>
                     </div>
                 </div>
@@ -841,21 +808,17 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="kpi-grid" id="ml-rf-kpis"></div>
 
                 <div class="card">
-                    <h2>10 Rastgele Orman Deneyi ve En İyi Hiperparametreler</h2>
-                    <p class="muted">Birleşik EC dahil model <strong>MAE = 3.5495%</strong>, <strong>RMSE = 6.1649%</strong> ve <strong>R² = 0.9380</strong> elde etmiş; tekil Bölge 1'de (<code>MAE = 0.4673%</code>) ve Bölge 4–5'te ise tekil Karar Ağacına göre daha düşük RMSE üretmiştir.</p>
+                    <h2>Ayrıntılı Sonuçlar</h2>
                     <div class="table-wrap">
                         <table class="data-table" id="ml-rf-table">
                             <thead>
                                 <tr>
-                                    <th>Deney</th>
-                                    <th>Veri Seti</th>
-                                    <th>EC Durumu</th>
+                                    <th>Bölge / Model</th>
+                                    <th>Eğitim / Doğrulama</th>
                                     <th>En İyi Hiperparametreler</th>
-                                    <th>Train MAE</th>
-                                    <th>Train R²</th>
-                                    <th>Val MAE</th>
-                                    <th>Val RMSE</th>
-                                    <th>Val R²</th>
+                                    <th>Doğrulama MAE (%)</th>
+                                    <th>Doğrulama RMSE (%)</th>
+                                    <th>Doğrulama R²</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -865,56 +828,87 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
 
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3>Rastgele Orman — Doğrulama MAE Karşılaştırması</h3>
+                        <h3>Doğrulama MAE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-rf-mae"></canvas></div>
+                        <p class="chart-explain">Seçili deneylerin ortalama mutlak hatasını (%) karşılaştırır. Düşük değerler daha isabetli tahmin anlamına gelir.</p>
                     </div>
                     <div class="card chart-box">
-                        <h3>Rastgele Orman — Doğrulama RMSE Karşılaştırması</h3>
+                        <h3>Doğrulama RMSE Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-rf-rmse"></canvas></div>
+                        <p class="chart-explain">Büyük hataları daha ağır cezalandıran RMSE (%) değerlerini karşılaştırır. Düşük değerler daha tutarlı sonuçları gösterir.</p>
                     </div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3>Doğrulama R² Karşılaştırması</h3>
+                    <div class="canvas-wrap"><canvas id="chart-rf-r2"></canvas></div>
+                    <p class="chart-explain">Birleşik model yüksek pozitif R² (0.9380) üretirken, tekil Bölge 4 ve 5'teki negatif değerler ağaçların eğitim aralığı dışındaki kuruma değerlerine ekstrapolasyon yapamamasından kaynaklanır.</p>
                 </div>
 
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3>Rastgele Orman — Doğrulama R² Karşılaştırması</h3>
-                        <div class="canvas-wrap"><canvas id="chart-rf-r2"></canvas></div>
-                    </div>
-                    <div class="card chart-box">
-                        <h3>Üç Algoritma Karşılaştırması (Val RMSE)</h3>
-                        <div class="canvas-wrap"><canvas id="chart-rf-3models"></canvas></div>
-                    </div>
-                </div>
-
-                <div class="two-col">
-                    <div class="card chart-box">
-                        <h3 id="rf-imp-title">Özellik Önemi (Feature Importance)</h3>
+                        <h3 id="rf-imp-title">Özellik Önem Düzeyleri</h3>
                         <div class="canvas-wrap"><canvas id="chart-rf-importance"></canvas></div>
+                        <p class="chart-explain">Özellik önem düzeyleri, ormandaki tüm ağaçların bölme kararlarındaki ortalama hata azaltma katkısını (%) gösterir; nedensellik kurmaz.</p>
                     </div>
                     <div class="card chart-box">
-                        <h3 id="rf-tuning-title">Hiperparametre Optimizasyonu (max_depth vs. RMSE)</h3>
+                        <h3 id="rf-tuning-title">Hiperparametre Optimizasyonu</h3>
                         <div class="canvas-wrap"><canvas id="chart-rf-tuning"></canvas></div>
+                        <p class="chart-explain">Maksimum derinlik arttıkça eğitim hatasının hızla düştüğünü, ancak doğrulama hatasının sığ derinlikte daha iyi korunduğunu gösterir.</p>
                     </div>
                 </div>
 
+                <div class="card chart-box">
+                    <h3 id="rf-scatter-title">Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap"><canvas id="chart-rf-scatter"></canvas></div>
+                    <p class="chart-explain">Yatay eksen (X) gerçek toprak nemini (%), dikey eksen (Y) Rastgele Orman tahminini (%) gösterir. Çoklu ağaç ortalaması sayesinde noktalar köşegene daha yumuşak yaklaşır.</p>
+                </div>
+
+                <div class="card chart-box">
+                    <h3 id="rf-ts-title">Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap-lg"><canvas id="chart-rf-timeseries"></canvas></div>
+                    <p class="chart-explain">Yatay eksen tarih ve saati, dikey eksen toprak nemini (%) gösterir. Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış Rastgele Orman tahminlerini gösterir.</p>
+                </div>
+            </div>
+
+            <!-- ML 5: ÜÇ ALGORİTMANIN KARŞILAŞTIRILMASI -->
+            <div id="ml-panel-comparison" class="ml-panel hidden">
+                <div class="algo-hero">
+                    <div>
+                        <h2>Üç Algoritmanın Karşılaştırılması</h2>
+                        <p class="algo-sub">Doğrusal Regresyon (6.1) • Karar Ağacı (6.2) • Rastgele Orman (6.3)</p>
+                    </div>
+                    <span class="val-pill">Birleşik Model Doğrulama Karşılaştırması</span>
+                </div>
+
+                <div class="kpi-grid" id="ml-comp-kpis"></div>
+
                 <div class="two-col">
                     <div class="card chart-box">
-                        <h3 id="rf-scatter-title">Gerçek vs. Tahmin Toprak Nemi (Doğrulama)</h3>
-                        <div class="canvas-wrap"><canvas id="chart-rf-scatter"></canvas></div>
+                        <h3>Birleşik Model — Doğrulama MAE ve RMSE</h3>
+                        <div class="canvas-wrap"><canvas id="chart-comp-combined-mae"></canvas></div>
+                        <p class="chart-explain">Karar Ağacı (MAE = 3.5451%, RMSE = 6.1155%) ve Rastgele Orman (MAE = 3.5495%, RMSE = 6.1649%), Doğrusal Regresyona (MAE = 5.2198%, RMSE = 7.9632%) göre hatayı belirgin şekilde düşürmüştür.</p>
                     </div>
                     <div class="card chart-box">
-                        <h3 id="rf-ts-title">Gerçek vs. Tahmin Zaman Serisi (Doğrulama)</h3>
-                        <div class="canvas-wrap"><canvas id="chart-rf-timeseries"></canvas></div>
+                        <h3>Birleşik Model — Doğrulama R² Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-comp-combined-rmse"></canvas></div>
+                        <p class="chart-explain">Ağaç tabanlı modeller R² skorunu 0.8965 seviyesinden 0.9389 (Karar Ağacı) ve 0.9380 (Rastgele Orman) düzeyine yükseltmiştir.</p>
                     </div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3>Bölgelere Göre Doğrulama RMSE Karşılaştırması (5 Deney)</h3>
+                    <div class="canvas-wrap-lg"><canvas id="chart-comp-all-rmse"></canvas></div>
+                    <p class="chart-explain">Bölge 1 ve Bölge 2'de ağaç modelleri çok düşük hata sağlarken, Bölge 4 ve Bölge 5'te mevsimsel kuruma nedeniyle Doğrusal Regresyon daha düşük hata üretmiştir. Rastgele Orman, Bölge 1, 4 ve 5'te tekil Karar Ağacından daha düşük RMSE elde etmiştir.</p>
                 </div>
 
                 <div class="card">
-                    <h2>Üç Algoritma Karşılaştırma Tablosu (Faz 6.1 LR vs. Faz 6.2 DT vs. Faz 6.3 RF)</h2>
-                    <p class="muted">Tüm değerler aynı kronolojik <code>val.csv</code> doğrulama seti üzerinde hesaplanan gerçek sonuçlardır.</p>
+                    <h2>Ayrıntılı Karşılaştırma Tablosu</h2>
                     <div class="table-wrap">
-                        <table class="data-table" id="ml-rf-3models-table">
+                        <table class="data-table" id="ml-comp-table">
                             <thead>
                                 <tr>
-                                    <th>Deney</th>
+                                    <th>Bölge / Model</th>
                                     <th>LR MAE</th>
                                     <th>DT MAE</th>
                                     <th>RF MAE</th>
@@ -928,16 +922,6 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                             </thead>
                             <tbody></tbody>
                         </table>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h2>Sonuçların Yorumlanması ve Üç Algoritma Değerlendirmesi</h2>
-                    <div class="info-list">
-                        <div class="info-row"><strong>Birleşik Performans</strong><span>Birleşik veri setinde hem <code>DecisionTreeRegressor</code> (R²=0.9389) hem <code>RandomForestRegressor</code> (R²=0.9380), <code>LinearRegression</code> (R²=0.8965) modelini belirgin şekilde geride bırakmıştır.</span></div>
-                        <div class="info-row"><strong>Bölge Bazlı Farklar</strong><span>Rastgele Orman Bölge 1'de (MAE=0.4673%) en iyi sonucu vermiş, Bölge 4 ve 5'te ise tekil Karar Ağacına göre RMSE'yi azaltmıştır; ancak tüm ağaç modelleri gibi eğitim aralığı dışındaki kuruma değerlerine ekstrapolasyon yapamaz.</span></div>
-                        <div class="info-row"><strong>EC Etkisi</strong><span>Birleşik modelde EC dahil edilmesi MAE'yi 0.12 puan düşürmüştür. Bölge 2'de doğrulama EC'si %100 eksik olduğu için <code>without_ec</code> (0.1537% MAE) daha düşük hata vermiştir.</span></div>
-                        <div class="info-row"><strong>Özellik Önemi</strong><span>Birleşik modelde <code>soil_moisture</code> (%94.47), <code>zone_id_4</code> (%1.46), <code>dayofyear</code> (%1.27) ve <code>doy_sin</code> (%1.05) en yüksek bölme katkısını sağlamıştır.</span></div>
                     </div>
                 </div>
             </div>
@@ -959,11 +943,10 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                 <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
                             </select>
                         </div>
-                        <div class="filter-group">
+                        <div class="filter-group hidden">
                             <label for="pred-ec-mode">EC Modu:</label>
                             <select id="pred-ec-mode">
-                                <option value="with_ec">EC Dahil Model</option>
-                                <option value="without_ec">EC Hariç Model</option>
+                                <option value="with_ec" selected>EC Dahil Model</option>
                             </select>
                         </div>
                         <div class="filter-group hidden" id="pred-zone-id-group">

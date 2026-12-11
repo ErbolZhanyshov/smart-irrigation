@@ -1,9 +1,10 @@
-/* Akıllı Sulama Sistemi – Faz 6.1 Doğrusal Regresyon & Faz 6.2 Karar Ağacı İstemcisi */
+/* Akıllı Sulama Sistemi – Sınıf Sunumu İçin Makine Öğrenmesi Arayüzü */
 const ML_PAGE_TITLES = {
     overview: "Makine Öğrenmesi Genel Bakış",
-    "linear-regression": "Doğrusal Regresyon Sonuç Paneli (Faz 6.1)",
-    "decision-tree": "Karar Ağacı Regresyonu Sonuç Paneli (Faz 6.2)",
-    "random-forest": "Rastgele Orman Regresyonu Sonuç Paneli (Faz 6.3)",
+    "linear-regression": "Doğrusal Regresyon (Faz 6.1)",
+    "decision-tree": "Karar Ağacı Regresyonu (Faz 6.2)",
+    "random-forest": "Rastgele Orman Regresyonu (Faz 6.3)",
+    comparison: "Üç Algoritmanın Karşılaştırılması",
     predict: "Manuel Tahmin – 24 Saatlik Toprak Nemi",
 };
 
@@ -12,11 +13,12 @@ const mlState = {
     dashboardData: null,
     dtDashboardData: null,
     rfDashboardData: null,
+    comparisonData: null,
     schema: null,
 };
 
 function showMlPage(page = "overview") {
-    const valid = ["overview", "linear-regression", "decision-tree", "random-forest", "predict"];
+    const valid = ["overview", "linear-regression", "decision-tree", "random-forest", "comparison", "predict"];
     const target = valid.includes(page) ? page : "overview";
 
     document.querySelectorAll(".ml-panel").forEach((el) => el.classList.add("hidden"));
@@ -32,7 +34,177 @@ function showMlPage(page = "overview") {
     else if (target === "linear-regression") loadLrDashboard();
     else if (target === "decision-tree") loadDtDashboard();
     else if (target === "random-forest") loadRfDashboard();
+    else if (target === "comparison") loadComparisonDashboard();
     else if (target === "predict") loadManualPredictionSchema();
+}
+
+/* ---------------- Yardımcı Fonksiyonlar ---------------- */
+function onlyEcIncluded(experiments) {
+    return (experiments || []).filter((e) => e.ec_mode === "with_ec");
+}
+
+function filterByDataset(experiments, dsFilterId) {
+    const dsVal = document.getElementById(dsFilterId)?.value || "all";
+    return onlyEcIncluded(experiments).filter((e) => dsVal === "all" || e.dataset === dsVal);
+}
+
+function syncExperimentDropdown(expSelId, filteredRows, selectedExperiment) {
+    const expSel = document.getElementById(expSelId);
+    if (!expSel) return;
+    expSel.innerHTML = "";
+    filteredRows.forEach((e) => {
+        const opt = document.createElement("option");
+        opt.value = e.experiment;
+        opt.textContent = `${e.dataset_label} (MAE=${e.val_mae.toFixed(2)}%, R²=${e.val_r2.toFixed(2)})`;
+        expSel.appendChild(opt);
+    });
+    if (filteredRows.some((e) => e.experiment === selectedExperiment)) {
+        expSel.value = selectedExperiment;
+    } else if (filteredRows.length > 0) {
+        expSel.value = filteredRows[0].experiment;
+    }
+}
+
+function renderOverviewKpis(containerId, experiments) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const ecRows = onlyEcIncluded(experiments);
+    const comb = ecRows.find((e) => e.dataset === "combined_all_zones");
+    const r2Class = comb && comb.val_r2 >= 0 ? "kpi-green" : "kpi-red";
+    el.innerHTML = `
+        <div class="kpi-card kpi-blue"><div class="kpi-value">${comb ? comb.val_mae.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama MAE</div><div class="kpi-sub">Tüm Aktif Bölgeler</div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-value">${comb ? comb.val_rmse.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama RMSE</div><div class="kpi-sub">Tüm Aktif Bölgeler</div></div>
+        <div class="kpi-card ${r2Class}"><div class="kpi-value">${comb ? comb.val_r2.toFixed(4) : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama R²</div><div class="kpi-sub">Doğrulama başarımı</div></div>
+        <div class="kpi-card kpi-orange"><div class="kpi-value">${ecRows.length}</div><div class="kpi-label">Deney Sayısı</div><div class="kpi-sub">4 Aktif Bölge + Birleşik Model</div></div>
+    `;
+}
+
+function renderZoneCards(containerId, experiments) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const ecRows = onlyEcIncluded(experiments);
+    el.innerHTML = ecRows
+        .map((r) => {
+            const isPos = r.val_r2 >= 0;
+            return `
+            <div class="zone-card ${isPos ? "zone-pos" : "zone-neg"}">
+                <div class="zone-card-title">${r.dataset_label}</div>
+                <div class="zone-metrics-row">
+                    <div class="zone-metric-item">
+                        <div class="zone-metric-val">${r.val_mae.toFixed(2)}%</div>
+                        <div class="zone-metric-lbl">MAE</div>
+                    </div>
+                    <div class="zone-metric-item">
+                        <div class="zone-metric-val">${r.val_rmse.toFixed(2)}%</div>
+                        <div class="zone-metric-lbl">RMSE</div>
+                    </div>
+                    <div class="zone-metric-item">
+                        <div class="zone-metric-val ${isPos ? "pos" : "neg"}">${r.val_r2.toFixed(2)}</div>
+                        <div class="zone-metric-lbl">R²</div>
+                    </div>
+                </div>
+            </div>`;
+        })
+        .join("");
+}
+
+function renderSelectedKpis(containerId, filteredRows, selectedSummary) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const s = selectedSummary;
+    const r2Class = s && s.val_r2 >= 0 ? "kpi-green" : "kpi-red";
+    el.innerHTML = `
+        <div class="kpi-card kpi-orange"><div class="kpi-value">${filteredRows.length}</div><div class="kpi-label">Gösterilen Deney</div><div class="kpi-sub">${s ? s.dataset_label : "—"}</div></div>
+        <div class="kpi-card kpi-blue"><div class="kpi-value">${s ? s.val_mae.toFixed(2) + "%" : "-"}</div><div class="kpi-label">Seçili Deney Doğrulama MAE</div><div class="kpi-sub">${s ? s.dataset_label : ""}</div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-value">${s ? s.val_rmse.toFixed(2) + "%" : "-"}</div><div class="kpi-label">Seçili Deney Doğrulama RMSE</div><div class="kpi-sub">Eğitim: ${s ? s.train_rows.toLocaleString("tr-TR") : "-"} • Doğrulama: ${s ? s.val_rows.toLocaleString("tr-TR") : "-"}</div></div>
+        <div class="kpi-card ${r2Class}"><div class="kpi-value">${s ? s.val_r2.toFixed(4) : "-"}</div><div class="kpi-label">Seçili Deney Doğrulama R²</div><div class="kpi-sub">Doğrulama sonucu</div></div>
+    `;
+}
+
+function renderComparisonBarCharts(rows, maeId, rmseId, r2Id, primaryColor) {
+    const labels = rows.map((r) => r.dataset_label.replace(" — ", "\n"));
+
+    [
+        { id: maeId, key: "val_mae", yLabel: "Doğrulama MAE (%)", colors: rows.map(() => primaryColor) },
+        { id: rmseId, key: "val_rmse", yLabel: "Doğrulama RMSE (%)", colors: rows.map(() => "#7e22ce") },
+        { id: r2Id, key: "val_r2", yLabel: "Doğrulama R² Skoru", colors: rows.map((r) => (r.val_r2 >= 0 ? "#15803d" : "#dc2626")) },
+    ].forEach((cfg) => {
+        destroyChart(cfg.id);
+        charts[cfg.id] = new Chart(document.getElementById(cfg.id), {
+            type: "bar",
+            data: {
+                labels,
+                datasets: [{ label: cfg.yLabel, data: rows.map((r) => r[cfg.key]), backgroundColor: cfg.colors, borderRadius: 6 }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        bodyFont: { size: 14 },
+                        titleFont: { size: 14 },
+                        callbacks: {
+                            label: (ctx) => `${cfg.yLabel}: ${Number(ctx.raw).toFixed(4)}`,
+                        },
+                    },
+                },
+                scales: {
+                    x: { ticks: { maxRotation: 20, minRotation: 0, font: { size: 12.5, weight: "bold" } } },
+                    y: {
+                        title: { display: true, text: cfg.yLabel, font: { size: 14, weight: "bold" } },
+                        ticks: { font: { size: 12.5 } },
+                    },
+                },
+            },
+        });
+    });
+}
+
+function renderScatterAndTimeseries(scatterId, tsId, d, modelLabel, predColor, scatterColor) {
+    destroyChart(scatterId);
+    const pts = d.scatter.y_true.map((yt, i) => ({ x: yt, y: d.scatter.y_pred[i] }));
+    const minV = Math.min(...d.scatter.y_true, ...d.scatter.y_pred);
+    const maxV = Math.max(...d.scatter.y_true, ...d.scatter.y_pred);
+    charts[scatterId] = new Chart(document.getElementById(scatterId), {
+        type: "scatter",
+        data: {
+            datasets: [
+                { label: "Doğrulama Tahminleri", data: pts, backgroundColor: scatterColor, pointRadius: 3 },
+                { label: "İdeal Tahmin Çizgisi (y = ŷ)", data: [{ x: minV, y: minV }, { x: maxV, y: maxV }], type: "line", borderColor: "#dc2626", borderDash: [6, 6], pointRadius: 0, borderWidth: 2 },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { font: { size: 13, weight: "bold" } } } },
+            scales: {
+                x: { title: { display: true, text: "Gerçek Toprak Nemi (%)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+                y: { title: { display: true, text: "Tahmin Edilen Toprak Nemi (%)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+            },
+        },
+    });
+
+    destroyChart(tsId);
+    charts[tsId] = new Chart(document.getElementById(tsId), {
+        type: "line",
+        data: {
+            labels: d.timeseries.ts,
+            datasets: [
+                { label: "Gerçek Toprak Nemi (%)", data: d.timeseries.y_true, borderColor: "#1d4ed8", backgroundColor: "rgba(29, 78, 216, 0.08)", borderWidth: 2.2, pointRadius: 0 },
+                { label: `Model Tahmini (${modelLabel})`, data: d.timeseries.y_pred, borderColor: predColor, borderWidth: 2.0, pointRadius: 0 },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { font: { size: 13.5, weight: "bold" } } } },
+            scales: {
+                x: { ticks: { maxTicksLimit: 10, font: { size: 12 } }, title: { display: true, text: "Tarih ve Saat", font: { size: 14, weight: "bold" } } },
+                y: { ticks: { font: { size: 12.5 } }, title: { display: true, text: "Toprak Nemi (%)", font: { size: 14, weight: "bold" } } },
+            },
+        },
+    });
 }
 
 /* ---------------- 1. ML Genel Bakış ---------------- */
@@ -46,8 +218,7 @@ async function loadMlOverview() {
 
         objEl.innerHTML = `
         <div class="info-row"><strong>Proje Amacı</strong><span>${d.project_objective}</span></div>
-        <div class="info-row"><strong>Birincil Hedef</strong><span><code>${d.prediction_target.primary}</code> (${d.prediction_target.horizon})</span></div>
-        <div class="info-row"><strong>İkincil Hedef (İleriye Dönük)</strong><span><code>${d.prediction_target.secondary_future}</code></span></div>
+        <div class="info-row"><strong>Tahmin Hedefi</strong><span>24 Saat Sonraki Gerçek Toprak Nemi (<code>${d.prediction_target.primary}</code>, ${d.prediction_target.horizon})</span></div>
         <div class="info-row"><strong>Regresyon Nedir?</strong><span>${d.regression_explanation}</span></div>
         <div class="info-row"><strong>Doğrusal Regresyon (OLS)</strong><span>${d.linear_regression_explanation}</span></div>
         <div class="info-row"><strong>Karar Ağacı Regresyonu</strong><span>${d.decision_tree_explanation || ""}</span></div>
@@ -69,9 +240,9 @@ async function loadMlOverview() {
             `<strong>Test Seti Durumu:</strong> ${d.split_info.test_set_status} (${d.split_info.strategy})`;
 
         document.getElementById("ml-ov-kpis").innerHTML = `
-        <div class="kpi-card"><div class="kpi-value">${d.experiments_count}</div><div class="kpi-label">Kayıtlı Deney (Her Model)</div><div class="kpi-sub">5 veri seti × 2 EC modu</div></div>
-        <div class="kpi-card"><div class="kpi-value">${d.split_info.combined_train_rows.toLocaleString("tr-TR")}</div><div class="kpi-label">Birleşik Eğitim Satırı</div><div class="kpi-sub">Kronolojik %70</div></div>
-        <div class="kpi-card"><div class="kpi-value">${d.split_info.combined_val_rows.toLocaleString("tr-TR")}</div><div class="kpi-label">Birleşik Doğrulama Satırı</div><div class="kpi-sub">24 saat ambargo sonrası</div></div>
+        <div class="kpi-card kpi-orange"><div class="kpi-value">5</div><div class="kpi-label">Deney Sayısı (Her Model)</div><div class="kpi-sub">4 aktif bölge + 1 birleşik model</div></div>
+        <div class="kpi-card kpi-blue"><div class="kpi-value">${d.split_info.combined_train_rows.toLocaleString("tr-TR")}</div><div class="kpi-label">Birleşik Eğitim Satırı</div><div class="kpi-sub">Kronolojik %70</div></div>
+        <div class="kpi-card kpi-green"><div class="kpi-value">${d.split_info.combined_val_rows.toLocaleString("tr-TR")}</div><div class="kpi-label">Birleşik Doğrulama Satırı</div><div class="kpi-sub">24 saat ambargo sonrası</div></div>
     `;
 
         document.getElementById("ml-ov-zones").innerHTML =
@@ -93,143 +264,71 @@ async function loadMlOverview() {
 /* ---------------- 2. Doğrusal Regresyon Paneli ---------------- */
 async function loadLrDashboard(selectedExperiment = null) {
     const tbody = document.querySelector("#ml-lr-table tbody");
-    const url = selectedExperiment
-        ? `/api/ml/linear-regression?experiment=${encodeURIComponent(selectedExperiment)}`
-        : "/api/ml/linear-regression";
+    const targetExp = selectedExperiment || "combined_all_zones_with_ec";
     try {
-        const res = await fetch(url);
+        const res = await fetch(`/api/ml/linear-regression?experiment=${encodeURIComponent(targetExp)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
         if (!Array.isArray(d.experiments)) throw new Error("Geçersiz deney verisi");
         mlState.dashboardData = d;
 
-        const expSel = document.getElementById("ml-select-experiment");
-        if (expSel.options.length === 0) {
-            d.experiments.forEach((e) => {
-                const opt = document.createElement("option");
-                opt.value = e.experiment;
-                opt.textContent = `${e.experiment} (Val MAE=${e.val_mae.toFixed(2)}, R²=${e.val_r2.toFixed(2)})`;
-                expSel.appendChild(opt);
-            });
-        }
-        expSel.value = d.selected_experiment;
-
-        renderLrFilteredView();
-        renderLrDetailCharts(d);
+        renderOverviewKpis("ml-lr-overview-kpis", d.experiments);
+        renderZoneCards("ml-lr-zone-cards", d.experiments);
+        applyLrFilterAndRender(false);
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="9"><div class="callout callout-warn">Doğrusal Regresyon sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Doğrusal Regresyon sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
-function getFilteredExperiments() {
-    const dsFilter = document.getElementById("ml-filter-dataset").value;
-    const ecFilter = document.getElementById("ml-filter-ec").value;
-    return (mlState.dashboardData?.experiments || []).filter((e) => {
-        if (dsFilter !== "all" && e.dataset !== dsFilter) return false;
-        if (ecFilter !== "all" && e.ec_mode !== ecFilter) return false;
-        return true;
-    });
-}
+function applyLrFilterAndRender(allowReload = true) {
+    const d = mlState.dashboardData;
+    if (!d) return;
+    const rows = filterByDataset(d.experiments, "ml-filter-dataset");
+    syncExperimentDropdown("ml-select-experiment", rows, d.selected_experiment);
 
-function renderLrFilteredView() {
-    const rows = getFilteredExperiments();
+    if (allowReload && rows.length > 0 && !rows.some((r) => r.experiment === d.selected_experiment)) {
+        const nextExp = rows.find((r) => r.dataset === "combined_all_zones")?.experiment || rows[0].experiment;
+        loadLrDashboard(nextExp);
+        return;
+    }
+
     const tbody = document.querySelector("#ml-lr-table tbody");
-    if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="muted">Seçilen filtrelere uyan deney bulunamadı.</td></tr>';
-    } else {
-        tbody.innerHTML = rows
-            .map(
-                (r) => `
+    tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="6" class="muted">Seçilen filtreye uyan deney bulunamadı.</td></tr>'
+        : rows.map((r) => `
         <tr>
-            <td><code>${r.experiment}</code></td>
+            <td><strong>${r.dataset_label}</strong></td>
             <td>${r.train_rows.toLocaleString("tr-TR")}</td>
             <td>${r.val_rows.toLocaleString("tr-TR")}</td>
-            <td>${r.val_ec_missing_pct === null ? "—" : r.val_ec_missing_pct.toFixed(1) + "%"}</td>
-            <td>${r.train_mae.toFixed(4)}</td>
-            <td>${r.train_r2.toFixed(4)}</td>
             <td><strong>${r.val_mae.toFixed(4)}</strong></td>
             <td>${r.val_rmse.toFixed(4)}</td>
-            <td>${r.val_r2.toFixed(4)}</td>
-        </tr>`
-            )
-            .join("");
-    }
+            <td><span class="r2-pill ${r.val_r2 >= 0 ? "pos" : "neg"}">${r.val_r2.toFixed(4)}</span></td>
+        </tr>`).join("");
 
-    const sel = mlState.dashboardData?.selected_summary;
-    const combWithEc = mlState.dashboardData?.experiments.find((e) => e.experiment === "combined_all_zones_with_ec");
-    document.getElementById("ml-lr-kpis").innerHTML = `
-        <div class="kpi-card"><div class="kpi-value">${rows.length}</div><div class="kpi-label">Filtrelenen Deney</div><div class="kpi-sub">Toplam 10 deneyden</div></div>
-        <div class="kpi-card"><div class="kpi-value">${combWithEc ? combWithEc.val_r2.toFixed(4) : "-"}</div><div class="kpi-label">Birleşik (EC Dahil) Val R²</div><div class="kpi-sub">Val MAE: ${combWithEc ? combWithEc.val_mae.toFixed(2) + "%" : "-"}</div></div>
-        <div class="kpi-card"><div class="kpi-value">${sel ? sel.val_mae.toFixed(2) + "%" : "-"}</div><div class="kpi-label">Seçili Deney Val MAE</div><div class="kpi-sub">${sel ? sel.experiment : ""}</div></div>
-        <div class="kpi-card"><div class="kpi-value">${sel ? sel.val_rmse.toFixed(2) + "%" : "-"}</div><div class="kpi-label">Seçili Deney Val RMSE</div><div class="kpi-sub">Val R²: ${sel ? sel.val_r2.toFixed(4) : "-"}</div></div>
-    `;
-
-    const labels = rows.map((r) => r.experiment);
-    const barColors = rows.map((r) => (r.ec_mode === "with_ec" ? "#1f77b4" : "#ff7f0e"));
-
-    [
-        { id: "chart-ml-mae", key: "val_mae", yLabel: "Doğrulama MAE (%)" },
-        { id: "chart-ml-rmse", key: "val_rmse", yLabel: "Doğrulama RMSE (%)" },
-        { id: "chart-ml-r2", key: "val_r2", yLabel: "Doğrulama R² Skoru" },
-    ].forEach((cfg) => {
-        destroyChart(cfg.id);
-        charts[cfg.id] = new Chart(document.getElementById(cfg.id), {
-            type: "bar",
-            data: {
-                labels,
-                datasets: [{ label: cfg.yLabel, data: rows.map((r) => r[cfg.key]), backgroundColor: barColors }],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { ticks: { maxRotation: 30, minRotation: 20, font: { size: 10 } } },
-                    y: { title: { display: true, text: cfg.yLabel } },
-                },
-            },
-        });
-    });
+    renderSelectedKpis("ml-lr-kpis", rows, d.selected_summary);
+    renderComparisonBarCharts(rows, "chart-ml-mae", "chart-ml-rmse", "chart-ml-r2", "#1d4ed8");
+    renderLrDetailCharts(d);
 }
 
 function renderLrDetailCharts(d) {
-    const exp = d.selected_experiment;
-    document.getElementById("ml-scatter-title").textContent = `Gerçek vs. Tahmin Toprak Nemi – ${exp}`;
-    document.getElementById("ml-coef-title").textContent = `En Yüksek 15 Standartlaştırılmış Katsayı – ${exp}`;
-    document.getElementById("ml-ts-title").textContent = `Gerçek vs. Tahmin Zaman Serisi – ${exp}`;
+    const label = d.selected_summary?.dataset_label || d.selected_experiment;
+    document.getElementById("ml-scatter-title").textContent = `Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
+    document.getElementById("ml-coef-title").textContent = `Model Katsayıları — ${label}`;
+    document.getElementById("ml-ts-title").textContent = `Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
 
-    destroyChart("chart-ml-scatter");
-    const pts = d.scatter.y_true.map((yt, i) => ({ x: yt, y: d.scatter.y_pred[i] }));
-    const minV = Math.min(...d.scatter.y_true, ...d.scatter.y_pred);
-    const maxV = Math.max(...d.scatter.y_true, ...d.scatter.y_pred);
-    charts["chart-ml-scatter"] = new Chart(document.getElementById("chart-ml-scatter"), {
-        type: "scatter",
-        data: {
-            datasets: [
-                { label: "Doğrulama Tahminleri", data: pts, backgroundColor: "rgba(43, 123, 186, 0.45)", pointRadius: 2.5 },
-                { label: "1:1 İdeal Çizgi (y = x)", data: [{ x: minV, y: minV }, { x: maxV, y: maxV }], type: "line", borderColor: "#d62728", borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5 },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { title: { display: true, text: "Gerçek Toprak Nemi (%)" } },
-                y: { title: { display: true, text: "Tahmin Edilen Toprak Nemi (%)" } },
-            },
-        },
-    });
+    renderScatterAndTimeseries("chart-ml-scatter", "chart-ml-timeseries", d, "Doğrusal Regresyon", "#dc2626", "rgba(29, 78, 216, 0.45)");
 
     destroyChart("chart-ml-coef");
-    const topC = d.coefficients.slice(0, 15).reverse();
+    const topC = d.coefficients.slice(0, 12).reverse();
     charts["chart-ml-coef"] = new Chart(document.getElementById("chart-ml-coef"), {
         type: "bar",
         data: {
-            labels: topC.map((c) => c.feature_name),
+            labels: topC.map((c) => c.display_label || c.feature_name),
             datasets: [{
-                label: "Standartlaştırılmış Katsayı",
+                label: "Model Katsayısı",
                 data: topC.map((c) => c.coefficient),
-                backgroundColor: topC.map((c) => (c.coefficient >= 0 ? "#2b7bba" : "#d62728")),
+                backgroundColor: topC.map((c) => (c.coefficient >= 0 ? "#1d4ed8" : "#dc2626")),
+                borderRadius: 4,
             }],
         },
         options: {
@@ -237,459 +336,187 @@ function renderLrDetailCharts(d) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: { x: { title: { display: true, text: "OLS Katsayısı" } } },
-        },
-    });
-
-    destroyChart("chart-ml-timeseries");
-    charts["chart-ml-timeseries"] = new Chart(document.getElementById("chart-ml-timeseries"), {
-        type: "line",
-        data: {
-            labels: d.timeseries.ts,
-            datasets: [
-                { label: "Gerçek (target_sm_24h_point)", data: d.timeseries.y_true, borderColor: "#1f77b4", borderWidth: 1.6, pointRadius: 0 },
-                { label: "Tahmin (Doğrusal Regresyon)", data: d.timeseries.y_pred, borderColor: "#d62728", borderWidth: 1.4, pointRadius: 0 },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
             scales: {
-                x: { ticks: { maxTicksLimit: 10 }, title: { display: true, text: "Zaman Damgası" } },
-                y: { title: { display: true, text: "Toprak Nemi (%)" } },
+                x: { title: { display: true, text: "Standartlaştırılmış Katsayı", font: { size: 13.5, weight: "bold" } }, ticks: { font: { size: 12 } } },
+                y: { ticks: { font: { size: 12.5, weight: "bold" } } },
             },
         },
     });
 }
 
-/* ---------------- 3. Karar Ağacı Regresyonu Paneli (Faz 6.2) ---------------- */
+/* ---------------- 3. Karar Ağacı Paneli ---------------- */
 async function loadDtDashboard(selectedExperiment = null) {
     const tbody = document.querySelector("#ml-dt-table tbody");
-    const url = selectedExperiment
-        ? `/api/ml/decision-tree?experiment=${encodeURIComponent(selectedExperiment)}`
-        : "/api/ml/decision-tree";
+    const targetExp = selectedExperiment || "combined_all_zones_with_ec";
     try {
-        const res = await fetch(url);
+        const res = await fetch(`/api/ml/decision-tree?experiment=${encodeURIComponent(targetExp)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
         if (!Array.isArray(d.experiments)) throw new Error("Geçersiz Karar Ağacı verisi");
         mlState.dtDashboardData = d;
 
-        const expSel = document.getElementById("dt-select-experiment");
-        if (expSel && expSel.options.length === 0) {
-            d.experiments.forEach((e) => {
-                const opt = document.createElement("option");
-                opt.value = e.experiment;
-                opt.textContent = `${e.experiment} (Val MAE=${e.val_mae.toFixed(2)}, R²=${e.val_r2.toFixed(2)})`;
-                expSel.appendChild(opt);
-            });
-        }
-        if (expSel) expSel.value = d.selected_experiment;
-
-        renderDtFilteredView();
-        renderDtDetailCharts(d);
+        renderOverviewKpis("ml-dt-overview-kpis", d.experiments);
+        renderZoneCards("ml-dt-zone-cards", d.experiments);
+        applyDtFilterAndRender(false);
     } catch (err) {
-        if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="9"><div class="callout callout-warn">Karar Ağacı sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
-        }
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Karar Ağacı sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
-function getFilteredDtExperiments() {
-    const dsFilter = document.getElementById("dt-filter-dataset")?.value || "all";
-    const ecFilter = document.getElementById("dt-filter-ec")?.value || "all";
-    return (mlState.dtDashboardData?.experiments || []).filter((e) => {
-        if (dsFilter !== "all" && e.dataset !== dsFilter) return false;
-        if (ecFilter !== "all" && e.ec_mode !== ecFilter) return false;
-        return true;
-    });
-}
+function applyDtFilterAndRender(allowReload = true) {
+    const d = mlState.dtDashboardData;
+    if (!d) return;
+    const rows = filterByDataset(d.experiments, "dt-filter-dataset");
+    syncExperimentDropdown("dt-select-experiment", rows, d.selected_experiment);
 
-function renderDtFilteredView() {
-    const rows = getFilteredDtExperiments();
+    if (allowReload && rows.length > 0 && !rows.some((r) => r.experiment === d.selected_experiment)) {
+        const nextExp = rows.find((r) => r.dataset === "combined_all_zones")?.experiment || rows[0].experiment;
+        loadDtDashboard(nextExp);
+        return;
+    }
+
     const tbody = document.querySelector("#ml-dt-table tbody");
-    if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="muted">Seçilen filtrelere uyan deney bulunamadı.</td></tr>';
-    } else {
-        tbody.innerHTML = rows
-            .map(
-                (r) => `
+    tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="6" class="muted">Seçilen filtreye uyan deney bulunamadı.</td></tr>'
+        : rows.map((r) => `
         <tr>
-            <td><code>${r.experiment}</code></td>
-            <td>${r.dataset}</td>
-            <td>${r.ec_mode === "with_ec" ? "EC Dahil" : "EC Hariç"}</td>
+            <td><strong>${r.dataset_label}</strong></td>
+            <td>${r.train_rows.toLocaleString("tr-TR")} / ${r.val_rows.toLocaleString("tr-TR")}</td>
             <td><code>depth=${r.best_max_depth}, split=${r.best_min_samples_split}, leaf=${r.best_min_samples_leaf}</code></td>
-            <td>${r.train_mae.toFixed(4)}</td>
-            <td>${r.train_r2.toFixed(4)}</td>
             <td><strong>${r.val_mae.toFixed(4)}</strong></td>
             <td>${r.val_rmse.toFixed(4)}</td>
-            <td>${r.val_r2.toFixed(4)}</td>
-        </tr>`
-            )
-            .join("");
-    }
+            <td><span class="r2-pill ${r.val_r2 >= 0 ? "pos" : "neg"}">${r.val_r2.toFixed(4)}</span></td>
+        </tr>`).join("");
 
-    const sel = mlState.dtDashboardData?.selected_summary;
-    const combWithEc = mlState.dtDashboardData?.experiments.find((e) => e.experiment === "combined_all_zones_with_ec");
-    document.getElementById("ml-dt-kpis").innerHTML = `
-        <div class="kpi-card"><div class="kpi-value">${rows.length}</div><div class="kpi-label">Filtrelenen Deney</div><div class="kpi-sub">Toplam 10 deneyden</div></div>
-        <div class="kpi-card"><div class="kpi-value">${combWithEc ? combWithEc.val_r2.toFixed(4) : "-"}</div><div class="kpi-label">Birleşik (EC Dahil) Val R²</div><div class="kpi-sub">Val MAE: ${combWithEc ? combWithEc.val_mae.toFixed(4) + "%" : "-"}</div></div>
-        <div class="kpi-card"><div class="kpi-value">${combWithEc ? combWithEc.val_rmse.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik (EC Dahil) Val RMSE</div><div class="kpi-sub">En iyi depth: ${combWithEc ? combWithEc.best_max_depth : "-"}</div></div>
-        <div class="kpi-card"><div class="kpi-value">${sel ? sel.val_mae.toFixed(2) + "%" : "-"}</div><div class="kpi-label">Seçili Deney Val MAE</div><div class="kpi-sub">${sel ? sel.experiment : ""}</div></div>
-    `;
-
-    const labels = rows.map((r) => r.experiment);
-    const barColors = rows.map((r) => (r.ec_mode === "with_ec" ? "#2ca02c" : "#ff7f0e"));
-
-    [
-        { id: "chart-dt-mae", key: "val_mae", yLabel: "Doğrulama MAE (%)" },
-        { id: "chart-dt-rmse", key: "val_rmse", yLabel: "Doğrulama RMSE (%)" },
-        { id: "chart-dt-r2", key: "val_r2", yLabel: "Doğrulama R² Skoru" },
-    ].forEach((cfg) => {
-        destroyChart(cfg.id);
-        charts[cfg.id] = new Chart(document.getElementById(cfg.id), {
-            type: "bar",
-            data: {
-                labels,
-                datasets: [{ label: cfg.yLabel, data: rows.map((r) => r[cfg.key]), backgroundColor: barColors }],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { ticks: { maxRotation: 30, minRotation: 20, font: { size: 10 } } },
-                    y: { title: { display: true, text: cfg.yLabel } },
-                },
-            },
-        });
-    });
-
-    // LR vs DT Comparison Chart & Table
-    const compRows = (mlState.dtDashboardData?.lr_vs_dt_comparison || []).filter((c) => {
-        const dsFilter = document.getElementById("dt-filter-dataset")?.value || "all";
-        const ecFilter = document.getElementById("dt-filter-ec")?.value || "all";
-        if (dsFilter !== "all" && c.dataset !== dsFilter) return false;
-        if (ecFilter !== "all" && c.ec_mode !== ecFilter) return false;
-        return true;
-    });
-
-    destroyChart("chart-dt-lr-comp");
-    charts["chart-dt-lr-comp"] = new Chart(document.getElementById("chart-dt-lr-comp"), {
-        type: "bar",
-        data: {
-            labels: compRows.map((c) => c.experiment),
-            datasets: [
-                { label: "Doğrusal Regresyon (Val RMSE)", data: compRows.map((c) => c.val_rmse_lr), backgroundColor: "#1f77b4" },
-                { label: "Karar Ağacı (Val RMSE)", data: compRows.map((c) => c.val_rmse_dt), backgroundColor: "#2ca02c" },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { ticks: { maxRotation: 30, minRotation: 20, font: { size: 10 } } },
-                y: { title: { display: true, text: "Doğrulama RMSE (%)" } },
-            },
-        },
-    });
-
-    const compTbody = document.querySelector("#ml-dt-lr-table tbody");
-    if (compTbody) {
-        compTbody.innerHTML = compRows
-            .map(
-                (c) => `
-        <tr>
-            <td><code>${c.experiment}</code></td>
-            <td>${c.val_mae_lr.toFixed(4)}</td>
-            <td><strong>${c.val_mae_dt.toFixed(4)}</strong></td>
-            <td>${c.mae_delta_dt_minus_lr >= 0 ? "+" : ""}${c.mae_delta_dt_minus_lr.toFixed(4)}</td>
-            <td>${c.val_rmse_lr.toFixed(4)}</td>
-            <td><strong>${c.val_rmse_dt.toFixed(4)}</strong></td>
-            <td>${c.rmse_delta_dt_minus_lr >= 0 ? "+" : ""}${c.rmse_delta_dt_minus_lr.toFixed(4)}</td>
-            <td>${c.val_r2_lr.toFixed(4)}</td>
-            <td><strong>${c.val_r2_dt.toFixed(4)}</strong></td>
-        </tr>`
-            )
-            .join("");
-    }
+    renderSelectedKpis("ml-dt-kpis", rows, d.selected_summary);
+    renderComparisonBarCharts(rows, "chart-dt-mae", "chart-dt-rmse", "chart-dt-r2", "#15803d");
+    renderDtDetailCharts(d);
 }
 
 function renderDtDetailCharts(d) {
-    const exp = d.selected_experiment;
-    document.getElementById("dt-imp-title").textContent = `En Önemli 12 Özellik – ${exp}`;
-    document.getElementById("dt-tuning-title").textContent = `Hiperparametre Optimizasyonu (max_depth vs. RMSE) – ${exp}`;
-    document.getElementById("dt-scatter-title").textContent = `Gerçek vs. Tahmin Toprak Nemi – ${exp}`;
-    document.getElementById("dt-ts-title").textContent = `Gerçek vs. Tahmin Zaman Serisi – ${exp}`;
+    const label = d.selected_summary?.dataset_label || d.selected_experiment;
+    document.getElementById("dt-imp-title").textContent = `Özellik Önem Düzeyleri — ${label}`;
+    document.getElementById("dt-tuning-title").textContent = `Hiperparametre Optimizasyonu — ${label}`;
+    document.getElementById("dt-scatter-title").textContent = `Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
+    document.getElementById("dt-ts-title").textContent = `Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
 
-    // Feature Importance
     destroyChart("chart-dt-importance");
-    const topImp = d.feature_importance.slice(0, 12).reverse();
+    const topImp = d.feature_importance.slice(0, 10).reverse();
     charts["chart-dt-importance"] = new Chart(document.getElementById("chart-dt-importance"), {
         type: "bar",
         data: {
-            labels: topImp.map((f) => f.feature_name),
-            datasets: [{
-                label: "Özellik Önemi (%)",
-                data: topImp.map((f) => f.importance_pct),
-                backgroundColor: "#2ca02c",
-            }],
+            labels: topImp.map((f) => f.display_label || f.feature_name),
+            datasets: [{ label: "Önem (%)", data: topImp.map((f) => f.importance_pct), backgroundColor: "#15803d", borderRadius: 4 }],
         },
         options: {
             indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: { x: { title: { display: true, text: "Bölme Katkısı (%)" } } },
+            scales: {
+                x: { title: { display: true, text: "Bölme Katkısı (%)", font: { size: 13.5, weight: "bold" } }, ticks: { font: { size: 12 } } },
+                y: { ticks: { font: { size: 12.5, weight: "bold" } } },
+            },
         },
     });
 
-    // Hyperparameter Tuning Curve
     destroyChart("chart-dt-tuning");
     charts["chart-dt-tuning"] = new Chart(document.getElementById("chart-dt-tuning"), {
         type: "line",
         data: {
             labels: d.tuning_by_depth.depths,
             datasets: [
-                { label: "Ortalama Eğitim RMSE", data: d.tuning_by_depth.train_rmse, borderColor: "#1f77b4", tension: 0.2, pointRadius: 4 },
-                { label: "Ortalama Doğrulama RMSE", data: d.tuning_by_depth.val_rmse, borderColor: "#d62728", tension: 0.2, pointRadius: 4 },
+                { label: "Ortalama Eğitim RMSE", data: d.tuning_by_depth.train_rmse, borderColor: "#1d4ed8", borderWidth: 2.2, tension: 0.2, pointRadius: 5 },
+                { label: "Ortalama Doğrulama RMSE", data: d.tuning_by_depth.val_rmse, borderColor: "#dc2626", borderWidth: 2.2, tension: 0.2, pointRadius: 5 },
             ],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: { legend: { labels: { font: { size: 13, weight: "bold" } } } },
             scales: {
-                x: { title: { display: true, text: "max_depth" } },
-                y: { title: { display: true, text: "RMSE (% Toprak Nemi)" } },
+                x: { title: { display: true, text: "Maksimum Ağaç Derinliği (max_depth)", font: { size: 13.5, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+                y: { title: { display: true, text: "RMSE (% Toprak Nemi)", font: { size: 13.5, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
             },
         },
     });
 
-    // Scatter
-    destroyChart("chart-dt-scatter");
-    const pts = d.scatter.y_true.map((yt, i) => ({ x: yt, y: d.scatter.y_pred[i] }));
-    const minV = Math.min(...d.scatter.y_true, ...d.scatter.y_pred);
-    const maxV = Math.max(...d.scatter.y_true, ...d.scatter.y_pred);
-    charts["chart-dt-scatter"] = new Chart(document.getElementById("chart-dt-scatter"), {
-        type: "scatter",
-        data: {
-            datasets: [
-                { label: "Doğrulama Tahminleri", data: pts, backgroundColor: "rgba(44, 160, 44, 0.45)", pointRadius: 2.5 },
-                { label: "1:1 İdeal Çizgi (y = x)", data: [{ x: minV, y: minV }, { x: maxV, y: maxV }], type: "line", borderColor: "#d62728", borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5 },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { title: { display: true, text: "Gerçek Toprak Nemi (%)" } },
-                y: { title: { display: true, text: "Tahmin Edilen Toprak Nemi (%)" } },
-            },
-        },
-    });
-
-    // Time Series
-    destroyChart("chart-dt-timeseries");
-    charts["chart-dt-timeseries"] = new Chart(document.getElementById("chart-dt-timeseries"), {
-        type: "line",
-        data: {
-            labels: d.timeseries.ts,
-            datasets: [
-                { label: "Gerçek (target_sm_24h_point)", data: d.timeseries.y_true, borderColor: "#1f77b4", borderWidth: 1.6, pointRadius: 0 },
-                { label: "Tahmin (Karar Ağacı)", data: d.timeseries.y_pred, borderColor: "#2ca02c", borderWidth: 1.4, pointRadius: 0 },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { ticks: { maxTicksLimit: 10 }, title: { display: true, text: "Zaman Damgası" } },
-                y: { title: { display: true, text: "Toprak Nemi (%)" } },
-            },
-        },
-    });
+    renderScatterAndTimeseries("chart-dt-scatter", "chart-dt-timeseries", d, "Karar Ağacı", "#d97706", "rgba(21, 128, 61, 0.45)");
 }
 
-/* ---------------- 4. Rastgele Orman Regresyonu Paneli (Faz 6.3) ---------------- */
+/* ---------------- 4. Rastgele Orman Paneli ---------------- */
 async function loadRfDashboard(selectedExperiment = null) {
     const tbody = document.querySelector("#ml-rf-table tbody");
-    const url = selectedExperiment
-        ? `/api/ml/random-forest?experiment=${encodeURIComponent(selectedExperiment)}`
-        : "/api/ml/random-forest";
+    const targetExp = selectedExperiment || "combined_all_zones_with_ec";
     try {
-        const res = await fetch(url);
+        const res = await fetch(`/api/ml/random-forest?experiment=${encodeURIComponent(targetExp)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
         if (!Array.isArray(d.experiments)) throw new Error("Geçersiz Rastgele Orman verisi");
         mlState.rfDashboardData = d;
 
-        const expSel = document.getElementById("rf-select-experiment");
-        if (expSel && expSel.options.length === 0) {
-            d.experiments.forEach((e) => {
-                const opt = document.createElement("option");
-                opt.value = e.experiment;
-                opt.textContent = `${e.experiment} (Val MAE=${e.val_mae.toFixed(2)}, R²=${e.val_r2.toFixed(2)})`;
-                expSel.appendChild(opt);
-            });
-        }
-        if (expSel) expSel.value = d.selected_experiment;
-
-        renderRfFilteredView();
-        renderRfDetailCharts(d);
+        renderOverviewKpis("ml-rf-overview-kpis", d.experiments);
+        renderZoneCards("ml-rf-zone-cards", d.experiments);
+        applyRfFilterAndRender(false);
     } catch (err) {
-        if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="9"><div class="callout callout-warn">Rastgele Orman sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
-        }
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Rastgele Orman sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
-function getFilteredRfExperiments() {
-    const dsFilter = document.getElementById("rf-filter-dataset")?.value || "all";
-    const ecFilter = document.getElementById("rf-filter-ec")?.value || "all";
-    return (mlState.rfDashboardData?.experiments || []).filter((e) => {
-        if (dsFilter !== "all" && e.dataset !== dsFilter) return false;
-        if (ecFilter !== "all" && e.ec_mode !== ecFilter) return false;
-        return true;
-    });
-}
+function applyRfFilterAndRender(allowReload = true) {
+    const d = mlState.rfDashboardData;
+    if (!d) return;
+    const rows = filterByDataset(d.experiments, "rf-filter-dataset");
+    syncExperimentDropdown("rf-select-experiment", rows, d.selected_experiment);
 
-function renderRfFilteredView() {
-    const rows = getFilteredRfExperiments();
+    if (allowReload && rows.length > 0 && !rows.some((r) => r.experiment === d.selected_experiment)) {
+        const nextExp = rows.find((r) => r.dataset === "combined_all_zones")?.experiment || rows[0].experiment;
+        loadRfDashboard(nextExp);
+        return;
+    }
+
     const tbody = document.querySelector("#ml-rf-table tbody");
-    if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="muted">Seçilen filtrelere uyan deney bulunamadı.</td></tr>';
-    } else {
-        tbody.innerHTML = rows
-            .map(
-                (r) => `
+    tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="6" class="muted">Seçilen filtreye uyan deney bulunamadı.</td></tr>'
+        : rows.map((r) => `
         <tr>
-            <td><code>${r.experiment}</code></td>
-            <td>${r.dataset}</td>
-            <td>${r.ec_mode === "with_ec" ? "EC Dahil" : "EC Hariç"}</td>
+            <td><strong>${r.dataset_label}</strong></td>
+            <td>${r.train_rows.toLocaleString("tr-TR")} / ${r.val_rows.toLocaleString("tr-TR")}</td>
             <td><code>n=${r.best_n_estimators}, depth=${r.best_max_depth}, split=${r.best_min_samples_split}, leaf=${r.best_min_samples_leaf}, feat=${r.best_max_features}</code></td>
-            <td>${r.train_mae.toFixed(4)}</td>
-            <td>${r.train_r2.toFixed(4)}</td>
             <td><strong>${r.val_mae.toFixed(4)}</strong></td>
             <td>${r.val_rmse.toFixed(4)}</td>
-            <td>${r.val_r2.toFixed(4)}</td>
-        </tr>`
-            )
-            .join("");
-    }
+            <td><span class="r2-pill ${r.val_r2 >= 0 ? "pos" : "neg"}">${r.val_r2.toFixed(4)}</span></td>
+        </tr>`).join("");
 
-    const sel = mlState.rfDashboardData?.selected_summary;
-    const combWithEc = mlState.rfDashboardData?.experiments.find((e) => e.experiment === "combined_all_zones_with_ec");
-    document.getElementById("ml-rf-kpis").innerHTML = `
-        <div class="kpi-card"><div class="kpi-value">${rows.length}</div><div class="kpi-label">Filtrelenen Deney</div><div class="kpi-sub">Toplam 10 deneyden</div></div>
-        <div class="kpi-card"><div class="kpi-value">${combWithEc ? combWithEc.val_r2.toFixed(4) : "-"}</div><div class="kpi-label">Birleşik (EC Dahil) Val R²</div><div class="kpi-sub">Val MAE: ${combWithEc ? combWithEc.val_mae.toFixed(4) + "%" : "-"}</div></div>
-        <div class="kpi-card"><div class="kpi-value">${combWithEc ? combWithEc.val_rmse.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik (EC Dahil) Val RMSE</div><div class="kpi-sub">n_estimators: ${combWithEc ? combWithEc.best_n_estimators : "-"}</div></div>
-        <div class="kpi-card"><div class="kpi-value">${sel ? sel.val_mae.toFixed(2) + "%" : "-"}</div><div class="kpi-label">Seçili Deney Val MAE</div><div class="kpi-sub">${sel ? sel.experiment : ""}</div></div>
-    `;
-
-    const labels = rows.map((r) => r.experiment);
-    const barColors = rows.map((r) => (r.ec_mode === "with_ec" ? "#9467bd" : "#ff7f0e"));
-
-    [
-        { id: "chart-rf-mae", key: "val_mae", yLabel: "Doğrulama MAE (%)" },
-        { id: "chart-rf-rmse", key: "val_rmse", yLabel: "Doğrulama RMSE (%)" },
-        { id: "chart-rf-r2", key: "val_r2", yLabel: "Doğrulama R² Skoru" },
-    ].forEach((cfg) => {
-        destroyChart(cfg.id);
-        charts[cfg.id] = new Chart(document.getElementById(cfg.id), {
-            type: "bar",
-            data: {
-                labels,
-                datasets: [{ label: cfg.yLabel, data: rows.map((r) => r[cfg.key]), backgroundColor: barColors }],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { ticks: { maxRotation: 30, minRotation: 20, font: { size: 10 } } },
-                    y: { title: { display: true, text: cfg.yLabel } },
-                },
-            },
-        });
-    });
-
-    // Three-Algorithm Comparison Chart & Table
-    const compRows = (mlState.rfDashboardData?.three_models_comparison || []).filter((c) => {
-        const dsFilter = document.getElementById("rf-filter-dataset")?.value || "all";
-        const ecFilter = document.getElementById("rf-filter-ec")?.value || "all";
-        if (dsFilter !== "all" && c.dataset !== dsFilter) return false;
-        if (ecFilter !== "all" && c.ec_mode !== ecFilter) return false;
-        return true;
-    });
-
-    destroyChart("chart-rf-3models");
-    charts["chart-rf-3models"] = new Chart(document.getElementById("chart-rf-3models"), {
-        type: "bar",
-        data: {
-            labels: compRows.map((c) => c.experiment),
-            datasets: [
-                { label: "Doğrusal Regresyon (6.1)", data: compRows.map((c) => c.val_rmse_lr), backgroundColor: "#1f77b4" },
-                { label: "Karar Ağacı (6.2)", data: compRows.map((c) => c.val_rmse_dt), backgroundColor: "#2ca02c" },
-                { label: "Rastgele Orman (6.3)", data: compRows.map((c) => c.val_rmse_rf), backgroundColor: "#9467bd" },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { ticks: { maxRotation: 30, minRotation: 20, font: { size: 10 } } },
-                y: { title: { display: true, text: "Doğrulama RMSE (%)" } },
-            },
-        },
-    });
-
-    const compTbody = document.querySelector("#ml-rf-3models-table tbody");
-    if (compTbody) {
-        compTbody.innerHTML = compRows
-            .map(
-                (c) => `
-        <tr>
-            <td><code>${c.experiment}</code></td>
-            <td>${c.val_mae_lr.toFixed(4)}</td>
-            <td>${c.val_mae_dt.toFixed(4)}</td>
-            <td><strong>${c.val_mae_rf.toFixed(4)}</strong></td>
-            <td>${c.val_rmse_lr.toFixed(4)}</td>
-            <td>${c.val_rmse_dt.toFixed(4)}</td>
-            <td><strong>${c.val_rmse_rf.toFixed(4)}</strong></td>
-            <td>${c.val_r2_lr.toFixed(4)}</td>
-            <td>${c.val_r2_dt.toFixed(4)}</td>
-            <td><strong>${c.val_r2_rf.toFixed(4)}</strong></td>
-        </tr>`
-            )
-            .join("");
-    }
+    renderSelectedKpis("ml-rf-kpis", rows, d.selected_summary);
+    renderComparisonBarCharts(rows, "chart-rf-mae", "chart-rf-rmse", "chart-rf-r2", "#7e22ce");
+    renderRfDetailCharts(d);
 }
 
 function renderRfDetailCharts(d) {
-    const exp = d.selected_experiment;
-    document.getElementById("rf-imp-title").textContent = `En Önemli 12 Özellik – ${exp}`;
-    document.getElementById("rf-tuning-title").textContent = `Hiperparametre Optimizasyonu (max_depth vs. RMSE) – ${exp}`;
-    document.getElementById("rf-scatter-title").textContent = `Gerçek vs. Tahmin Toprak Nemi – ${exp}`;
-    document.getElementById("rf-ts-title").textContent = `Gerçek vs. Tahmin Zaman Serisi – ${exp}`;
+    const label = d.selected_summary?.dataset_label || d.selected_experiment;
+    document.getElementById("rf-imp-title").textContent = `Özellik Önem Düzeyleri — ${label}`;
+    document.getElementById("rf-tuning-title").textContent = `Hiperparametre Optimizasyonu — ${label}`;
+    document.getElementById("rf-scatter-title").textContent = `Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
+    document.getElementById("rf-ts-title").textContent = `Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
 
     destroyChart("chart-rf-importance");
-    const topImp = d.feature_importance.slice(0, 12).reverse();
+    const topImp = d.feature_importance.slice(0, 10).reverse();
     charts["chart-rf-importance"] = new Chart(document.getElementById("chart-rf-importance"), {
         type: "bar",
         data: {
-            labels: topImp.map((f) => f.feature_name),
-            datasets: [{
-                label: "Özellik Önemi (%)",
-                data: topImp.map((f) => f.importance_pct),
-                backgroundColor: "#9467bd",
-            }],
+            labels: topImp.map((f) => f.display_label || f.feature_name),
+            datasets: [{ label: "Önem (%)", data: topImp.map((f) => f.importance_pct), backgroundColor: "#7e22ce", borderRadius: 4 }],
         },
         options: {
             indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
-            scales: { x: { title: { display: true, text: "Bölme Katkısı (%)" } } },
+            scales: {
+                x: { title: { display: true, text: "Bölme Katkısı (%)", font: { size: 13.5, weight: "bold" } }, ticks: { font: { size: 12 } } },
+                y: { ticks: { font: { size: 12.5, weight: "bold" } } },
+            },
         },
     });
 
@@ -699,64 +526,131 @@ function renderRfDetailCharts(d) {
         data: {
             labels: d.tuning_by_depth.depths,
             datasets: [
-                { label: "Ortalama Eğitim RMSE", data: d.tuning_by_depth.train_rmse, borderColor: "#1f77b4", tension: 0.2, pointRadius: 4 },
-                { label: "Ortalama Doğrulama RMSE", data: d.tuning_by_depth.val_rmse, borderColor: "#d62728", tension: 0.2, pointRadius: 4 },
+                { label: "Ortalama Eğitim RMSE", data: d.tuning_by_depth.train_rmse, borderColor: "#1d4ed8", borderWidth: 2.2, tension: 0.2, pointRadius: 5 },
+                { label: "Ortalama Doğrulama RMSE", data: d.tuning_by_depth.val_rmse, borderColor: "#dc2626", borderWidth: 2.2, tension: 0.2, pointRadius: 5 },
             ],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: { legend: { labels: { font: { size: 13, weight: "bold" } } } },
             scales: {
-                x: { title: { display: true, text: "max_depth" } },
-                y: { title: { display: true, text: "RMSE (% Toprak Nemi)" } },
+                x: { title: { display: true, text: "Maksimum Ağaç Derinliği (max_depth)", font: { size: 13.5, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+                y: { title: { display: true, text: "RMSE (% Toprak Nemi)", font: { size: 13.5, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
             },
         },
     });
 
-    destroyChart("chart-rf-scatter");
-    const pts = d.scatter.y_true.map((yt, i) => ({ x: yt, y: d.scatter.y_pred[i] }));
-    const minV = Math.min(...d.scatter.y_true, ...d.scatter.y_pred);
-    const maxV = Math.max(...d.scatter.y_true, ...d.scatter.y_pred);
-    charts["chart-rf-scatter"] = new Chart(document.getElementById("chart-rf-scatter"), {
-        type: "scatter",
-        data: {
-            datasets: [
-                { label: "Doğrulama Tahminleri", data: pts, backgroundColor: "rgba(148, 103, 189, 0.45)", pointRadius: 2.5 },
-                { label: "1:1 İdeal Çizgi (y = x)", data: [{ x: minV, y: minV }, { x: maxV, y: maxV }], type: "line", borderColor: "#d62728", borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5 },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { title: { display: true, text: "Gerçek Toprak Nemi (%)" } },
-                y: { title: { display: true, text: "Tahmin Edilen Toprak Nemi (%)" } },
-            },
-        },
-    });
-
-    destroyChart("chart-rf-timeseries");
-    charts["chart-rf-timeseries"] = new Chart(document.getElementById("chart-rf-timeseries"), {
-        type: "line",
-        data: {
-            labels: d.timeseries.ts,
-            datasets: [
-                { label: "Gerçek (target_sm_24h_point)", data: d.timeseries.y_true, borderColor: "#1f77b4", borderWidth: 1.6, pointRadius: 0 },
-                { label: "Tahmin (Rastgele Orman)", data: d.timeseries.y_pred, borderColor: "#9467bd", borderWidth: 1.4, pointRadius: 0 },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { ticks: { maxTicksLimit: 10 }, title: { display: true, text: "Zaman Damgası" } },
-                y: { title: { display: true, text: "Toprak Nemi (%)" } },
-            },
-        },
-    });
+    renderScatterAndTimeseries("chart-rf-scatter", "chart-rf-timeseries", d, "Rastgele Orman", "#d97706", "rgba(126, 34, 206, 0.45)");
 }
 
-/* ---------------- 5. Manuel Tahmin ---------------- */
+/* ---------------- 5. Üç Algoritmanın Karşılaştırılması (Yalnızca EC Dahil 5 Deney) ---------------- */
+async function loadComparisonDashboard() {
+    if (mlState.comparisonData) return;
+    try {
+        const res = await fetch("/api/ml/comparison");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        mlState.comparisonData = d;
+
+        const ecRows = onlyEcIncluded(d.experiments);
+        const c = d.combined_with_ec;
+
+        document.getElementById("ml-comp-kpis").innerHTML = `
+            <div class="kpi-card kpi-blue"><div class="kpi-value">${c ? c.val_r2_lr.toFixed(4) : "-"}</div><div class="kpi-label">Doğrusal Regresyon (Birleşik)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lr.toFixed(4) + "%" : "-"}</div></div>
+            <div class="kpi-card kpi-green"><div class="kpi-value">${c ? c.val_r2_dt.toFixed(4) : "-"}</div><div class="kpi-label">Karar Ağacı (Birleşik — En Yüksek R²)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_dt.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_dt.toFixed(4) + "%" : "-"}</div></div>
+            <div class="kpi-card kpi-purple"><div class="kpi-value">${c ? c.val_r2_rf.toFixed(4) : "-"}</div><div class="kpi-label">Rastgele Orman (Birleşik)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_rf.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_rf.toFixed(4) + "%" : "-"}</div></div>
+        `;
+
+        if (c) {
+            destroyChart("chart-comp-combined-mae");
+            charts["chart-comp-combined-mae"] = new Chart(document.getElementById("chart-comp-combined-mae"), {
+                type: "bar",
+                data: {
+                    labels: ["Doğrusal Regresyon", "Karar Ağacı", "Rastgele Orman"],
+                    datasets: [
+                        { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf], backgroundColor: "#1d4ed8", borderRadius: 6 },
+                        { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf], backgroundColor: "#7e22ce", borderRadius: 6 },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { size: 13.5, weight: "bold" } } } },
+                    scales: {
+                        x: { ticks: { font: { size: 13, weight: "bold" } } },
+                        y: { title: { display: true, text: "Hata (% Toprak Nemi)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+                    },
+                },
+            });
+
+            destroyChart("chart-comp-combined-rmse");
+            charts["chart-comp-combined-rmse"] = new Chart(document.getElementById("chart-comp-combined-rmse"), {
+                type: "bar",
+                data: {
+                    labels: ["Doğrusal Regresyon", "Karar Ağacı", "Rastgele Orman"],
+                    datasets: [
+                        { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf], backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce"], borderRadius: 6 },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { font: { size: 13, weight: "bold" } } },
+                        y: { min: 0.85, max: 0.96, title: { display: true, text: "Doğrulama R² Skoru", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+                    },
+                },
+            });
+        }
+
+        destroyChart("chart-comp-all-rmse");
+        charts["chart-comp-all-rmse"] = new Chart(document.getElementById("chart-comp-all-rmse"), {
+            type: "bar",
+            data: {
+                labels: ecRows.map((r) => r.dataset_label.replace(" — ", "\n")),
+                datasets: [
+                    { label: "Doğrusal Regresyon (6.1)", data: ecRows.map((r) => r.val_rmse_lr), backgroundColor: "#1d4ed8", borderRadius: 5 },
+                    { label: "Karar Ağacı (6.2)", data: ecRows.map((r) => r.val_rmse_dt), backgroundColor: "#15803d", borderRadius: 5 },
+                    { label: "Rastgele Orman (6.3)", data: ecRows.map((r) => r.val_rmse_rf), backgroundColor: "#7e22ce", borderRadius: 5 },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { font: { size: 13.5, weight: "bold" } } } },
+                scales: {
+                    x: { ticks: { maxRotation: 15, minRotation: 0, font: { size: 12.5, weight: "bold" } } },
+                    y: { title: { display: true, text: "Doğrulama RMSE (%)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+                },
+            },
+        });
+
+        document.querySelector("#ml-comp-table tbody").innerHTML = ecRows
+            .map(
+                (r) => `
+            <tr>
+                <td><strong>${r.dataset_label}</strong></td>
+                <td>${r.val_mae_lr.toFixed(4)}</td>
+                <td>${r.val_mae_dt.toFixed(4)}</td>
+                <td><strong>${r.val_mae_rf.toFixed(4)}</strong></td>
+                <td>${r.val_rmse_lr.toFixed(4)}</td>
+                <td>${r.val_rmse_dt.toFixed(4)}</td>
+                <td><strong>${r.val_rmse_rf.toFixed(4)}</strong></td>
+                <td><span class="r2-pill ${r.val_r2_lr >= 0 ? "pos" : "neg"}">${r.val_r2_lr.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_dt >= 0 ? "pos" : "neg"}">${r.val_r2_dt.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_rf >= 0 ? "pos" : "neg"}">${r.val_r2_rf.toFixed(4)}</span></td>
+            </tr>`
+            )
+            .join("");
+    } catch (err) {
+        document.querySelector("#ml-comp-table tbody").innerHTML =
+            `<tr><td colspan="10"><div class="callout callout-warn">Karşılaştırma verileri yüklenemedi (${err.message}).</div></td></tr>`;
+    }
+}
+
+/* ---------------- 6. Manuel Tahmin ---------------- */
 async function loadManualPredictionSchema() {
     if (!mlState.schema) {
         const res = await fetch("/api/ml/linear-regression/schema");
@@ -810,20 +704,9 @@ function renderPredictionFields(schema) {
 
 function syncPredictionFormVisibility() {
     const dataset = document.getElementById("pred-dataset").value;
-    const ecMode = document.getElementById("pred-ec-mode").value;
     const histMode = document.getElementById("pred-history-mode").value;
 
     document.getElementById("pred-zone-id-group").classList.toggle("hidden", dataset !== "combined_all_zones");
-
-    const ecWrap = document.querySelector('[data-field-name="ec"]');
-    const ecInput = document.getElementById("input-ec");
-    if (ecWrap && ecInput) {
-        const showEc = ecMode === "with_ec";
-        ecWrap.classList.toggle("hidden", !showEc);
-        ecInput.required = showEc;
-        if (!showEc) ecInput.value = "";
-    }
-
     document.getElementById("pred-history-card").classList.toggle("hidden", histMode !== "full_history");
 }
 
@@ -835,7 +718,7 @@ async function handleManualPredictSubmit(e) {
     resCard.classList.add("hidden");
 
     const dataset = document.getElementById("pred-dataset").value;
-    const ecMode = document.getElementById("pred-ec-mode").value;
+    const ecMode = "with_ec";
     const historyMode = document.getElementById("pred-history-mode").value;
     const timestamp = document.getElementById("pred-timestamp").value;
     const zoneId = dataset === "combined_all_zones" ? Number(document.getElementById("pred-zone-id").value) : null;
@@ -899,11 +782,10 @@ async function handleManualPredictSubmit(e) {
         }
 
         document.getElementById("res-meta-grid").innerHTML = `
-            <div class="kpi-card"><div class="kpi-value">Bölge ${data.zone_id}</div><div class="kpi-label">Seçili Bölge</div><div class="kpi-sub">${data.dataset_label}</div></div>
-            <div class="kpi-card"><div class="kpi-value">${data.ec_mode === "with_ec" ? "EC Dahil" : "EC Hariç"}</div><div class="kpi-label">Model ve EC Modu</div><div class="kpi-sub"><code>${data.experiment}</code></div></div>
-            <div class="kpi-card"><div class="kpi-value" style="font-size:18px;">${data.prediction_timestamp}</div><div class="kpi-label">Tahmin Zamanı</div><div class="kpi-sub">Girdi zamanı (t)</div></div>
-            <div class="kpi-card"><div class="kpi-value" style="font-size:18px;">${data.target_timestamp_24h}</div><div class="kpi-label">Hedef Zaman</div><div class="kpi-sub">24 saat sonrası (t + 24h)</div></div>
-            <div class="kpi-card"><div class="kpi-value" style="font-size:18px;">${data.provided_historical_count} / ${data.provided_historical_count + data.imputed_historical_count}</div><div class="kpi-label">Girilen Geçmiş Özellik</div><div class="kpi-sub">${data.imputed_historical_count > 0 ? `${data.imputed_historical_count} özellik eğitim medyanı ile dolduruldu` : "Tüm geçmiş özellikler girildi"}</div></div>
+            <div class="kpi-card kpi-green"><div class="kpi-value">Bölge ${data.zone_id}</div><div class="kpi-label">Seçili Bölge</div><div class="kpi-sub">${data.dataset_label}</div></div>
+            <div class="kpi-card kpi-blue"><div class="kpi-value" style="font-size:20px;">${data.prediction_timestamp}</div><div class="kpi-label">Tahmin Zamanı</div><div class="kpi-sub">Girdi zamanı (t)</div></div>
+            <div class="kpi-card kpi-purple"><div class="kpi-value" style="font-size:20px;">${data.target_timestamp_24h}</div><div class="kpi-label">Hedef Zaman</div><div class="kpi-sub">24 saat sonrası (t + 24h)</div></div>
+            <div class="kpi-card kpi-orange"><div class="kpi-value" style="font-size:20px;">${data.provided_historical_count} / ${data.provided_historical_count + data.imputed_historical_count}</div><div class="kpi-label">Girilen Geçmiş Özellik</div><div class="kpi-sub">${data.imputed_historical_count > 0 ? `${data.imputed_historical_count} özellik eğitim medyanı ile dolduruldu` : "Tüm geçmiş özellikler girildi"}</div></div>
         `;
         resCard.classList.remove("hidden");
     } catch (_err) {
@@ -917,26 +799,16 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("click", () => showSection("ml", btn.dataset.mlPage));
     });
 
-    document.getElementById("ml-filter-dataset")?.addEventListener("change", renderLrFilteredView);
-    document.getElementById("ml-filter-ec")?.addEventListener("change", renderLrFilteredView);
-    document.getElementById("ml-select-experiment")?.addEventListener("change", (e) => {
-        loadLrDashboard(e.target.value);
-    });
+    document.getElementById("ml-filter-dataset")?.addEventListener("change", () => applyLrFilterAndRender(true));
+    document.getElementById("ml-select-experiment")?.addEventListener("change", (e) => loadLrDashboard(e.target.value));
 
-    document.getElementById("dt-filter-dataset")?.addEventListener("change", renderDtFilteredView);
-    document.getElementById("dt-filter-ec")?.addEventListener("change", renderDtFilteredView);
-    document.getElementById("dt-select-experiment")?.addEventListener("change", (e) => {
-        loadDtDashboard(e.target.value);
-    });
+    document.getElementById("dt-filter-dataset")?.addEventListener("change", () => applyDtFilterAndRender(true));
+    document.getElementById("dt-select-experiment")?.addEventListener("change", (e) => loadDtDashboard(e.target.value));
 
-    document.getElementById("rf-filter-dataset")?.addEventListener("change", renderRfFilteredView);
-    document.getElementById("rf-filter-ec")?.addEventListener("change", renderRfFilteredView);
-    document.getElementById("rf-select-experiment")?.addEventListener("change", (e) => {
-        loadRfDashboard(e.target.value);
-    });
+    document.getElementById("rf-filter-dataset")?.addEventListener("change", () => applyRfFilterAndRender(true));
+    document.getElementById("rf-select-experiment")?.addEventListener("change", (e) => loadRfDashboard(e.target.value));
 
     document.getElementById("pred-dataset")?.addEventListener("change", syncPredictionFormVisibility);
-    document.getElementById("pred-ec-mode")?.addEventListener("change", syncPredictionFormVisibility);
     document.getElementById("pred-history-mode")?.addEventListener("change", syncPredictionFormVisibility);
 
     document.getElementById("manual-predict-form")?.addEventListener("submit", handleManualPredictSubmit);
