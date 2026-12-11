@@ -1,9 +1,9 @@
 /* Akıllı Sulama Sistemi – Sınıf Sunumu İçin Makine Öğrenmesi Arayüzü */
 const ML_PAGE_TITLES = {
     overview: "Makine Öğrenmesi Genel Bakış",
-    "linear-regression": "Doğrusal Regresyon (Faz 6.1)",
-    "decision-tree": "Karar Ağacı Regresyonu (Faz 6.2)",
-    "random-forest": "Rastgele Orman Regresyonu (Faz 6.3)",
+    "linear-regression": "Linear Regression (Faz 6.1)",
+    "decision-tree": "Decision Tree (Faz 6.2)",
+    "random-forest": "Random Forest (Faz 6.3)",
     comparison: "Üç Algoritmanın Karşılaştırılması",
     predict: "Manuel Tahmin – 24 Saatlik Toprak Nemi",
 };
@@ -25,7 +25,8 @@ function showMlPage(page = "overview") {
     const panel = document.getElementById(`ml-panel-${target}`);
     if (panel) panel.classList.remove("hidden");
 
-    document.getElementById("ml-main-title").textContent = ML_PAGE_TITLES[target];
+    const titleEl = document.getElementById("ml-main-title");
+    if (titleEl) titleEl.textContent = ML_PAGE_TITLES[target];
     document.querySelectorAll(".ml-tab, .ml-subnav-item").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.mlPage === target);
     });
@@ -72,10 +73,10 @@ function renderOverviewKpis(containerId, experiments) {
     const comb = ecRows.find((e) => e.dataset === "combined_all_zones");
     const r2Class = comb && comb.val_r2 >= 0 ? "kpi-green" : "kpi-red";
     el.innerHTML = `
-        <div class="kpi-card kpi-blue"><div class="kpi-value">${comb ? comb.val_mae.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama MAE</div><div class="kpi-sub">Tüm Aktif Bölgeler</div></div>
-        <div class="kpi-card kpi-purple"><div class="kpi-value">${comb ? comb.val_rmse.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama RMSE</div><div class="kpi-sub">Tüm Aktif Bölgeler</div></div>
-        <div class="kpi-card ${r2Class}"><div class="kpi-value">${comb ? comb.val_r2.toFixed(4) : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama R²</div><div class="kpi-sub">Doğrulama başarımı</div></div>
-        <div class="kpi-card kpi-orange"><div class="kpi-value">${ecRows.length}</div><div class="kpi-label">Deney Sayısı</div><div class="kpi-sub">4 Aktif Bölge + Birleşik Model</div></div>
+        <div class="kpi-card kpi-blue"><div class="kpi-value">${comb ? comb.val_mae.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama MAE</div><div class="kpi-sub">Doğrulama Performansı</div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-value">${comb ? comb.val_rmse.toFixed(4) + "%" : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama RMSE</div><div class="kpi-sub">Doğrulama Performansı</div></div>
+        <div class="kpi-card ${r2Class}"><div class="kpi-value">${comb ? comb.val_r2.toFixed(4) : "-"}</div><div class="kpi-label">Birleşik Model Doğrulama R²</div><div class="kpi-sub">Doğrulama Performansı</div></div>
+        <div class="kpi-card kpi-orange"><div class="kpi-value">${ecRows.length}</div><div class="kpi-label">Deney Sayısı</div><div class="kpi-sub">Bölge 1, 2, 4, 5 + Birleşik Model</div></div>
     `;
 }
 
@@ -86,9 +87,14 @@ function renderZoneCards(containerId, experiments) {
     el.innerHTML = ecRows
         .map((r) => {
             const isPos = r.val_r2 >= 0;
+            const isComb = r.dataset === "combined_all_zones";
+            const badgeHtml = isComb ? '<span class="zone-badge-subtle">Birleşik Doğrulama</span>' : "";
             return `
-            <div class="zone-card ${isPos ? "zone-pos" : "zone-neg"}">
-                <div class="zone-card-title">${r.dataset_label}</div>
+            <div class="zone-card ${isComb ? "zone-card-combined" : ""}">
+                <div class="zone-card-header">
+                    <div class="zone-card-title">${r.dataset_label}</div>
+                    ${badgeHtml}
+                </div>
                 <div class="zone-metrics-row">
                     <div class="zone-metric-item">
                         <div class="zone-metric-val">${r.val_mae.toFixed(2)}%</div>
@@ -220,9 +226,9 @@ async function loadMlOverview() {
         <div class="info-row"><strong>Proje Amacı</strong><span>${d.project_objective}</span></div>
         <div class="info-row"><strong>Tahmin Hedefi</strong><span>24 Saat Sonraki Gerçek Toprak Nemi (<code>${d.prediction_target.primary}</code>, ${d.prediction_target.horizon})</span></div>
         <div class="info-row"><strong>Regresyon Nedir?</strong><span>${d.regression_explanation}</span></div>
-        <div class="info-row"><strong>Doğrusal Regresyon (OLS)</strong><span>${d.linear_regression_explanation}</span></div>
-        <div class="info-row"><strong>Karar Ağacı Regresyonu</strong><span>${d.decision_tree_explanation || ""}</span></div>
-        <div class="info-row"><strong>Rastgele Orman Regresyonu</strong><span>${d.random_forest_explanation || ""}</span></div>
+        <div class="info-row"><strong>Linear Regression (OLS)</strong><span>${d.linear_regression_explanation}</span></div>
+        <div class="info-row"><strong>Decision Tree</strong><span>${d.decision_tree_explanation || ""}</span></div>
+        <div class="info-row"><strong>Random Forest</strong><span>${d.random_forest_explanation || ""}</span></div>
     `;
 
         document.getElementById("ml-ov-workflow").innerHTML = d.workflow
@@ -276,7 +282,7 @@ async function loadLrDashboard(selectedExperiment = null) {
         renderZoneCards("ml-lr-zone-cards", d.experiments);
         applyLrFilterAndRender(false);
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Doğrusal Regresyon sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Linear Regression sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
@@ -316,7 +322,7 @@ function renderLrDetailCharts(d) {
     document.getElementById("ml-coef-title").textContent = `Model Katsayıları — ${label}`;
     document.getElementById("ml-ts-title").textContent = `Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
 
-    renderScatterAndTimeseries("chart-ml-scatter", "chart-ml-timeseries", d, "Doğrusal Regresyon", "#dc2626", "rgba(29, 78, 216, 0.45)");
+    renderScatterAndTimeseries("chart-ml-scatter", "chart-ml-timeseries", d, "Linear Regression", "#dc2626", "rgba(29, 78, 216, 0.45)");
 
     destroyChart("chart-ml-coef");
     const topC = d.coefficients.slice(0, 12).reverse();
@@ -352,14 +358,14 @@ async function loadDtDashboard(selectedExperiment = null) {
         const res = await fetch(`/api/ml/decision-tree?experiment=${encodeURIComponent(targetExp)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
-        if (!Array.isArray(d.experiments)) throw new Error("Geçersiz Karar Ağacı verisi");
+        if (!Array.isArray(d.experiments)) throw new Error("Geçersiz Decision Tree verisi");
         mlState.dtDashboardData = d;
 
         renderOverviewKpis("ml-dt-overview-kpis", d.experiments);
         renderZoneCards("ml-dt-zone-cards", d.experiments);
         applyDtFilterAndRender(false);
     } catch (err) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Karar Ağacı sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Decision Tree sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
@@ -441,7 +447,7 @@ function renderDtDetailCharts(d) {
         },
     });
 
-    renderScatterAndTimeseries("chart-dt-scatter", "chart-dt-timeseries", d, "Karar Ağacı", "#d97706", "rgba(21, 128, 61, 0.45)");
+    renderScatterAndTimeseries("chart-dt-scatter", "chart-dt-timeseries", d, "Decision Tree", "#d97706", "rgba(21, 128, 61, 0.45)");
 }
 
 /* ---------------- 4. Rastgele Orman Paneli ---------------- */
@@ -452,14 +458,14 @@ async function loadRfDashboard(selectedExperiment = null) {
         const res = await fetch(`/api/ml/random-forest?experiment=${encodeURIComponent(targetExp)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
-        if (!Array.isArray(d.experiments)) throw new Error("Geçersiz Rastgele Orman verisi");
+        if (!Array.isArray(d.experiments)) throw new Error("Geçersiz Random Forest verisi");
         mlState.rfDashboardData = d;
 
         renderOverviewKpis("ml-rf-overview-kpis", d.experiments);
         renderZoneCards("ml-rf-zone-cards", d.experiments);
         applyRfFilterAndRender(false);
     } catch (err) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Rastgele Orman sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6"><div class="callout callout-warn">Random Forest sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
@@ -541,7 +547,7 @@ function renderRfDetailCharts(d) {
         },
     });
 
-    renderScatterAndTimeseries("chart-rf-scatter", "chart-rf-timeseries", d, "Rastgele Orman", "#d97706", "rgba(126, 34, 206, 0.45)");
+    renderScatterAndTimeseries("chart-rf-scatter", "chart-rf-timeseries", d, "Random Forest", "#d97706", "rgba(126, 34, 206, 0.45)");
 }
 
 /* ---------------- 5. Üç Algoritmanın Karşılaştırılması (Yalnızca EC Dahil 5 Deney) ---------------- */
@@ -557,9 +563,9 @@ async function loadComparisonDashboard() {
         const c = d.combined_with_ec;
 
         document.getElementById("ml-comp-kpis").innerHTML = `
-            <div class="kpi-card kpi-blue"><div class="kpi-value">${c ? c.val_r2_lr.toFixed(4) : "-"}</div><div class="kpi-label">Doğrusal Regresyon (Birleşik)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lr.toFixed(4) + "%" : "-"}</div></div>
-            <div class="kpi-card kpi-green"><div class="kpi-value">${c ? c.val_r2_dt.toFixed(4) : "-"}</div><div class="kpi-label">Karar Ağacı (Birleşik — En Yüksek R²)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_dt.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_dt.toFixed(4) + "%" : "-"}</div></div>
-            <div class="kpi-card kpi-purple"><div class="kpi-value">${c ? c.val_r2_rf.toFixed(4) : "-"}</div><div class="kpi-label">Rastgele Orman (Birleşik)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_rf.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_rf.toFixed(4) + "%" : "-"}</div></div>
+            <div class="kpi-card kpi-blue"><div class="kpi-value">${c ? c.val_r2_lr.toFixed(4) : "-"}</div><div class="kpi-label">Linear Regression (Birleşik Model)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lr.toFixed(4) + "%" : "-"}</div></div>
+            <div class="kpi-card kpi-green"><div class="kpi-value">${c ? c.val_r2_dt.toFixed(4) : "-"}</div><div class="kpi-label">Decision Tree (Birleşik Model — En Yüksek R²)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_dt.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_dt.toFixed(4) + "%" : "-"}</div></div>
+            <div class="kpi-card kpi-purple"><div class="kpi-value">${c ? c.val_r2_rf.toFixed(4) : "-"}</div><div class="kpi-label">Random Forest (Birleşik Model)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_rf.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_rf.toFixed(4) + "%" : "-"}</div></div>
         `;
 
         if (c) {
@@ -567,7 +573,7 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-mae"] = new Chart(document.getElementById("chart-comp-combined-mae"), {
                 type: "bar",
                 data: {
-                    labels: ["Doğrusal Regresyon", "Karar Ağacı", "Rastgele Orman"],
+                    labels: ["Linear Regression", "Decision Tree", "Random Forest"],
                     datasets: [
                         { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf], backgroundColor: "#1d4ed8", borderRadius: 6 },
                         { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf], backgroundColor: "#7e22ce", borderRadius: 6 },
@@ -588,7 +594,7 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-rmse"] = new Chart(document.getElementById("chart-comp-combined-rmse"), {
                 type: "bar",
                 data: {
-                    labels: ["Doğrusal Regresyon", "Karar Ağacı", "Rastgele Orman"],
+                    labels: ["Linear Regression", "Decision Tree", "Random Forest"],
                     datasets: [
                         { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf], backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce"], borderRadius: 6 },
                     ],
@@ -611,9 +617,9 @@ async function loadComparisonDashboard() {
             data: {
                 labels: ecRows.map((r) => r.dataset_label.replace(" — ", "\n")),
                 datasets: [
-                    { label: "Doğrusal Regresyon (6.1)", data: ecRows.map((r) => r.val_rmse_lr), backgroundColor: "#1d4ed8", borderRadius: 5 },
-                    { label: "Karar Ağacı (6.2)", data: ecRows.map((r) => r.val_rmse_dt), backgroundColor: "#15803d", borderRadius: 5 },
-                    { label: "Rastgele Orman (6.3)", data: ecRows.map((r) => r.val_rmse_rf), backgroundColor: "#7e22ce", borderRadius: 5 },
+                    { label: "Linear Regression (6.1)", data: ecRows.map((r) => r.val_rmse_lr), backgroundColor: "#1d4ed8", borderRadius: 5 },
+                    { label: "Decision Tree (6.2)", data: ecRows.map((r) => r.val_rmse_dt), backgroundColor: "#15803d", borderRadius: 5 },
+                    { label: "Random Forest (6.3)", data: ecRows.map((r) => r.val_rmse_rf), backgroundColor: "#7e22ce", borderRadius: 5 },
                 ],
             },
             options: {

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Akıllı Sulama Sistemi – Veri Madenciliği &amp; EDA Paneli</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261211e">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body data-initial-section="{{ initial_section | default('home') }}" data-initial-phase="{{ initial_phase | default('overview') }}">
@@ -53,9 +53,9 @@
             </button>
             <div class="sidebar-subnav" id="sidebar-ml-subnav">
                 <button class="ml-subnav-item active" data-ml-page="overview">📊 Genel Bakış</button>
-                <button class="ml-subnav-item" data-ml-page="linear-regression">📈 Doğrusal Regresyon</button>
-                <button class="ml-subnav-item" data-ml-page="decision-tree">🌳 Karar Ağacı</button>
-                <button class="ml-subnav-item" data-ml-page="random-forest">🌲 Rastgele Orman</button>
+                <button class="ml-subnav-item" data-ml-page="linear-regression">📈 Linear Regression</button>
+                <button class="ml-subnav-item" data-ml-page="decision-tree">🌳 Decision Tree</button>
+                <button class="ml-subnav-item" data-ml-page="random-forest">🌲 Random Forest</button>
                 <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Üç Algoritmanın Karşılaştırılması</button>
                 <button class="ml-subnav-item" data-ml-page="predict">🎯 Manuel Tahmin</button>
             </div>
@@ -534,15 +534,11 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
         <!-- MACHINE LEARNING BÖLÜMÜ (FAZ 6.1 LR & FAZ 6.2 KARAR AĞACI) -->
         <section id="section-ml" class="page-section hidden">
             <div class="eda-header">
-                <div>
-                    <span class="badge">MACHINE LEARNING • FAZ 6.1, 6.2 &amp; 6.3</span>
-                    <h1 id="ml-main-title">Makine Öğrenmesi Genel Bakış</h1>
-                </div>
                 <div class="phase-tabs" role="tablist" aria-label="Makine Öğrenmesi Sayfaları">
                     <button class="ml-tab active" data-ml-page="overview">Genel Bakış</button>
-                    <button class="ml-tab" data-ml-page="linear-regression">Doğrusal Regresyon</button>
-                    <button class="ml-tab" data-ml-page="decision-tree">Karar Ağacı</button>
-                    <button class="ml-tab" data-ml-page="random-forest">Rastgele Orman</button>
+                    <button class="ml-tab" data-ml-page="linear-regression">Linear Regression</button>
+                    <button class="ml-tab" data-ml-page="decision-tree">Decision Tree</button>
+                    <button class="ml-tab" data-ml-page="random-forest">Random Forest</button>
                     <button class="ml-tab" data-ml-page="comparison">Üç Algoritma Karşılaştırması</button>
                     <button class="ml-tab" data-ml-page="predict">Manuel Tahmin</button>
                 </div>
@@ -578,8 +574,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
             <div id="ml-panel-linear-regression" class="ml-panel hidden">
                 <div class="algo-hero">
                     <div>
-                        <h2>Doğrusal Regresyon</h2>
-                        <p class="algo-sub">Faz 6.1 — Linear Regression</p>
+                        <h2>Linear Regression</h2>
+                        <p class="algo-sub">Faz 6.1 — Doğrulama Performansı</p>
                     </div>
                     <span class="val-pill">Doğrulama Sonuçları • 5 Deney</span>
                 </div>
@@ -587,25 +583,28 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="kpi-grid" id="ml-lr-overview-kpis"></div>
 
                 <div class="card">
-                    <h2>Tarımsal Bölgelere Göre Sonuçlar</h2>
+                    <h2>Bölge Sonuçları</h2>
                     <div class="zone-cards-grid" id="ml-lr-zone-cards"></div>
                 </div>
 
-                <div class="card filter-bar">
-                    <div class="filter-group">
-                        <label for="ml-filter-dataset">Bölge / Veri Seti:</label>
-                        <select id="ml-filter-dataset">
-                            <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
-                            <option value="combined_all_zones">Birleşik Model — Tüm Aktif Bölgeler</option>
-                            <option value="zone_1">Bölge 1 — Açık Alanda Domates</option>
-                            <option value="zone_2">Bölge 2 — Açık Alanda Domates</option>
-                            <option value="zone_4">Bölge 4 — Saksıda Kabak</option>
-                            <option value="zone_5">Bölge 5 — Yaban Mersini</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="ml-select-experiment">İncelenecek Deney:</label>
-                        <select id="ml-select-experiment"></select>
+                <div class="card filter-section">
+                    <h2>Deney Seçimi</h2>
+                    <div class="filter-bar-inner">
+                        <div class="filter-group">
+                            <label for="ml-filter-dataset">Bölge / Veri Seti:</label>
+                            <select id="ml-filter-dataset">
+                                <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                                <option value="combined_all_zones">Birleşik Model</option>
+                                <option value="zone_1">Bölge 1</option>
+                                <option value="zone_2">Bölge 2</option>
+                                <option value="zone_4">Bölge 4</option>
+                                <option value="zone_5">Bölge 5</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="ml-select-experiment">İncelenecek Deney:</label>
+                            <select id="ml-select-experiment"></select>
+                        </div>
                     </div>
                 </div>
 
@@ -629,6 +628,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                         </table>
                     </div>
                 </div>
+
+                <h2 class="section-subhead">Performans Grafikleri</h2>
 
                 <div class="two-col">
                     <div class="card chart-box">
@@ -673,8 +674,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
             <div id="ml-panel-decision-tree" class="ml-panel hidden">
                 <div class="algo-hero">
                     <div>
-                        <h2>Karar Ağacı Regresyonu</h2>
-                        <p class="algo-sub">Faz 6.2 — Decision Tree Regressor</p>
+                        <h2>Decision Tree</h2>
+                        <p class="algo-sub">Faz 6.2 — Doğrulama Performansı</p>
                     </div>
                     <span class="val-pill">Doğrulama Sonuçları • 5 Deney</span>
                 </div>
@@ -682,25 +683,28 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="kpi-grid" id="ml-dt-overview-kpis"></div>
 
                 <div class="card">
-                    <h2>Tarımsal Bölgelere Göre Sonuçlar</h2>
+                    <h2>Bölge Sonuçları</h2>
                     <div class="zone-cards-grid" id="ml-dt-zone-cards"></div>
                 </div>
 
-                <div class="card filter-bar">
-                    <div class="filter-group">
-                        <label for="dt-filter-dataset">Bölge / Veri Seti:</label>
-                        <select id="dt-filter-dataset">
-                            <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
-                            <option value="combined_all_zones">Birleşik Model — Tüm Aktif Bölgeler</option>
-                            <option value="zone_1">Bölge 1 — Açık Alanda Domates</option>
-                            <option value="zone_2">Bölge 2 — Açık Alanda Domates</option>
-                            <option value="zone_4">Bölge 4 — Saksıda Kabak</option>
-                            <option value="zone_5">Bölge 5 — Yaban Mersini</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="dt-select-experiment">İncelenecek Deney:</label>
-                        <select id="dt-select-experiment"></select>
+                <div class="card filter-section">
+                    <h2>Deney Seçimi</h2>
+                    <div class="filter-bar-inner">
+                        <div class="filter-group">
+                            <label for="dt-filter-dataset">Bölge / Veri Seti:</label>
+                            <select id="dt-filter-dataset">
+                                <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                                <option value="combined_all_zones">Birleşik Model</option>
+                                <option value="zone_1">Bölge 1</option>
+                                <option value="zone_2">Bölge 2</option>
+                                <option value="zone_4">Bölge 4</option>
+                                <option value="zone_5">Bölge 5</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="dt-select-experiment">İncelenecek Deney:</label>
+                            <select id="dt-select-experiment"></select>
+                        </div>
                     </div>
                 </div>
 
@@ -724,6 +728,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                         </table>
                     </div>
                 </div>
+
+                <h2 class="section-subhead">Performans Grafikleri</h2>
 
                 <div class="two-col">
                     <div class="card chart-box">
@@ -766,7 +772,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="card chart-box">
                     <h3 id="dt-ts-title">Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi</h3>
                     <div class="canvas-wrap-lg"><canvas id="chart-dt-timeseries"></canvas></div>
-                    <p class="chart-explain">Yatay eksen tarih ve saati, dikey eksen toprak nemini (%) gösterir. Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış Karar Ağacı tahminlerini gösterir.</p>
+                    <p class="chart-explain">Yatay eksen tarih ve saati, dikey eksen toprak nemini (%) gösterir. Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış Decision Tree tahminlerini gösterir.</p>
                 </div>
             </div>
 
@@ -774,8 +780,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
             <div id="ml-panel-random-forest" class="ml-panel hidden">
                 <div class="algo-hero">
                     <div>
-                        <h2>Rastgele Orman Regresyonu</h2>
-                        <p class="algo-sub">Faz 6.3 — Random Forest Regressor</p>
+                        <h2>Random Forest</h2>
+                        <p class="algo-sub">Faz 6.3 — Doğrulama Performansı</p>
                     </div>
                     <span class="val-pill">Doğrulama Sonuçları • 5 Deney</span>
                 </div>
@@ -783,25 +789,28 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="kpi-grid" id="ml-rf-overview-kpis"></div>
 
                 <div class="card">
-                    <h2>Tarımsal Bölgelere Göre Sonuçlar</h2>
+                    <h2>Bölge Sonuçları</h2>
                     <div class="zone-cards-grid" id="ml-rf-zone-cards"></div>
                 </div>
 
-                <div class="card filter-bar">
-                    <div class="filter-group">
-                        <label for="rf-filter-dataset">Bölge / Veri Seti:</label>
-                        <select id="rf-filter-dataset">
-                            <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
-                            <option value="combined_all_zones">Birleşik Model — Tüm Aktif Bölgeler</option>
-                            <option value="zone_1">Bölge 1 — Açık Alanda Domates</option>
-                            <option value="zone_2">Bölge 2 — Açık Alanda Domates</option>
-                            <option value="zone_4">Bölge 4 — Saksıda Kabak</option>
-                            <option value="zone_5">Bölge 5 — Yaban Mersini</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="rf-select-experiment">İncelenecek Deney:</label>
-                        <select id="rf-select-experiment"></select>
+                <div class="card filter-section">
+                    <h2>Deney Seçimi</h2>
+                    <div class="filter-bar-inner">
+                        <div class="filter-group">
+                            <label for="rf-filter-dataset">Bölge / Veri Seti:</label>
+                            <select id="rf-filter-dataset">
+                                <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                                <option value="combined_all_zones">Birleşik Model</option>
+                                <option value="zone_1">Bölge 1</option>
+                                <option value="zone_2">Bölge 2</option>
+                                <option value="zone_4">Bölge 4</option>
+                                <option value="zone_5">Bölge 5</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="rf-select-experiment">İncelenecek Deney:</label>
+                            <select id="rf-select-experiment"></select>
+                        </div>
                     </div>
                 </div>
 
@@ -825,6 +834,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                         </table>
                     </div>
                 </div>
+
+                <h2 class="section-subhead">Performans Grafikleri</h2>
 
                 <div class="two-col">
                     <div class="card chart-box">
@@ -861,13 +872,13 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="card chart-box">
                     <h3 id="rf-scatter-title">Gerçek ve Tahmin Edilen Toprak Nemi</h3>
                     <div class="canvas-wrap"><canvas id="chart-rf-scatter"></canvas></div>
-                    <p class="chart-explain">Yatay eksen (X) gerçek toprak nemini (%), dikey eksen (Y) Rastgele Orman tahminini (%) gösterir. Çoklu ağaç ortalaması sayesinde noktalar köşegene daha yumuşak yaklaşır.</p>
+                    <p class="chart-explain">Yatay eksen (X) gerçek toprak nemini (%), dikey eksen (Y) Random Forest tahminini (%) gösterir. Çoklu ağaç ortalaması sayesinde noktalar köşegene daha yumuşak yaklaşır.</p>
                 </div>
 
                 <div class="card chart-box">
                     <h3 id="rf-ts-title">Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi</h3>
                     <div class="canvas-wrap-lg"><canvas id="chart-rf-timeseries"></canvas></div>
-                    <p class="chart-explain">Yatay eksen tarih ve saati, dikey eksen toprak nemini (%) gösterir. Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış Rastgele Orman tahminlerini gösterir.</p>
+                    <p class="chart-explain">Yatay eksen tarih ve saati, dikey eksen toprak nemini (%) gösterir. Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış Random Forest tahminlerini gösterir.</p>
                 </div>
             </div>
 
@@ -876,7 +887,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="algo-hero">
                     <div>
                         <h2>Üç Algoritmanın Karşılaştırılması</h2>
-                        <p class="algo-sub">Doğrusal Regresyon (6.1) • Karar Ağacı (6.2) • Rastgele Orman (6.3)</p>
+                        <p class="algo-sub">Linear Regression (6.1) • Decision Tree (6.2) • Random Forest (6.3)</p>
                     </div>
                     <span class="val-pill">Birleşik Model Doğrulama Karşılaştırması</span>
                 </div>
@@ -887,19 +898,19 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <div class="card chart-box">
                         <h3>Birleşik Model — Doğrulama MAE ve RMSE</h3>
                         <div class="canvas-wrap"><canvas id="chart-comp-combined-mae"></canvas></div>
-                        <p class="chart-explain">Karar Ağacı (MAE = 3.5451%, RMSE = 6.1155%) ve Rastgele Orman (MAE = 3.5495%, RMSE = 6.1649%), Doğrusal Regresyona (MAE = 5.2198%, RMSE = 7.9632%) göre hatayı belirgin şekilde düşürmüştür.</p>
+                        <p class="chart-explain">Decision Tree (MAE = 3.5451%, RMSE = 6.1155%) ve Random Forest (MAE = 3.5495%, RMSE = 6.1649%), Linear Regression (MAE = 5.2198%, RMSE = 7.9632%) modeline göre hatayı belirgin şekilde düşürmüştür.</p>
                     </div>
                     <div class="card chart-box">
                         <h3>Birleşik Model — Doğrulama R² Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-comp-combined-rmse"></canvas></div>
-                        <p class="chart-explain">Ağaç tabanlı modeller R² skorunu 0.8965 seviyesinden 0.9389 (Karar Ağacı) ve 0.9380 (Rastgele Orman) düzeyine yükseltmiştir.</p>
+                        <p class="chart-explain">Ağaç tabanlı modeller R² skorunu 0.8965 seviyesinden 0.9389 (Decision Tree) ve 0.9380 (Random Forest) düzeyine yükseltmiştir.</p>
                     </div>
                 </div>
 
                 <div class="card chart-box">
-                    <h3>Bölgelere Göre Doğrulama RMSE Karşılaştırması (5 Deney)</h3>
+                    <h3>Bölge Sonuçlarına Göre Doğrulama RMSE Karşılaştırması (5 Deney)</h3>
                     <div class="canvas-wrap-lg"><canvas id="chart-comp-all-rmse"></canvas></div>
-                    <p class="chart-explain">Bölge 1 ve Bölge 2'de ağaç modelleri çok düşük hata sağlarken, Bölge 4 ve Bölge 5'te mevsimsel kuruma nedeniyle Doğrusal Regresyon daha düşük hata üretmiştir. Rastgele Orman, Bölge 1, 4 ve 5'te tekil Karar Ağacından daha düşük RMSE elde etmiştir.</p>
+                    <p class="chart-explain">Bölge 1 ve Bölge 2'de ağaç modelleri çok düşük hata sağlarken, Bölge 4 ve Bölge 5'te mevsimsel kuruma nedeniyle Linear Regression daha düşük hata üretmiştir. Random Forest, Bölge 1, 4 ve 5'te tekil Decision Tree modelinden daha düşük RMSE elde etmiştir.</p>
                 </div>
 
                 <div class="card">
@@ -930,17 +941,17 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
             <div id="ml-panel-predict" class="ml-panel hidden">
                 <div class="card">
                     <h2>Mevcut Koşulları Girin → 24 Saat Sonraki Toprak Nemini Tahmin Edin</h2>
-                    <p class="muted">Tahminler, kayıtlı Faz 6.1 Doğrusal Regresyon pipeline'ı (eğitimde fit edilmiş medyan imputer, StandardScaler ve OneHotEncoder dahil) kullanılarak üretilir. Modeller yeniden eğitilmez ve uydurma varsayılan sensör değerleri kullanılmaz.</p>
+                    <p class="muted">Tahminler, kayıtlı Faz 6.1 Linear Regression pipeline'ı (eğitimde fit edilmiş medyan imputer, StandardScaler ve OneHotEncoder dahil) kullanılarak üretilir. Modeller yeniden eğitilmez ve uydurma varsayılan sensör değerleri kullanılmaz.</p>
 
                     <div class="ml-model-selector">
                         <div class="filter-group">
                             <label for="pred-dataset">Model / Bölge:</label>
                             <select id="pred-dataset">
-                                <option value="combined_all_zones">Birleşik Tüm Bölgeler (1, 2, 4, 5)</option>
-                                <option value="zone_1">Bölge 1 (Açık Tarla Domates)</option>
-                                <option value="zone_2">Bölge 2 (Açık Tarla Domates)</option>
-                                <option value="zone_4">Bölge 4 (Kabak)</option>
-                                <option value="zone_5">Bölge 5 (Yaban Mersini)</option>
+                                <option value="combined_all_zones">Birleşik Model</option>
+                                <option value="zone_1">Bölge 1</option>
+                                <option value="zone_2">Bölge 2</option>
+                                <option value="zone_4">Bölge 4</option>
+                                <option value="zone_5">Bölge 5</option>
                             </select>
                         </div>
                         <div class="filter-group hidden">
@@ -952,10 +963,10 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                         <div class="filter-group hidden" id="pred-zone-id-group">
                             <label for="pred-zone-id">Hedef Bölge (Birleşik Model İçin):</label>
                             <select id="pred-zone-id">
-                                <option value="1">Bölge 1 (Domates)</option>
-                                <option value="2">Bölge 2 (Domates)</option>
-                                <option value="4">Bölge 4 (Kabak)</option>
-                                <option value="5">Bölge 5 (Yaban Mersini)</option>
+                                <option value="1">Bölge 1</option>
+                                <option value="2">Bölge 2</option>
+                                <option value="4">Bölge 4</option>
+                                <option value="5">Bölge 5</option>
                             </select>
                         </div>
                         <div class="filter-group">
@@ -1028,7 +1039,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
     </main>
 </div>
 
-<script src="/static/js/eda.js"></script>
-<script src="/static/js/ml.js"></script>
+<script src="/static/js/eda.js?v=20261211e"></script>
+<script src="/static/js/ml.js?v=20261211e"></script>
 </body>
 </html>

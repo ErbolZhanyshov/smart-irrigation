@@ -14,7 +14,7 @@ DT_ROOT = Path(__file__).resolve().parents[1] / "reports/phase_6/decision_tree"
 def test_decision_tree_page_renders_turkish():
     r = client.get("/ml?page=decision-tree")
     assert r.status_code == 200
-    assert "Karar Ağacı Regresyonu" in r.text
+    assert "Decision Tree" in r.text
     assert "ml-panel-decision-tree" in r.text
     assert "AKILLI" in r.text
 

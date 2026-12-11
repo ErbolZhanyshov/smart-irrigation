@@ -7,11 +7,11 @@ Turkish labels for presentation.
 from __future__ import annotations
 
 DATASET_DISPLAY_LABELS = {
-    "zone_1": "Bölge 1 — Açık Alanda Domates",
-    "zone_2": "Bölge 2 — Açık Alanda Domates",
-    "zone_4": "Bölge 4 — Saksıda Kabak",
-    "zone_5": "Bölge 5 — Yaban Mersini",
-    "combined_all_zones": "Birleşik Model — Tüm Aktif Bölgeler",
+    "zone_1": "Bölge 1",
+    "zone_2": "Bölge 2",
+    "zone_4": "Bölge 4",
+    "zone_5": "Bölge 5",
+    "combined_all_zones": "Birleşik Model",
 }
 
 DATASET_SHORT_LABELS = {
@@ -77,10 +77,10 @@ FEATURE_DISPLAY_LABELS = {
     "radiation_roll_mean_24h": "Son 24 Saat Ortalama Güneş Radyasyonu",
     "hours_since_last_irrigation": "Son Sulamadan Bu Yana Geçen Süre (Saat)",
     "hours_since_last_rain": "Son Yağıştan Bu Yana Geçen Süre (Saat)",
-    "zone_id_1": "Bölge 1 Göstergesi (Domates)",
-    "zone_id_2": "Bölge 2 Göstergesi (Domates)",
-    "zone_id_4": "Bölge 4 Göstergesi (Kabak)",
-    "zone_id_5": "Bölge 5 Göstergesi (Yaban Mersini)",
+    "zone_id_1": "Bölge 1 Göstergesi",
+    "zone_id_2": "Bölge 2 Göstergesi",
+    "zone_id_4": "Bölge 4 Göstergesi",
+    "zone_id_5": "Bölge 5 Göstergesi",
     "target_sm_24h_point": "24 Saat Sonraki Gerçek Toprak Nemi",
 }
 

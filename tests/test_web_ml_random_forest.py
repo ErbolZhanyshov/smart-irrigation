@@ -14,7 +14,7 @@ RF_ROOT = Path(__file__).resolve().parents[1] / "reports/phase_6/random_forest"
 def test_random_forest_page_renders_turkish():
     r = client.get("/ml?page=random-forest")
     assert r.status_code == 200
-    assert "Rastgele Orman Regresyonu" in r.text
+    assert "Random Forest" in r.text
     assert "ml-panel-random-forest" in r.text
     assert "AKILLI" in r.text
 
