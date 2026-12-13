@@ -16,7 +16,7 @@ def test_svr_page_renders_exact_name_and_turkish_ui():
     assert r.status_code == 200
     assert "SVR" in r.text
     assert "ml-panel-svr" in r.text
-    assert "Dört Algoritmanın Karşılaştırılması" in r.text
+    assert "Beş Algoritmanın Karşılaştırılması" in r.text
 
 
 def test_svr_api_five_ec_experiments_and_metrics():

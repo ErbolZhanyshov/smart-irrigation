@@ -1,0 +1,22 @@
+{
+  "experiment": "zone_4_with_ec",
+  "dataset": "zone_4",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "model_class": "xgboost.XGBRegressor",
+  "random_state": 42,
+  "selection_metric": "val_mae",
+  "best_hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 3,
+    "learning_rate": 0.08,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 1,
+    "reg_alpha": 0.1,
+    "reg_lambda": 1.0
+  },
+  "best_fit_seconds": 0.1656,
+  "best_predict_seconds": 0.00153,
+  "tuning_total_seconds": 11.145
+}

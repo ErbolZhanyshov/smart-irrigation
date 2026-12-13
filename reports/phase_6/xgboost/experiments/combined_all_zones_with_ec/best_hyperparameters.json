@@ -1,0 +1,22 @@
+{
+  "experiment": "combined_all_zones_with_ec",
+  "dataset": "combined_all_zones",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "model_class": "xgboost.XGBRegressor",
+  "random_state": 42,
+  "selection_metric": "val_mae",
+  "best_hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 3,
+    "learning_rate": 0.05,
+    "subsample": 0.9,
+    "colsample_bytree": 1.0,
+    "min_child_weight": 5,
+    "reg_alpha": 0.0,
+    "reg_lambda": 5.0
+  },
+  "best_fit_seconds": 0.2516,
+  "best_predict_seconds": 0.00358,
+  "tuning_total_seconds": 13.826
+}

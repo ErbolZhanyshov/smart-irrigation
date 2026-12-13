@@ -57,14 +57,15 @@
                 <button class="ml-subnav-item" data-ml-page="decision-tree">🌳 Decision Tree</button>
                 <button class="ml-subnav-item" data-ml-page="random-forest">🌲 Random Forest</button>
                 <button class="ml-subnav-item" data-ml-page="svr">📐 SVR</button>
-                <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Dört Algoritmanın Karşılaştırılması</button>
+                <button class="ml-subnav-item" data-ml-page="xgboost">🚀 XGBoost</button>
+                <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Beş Algoritmanın Karşılaştırılması</button>
                 <button class="ml-subnav-item" data-ml-page="predict">🎯 Manuel Tahmin</button>
             </div>
         </nav>
 
         <div class="sidebar-footer">
             <div class="status-pill"><span class="dot"></span> Aktif Bölgeler: 1, 2, 4, 5</div>
-            <div class="status-note">Bölge 3 arşivlenmiştir • Faz 6.1 LR, 6.2 DT, 6.3 RF &amp; 6.4 SVR</div>
+            <div class="status-note">Bölge 3 arşivlenmiştir • Faz 6.1–6.5</div>
         </div>
     </aside>
 
@@ -541,7 +542,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <button class="ml-tab" data-ml-page="decision-tree">Decision Tree</button>
                     <button class="ml-tab" data-ml-page="random-forest">Random Forest</button>
                     <button class="ml-tab" data-ml-page="svr">SVR</button>
-                    <button class="ml-tab" data-ml-page="comparison">Dört Algoritma Karşılaştırması</button>
+                    <button class="ml-tab" data-ml-page="xgboost">XGBoost</button>
+                    <button class="ml-tab" data-ml-page="comparison">Beş Algoritma Karşılaştırması</button>
                     <button class="ml-tab" data-ml-page="predict">Manuel Tahmin</button>
                 </div>
             </div>
@@ -999,12 +1001,128 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 </div>
             </div>
 
-            <!-- ML 6: DÖRT ALGORİTMANIN KARŞILAŞTIRILMASI -->
+            <!-- ML 6: XGBOOST (FAZ 6.5) -->
+            <div id="ml-panel-xgboost" class="ml-panel hidden">
+                <div class="algo-hero">
+                    <div>
+                        <h2>XGBoost</h2>
+                        <p class="algo-sub">Faz 6.5 — Extreme Gradient Boosting Doğrulama Performansı</p>
+                    </div>
+                    <span class="val-pill">Doğrulama Sonuçları • 5 EC-Dahil Deney</span>
+                </div>
+
+                <div class="kpi-grid" id="ml-xgb-overview-kpis"></div>
+
+                <div class="card">
+                    <h2>Bölge Sonuçları (EC Dahil 5 Deney)</h2>
+                    <div class="zone-cards-grid" id="ml-xgb-zone-cards"></div>
+                </div>
+
+                <div class="card filter-section">
+                    <h2>Deney Seçimi</h2>
+                    <div class="filter-bar-inner">
+                        <div class="filter-group">
+                            <label for="xgb-filter-dataset">Bölge / Veri Seti:</label>
+                            <select id="xgb-filter-dataset">
+                                <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                                <option value="combined_all_zones">Birleşik Model</option>
+                                <option value="zone_1">Bölge 1</option>
+                                <option value="zone_2">Bölge 2</option>
+                                <option value="zone_4">Bölge 4</option>
+                                <option value="zone_5">Bölge 5</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="xgb-select-experiment">İncelenecek Deney:</label>
+                            <select id="xgb-select-experiment"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" id="ml-xgb-kpis"></div>
+
+                <div class="card">
+                    <h2>Ayrıntılı Sonuçlar</h2>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ml-xgb-table">
+                            <thead>
+                                <tr>
+                                    <th>Bölge / Model</th>
+                                    <th>Eğitim / Doğrulama</th>
+                                    <th>En İyi Hiperparametreler</th>
+                                    <th>Eğitim / Tahmin (sn)</th>
+                                    <th>Doğrulama MAE (%)</th>
+                                    <th>Doğrulama RMSE (%)</th>
+                                    <th>Doğrulama R²</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <h2 class="section-subhead">Performans Grafikleri</h2>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Doğrulama MAE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-xgb-mae"></canvas></div>
+                        <p class="chart-explain">Beş EC-dahil deneydeki ortalama mutlak hatayı (%) gösterir. Hiperparametre seçimi doğrulama MAE ile yapılmıştır.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Doğrulama RMSE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-xgb-rmse"></canvas></div>
+                        <p class="chart-explain">Büyük hataları daha ağır cezalandıran RMSE (%) değerlerini karşılaştırır.</p>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Doğrulama R² Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-xgb-r2"></canvas></div>
+                        <p class="chart-explain">Birleşik Modelde R² = 0.9599 ile beş algoritma arasındaki en yüksek açıklanan varyans elde edilmiştir.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="xgb-imp-title">Model Tabanlı Özellik Önem Düzeyleri</h3>
+                        <div class="canvas-wrap"><canvas id="chart-xgb-importance"></canvas></div>
+                        <p class="chart-explain">Ağaç bölme kazancına dayalı model içi önem katkısını (%) gösterir; nedensellik kurmaz.</p>
+                    </div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3 id="xgb-scatter-title">Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap"><canvas id="chart-xgb-scatter"></canvas></div>
+                    <p class="chart-explain">Yatay eksen (X) gerçek toprak nemini (%), dikey eksen (Y) XGBoost tahminini (%) gösterir.</p>
+                </div>
+
+                <div class="card chart-box">
+                    <h3 id="xgb-ts-title">Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap-lg"><canvas id="chart-xgb-timeseries"></canvas></div>
+                    <p class="chart-explain">Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış XGBoost tahminlerini gösterir.</p>
+                </div>
+
+                <h2 class="section-subhead">Artık (Residual) Analizi</h2>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3 id="xgb-res-scatter-title">Tahminlere Karşı Artıklar</h3>
+                        <div class="canvas-wrap"><canvas id="chart-xgb-residual-scatter"></canvas></div>
+                        <p class="chart-explain" id="xgb-res-summary-text">Artık değerler (Gerçek - Tahmin) sıfır çizgisi etrafında incelenir.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="xgb-res-hist-title">Artık Dağılımı Histogramı</h3>
+                        <div class="canvas-wrap"><canvas id="chart-xgb-residual-hist"></canvas></div>
+                        <p class="chart-explain">Tahmin hatalarının dağılım simetrisini ve yoğunluğunu gösterir.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML 7: BEŞ ALGORİTMANIN KARŞILAŞTIRILMASI -->
             <div id="ml-panel-comparison" class="ml-panel hidden">
                 <div class="algo-hero">
                     <div>
-                        <h2>Dört Algoritmanın Karşılaştırılması</h2>
-                        <p class="algo-sub">Linear Regression (6.1) • Decision Tree (6.2) • Random Forest (6.3) • SVR (6.4)</p>
+                        <h2>Beş Algoritmanın Karşılaştırılması</h2>
+                        <p class="algo-sub">Linear Regression (6.1) • Decision Tree (6.2) • Random Forest (6.3) • SVR (6.4) • XGBoost (6.5)</p>
                     </div>
                     <span class="val-pill">Birleşik Model Doğrulama Karşılaştırması</span>
                 </div>
@@ -1015,19 +1133,19 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <div class="card chart-box">
                         <h3>Birleşik Model — Doğrulama MAE ve RMSE</h3>
                         <div class="canvas-wrap"><canvas id="chart-comp-combined-mae"></canvas></div>
-                        <p class="chart-explain">SVR (MAE = 3.8543%, RMSE = 6.4475%), Linear Regression (MAE = 5.2198%, RMSE = 7.9632%) modeline göre hatayı belirgin biçimde düşürmüş, ağaç tabanlı modellere çok yaklaşmıştır.</p>
+                        <p class="chart-explain">XGBoost (MAE = 3.1938%, RMSE = 4.9586%), Birleşik Modelde diğer dört algoritmanın tamamını geride bırakarak en düşük hatayı elde etmiştir.</p>
                     </div>
                     <div class="card chart-box">
                         <h3>Birleşik Model — Doğrulama R² Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-comp-combined-rmse"></canvas></div>
-                        <p class="chart-explain">SVR (R² = 0.9321), Linear Regression (0.8965) üzerinde güçlü bir iyileşme sağlarken Decision Tree (0.9389) ve Random Forest (0.9380) ile rekabet etmektedir.</p>
+                        <p class="chart-explain">XGBoost (R² = 0.9599), Decision Tree (0.9389), Random Forest (0.9380), SVR (0.9321) ve Linear Regression (0.8965) modellerini aşarak en yüksek açıklanan varyansa ulaşmıştır.</p>
                     </div>
                 </div>
 
                 <div class="card chart-box">
                     <h3>Bölge Sonuçlarına Göre Doğrulama RMSE Karşılaştırması (5 Deney)</h3>
                     <div class="canvas-wrap-lg"><canvas id="chart-comp-all-rmse"></canvas></div>
-                    <p class="chart-explain">Bölge 1 ve Bölge 5'te SVR en düşük doğrulama hatasını elde etmiştir; Bölge 2'de ağaç modelleri, Bölge 4'te ise Linear Regression öne çıkmıştır.</p>
+                    <p class="chart-explain">Birleşik Modelde XGBoost açık ara en düşük RMSE'yi üretirken; Bölge 1 ve 5'te SVR, Bölge 2'de Decision Tree, Bölge 4'te Linear Regression öne çıkmıştır.</p>
                 </div>
 
                 <div class="card">
@@ -1041,14 +1159,17 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                     <th>DT MAE</th>
                                     <th>RF MAE</th>
                                     <th>SVR MAE</th>
+                                    <th>XGB MAE</th>
                                     <th>LR RMSE</th>
                                     <th>DT RMSE</th>
                                     <th>RF RMSE</th>
                                     <th>SVR RMSE</th>
+                                    <th>XGB RMSE</th>
                                     <th>LR R²</th>
                                     <th>DT R²</th>
                                     <th>RF R²</th>
                                     <th>SVR R²</th>
+                                    <th>XGB R²</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>

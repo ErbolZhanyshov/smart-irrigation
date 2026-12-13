@@ -16,12 +16,13 @@ from app.services.eda_service import (
 )
 from app.services.ml_service import (
     get_decision_tree_dashboard_data,
-    get_four_models_comparison_data,
+    get_five_models_comparison_data,
     get_linear_regression_dashboard_data,
     get_manual_prediction_schema,
     get_ml_overview_data,
     get_random_forest_dashboard_data,
     get_svr_dashboard_data,
+    get_xgboost_dashboard_data,
     predict_linear_regression,
 )
 
@@ -106,8 +107,8 @@ class LinearRegressionPredictRequest(BaseModel):
 
 @app.get("/ml", response_class=HTMLResponse)
 def read_ml(request: Request, page: str = Query("overview")):
-    """Machine Learning (Phase 6.1 LR, 6.2 DT, 6.3 RF, 6.4 SVR & Karşılaştırma) sayfası."""
-    valid_pages = {"overview", "linear-regression", "decision-tree", "random-forest", "svr", "comparison", "predict"}
+    """Machine Learning (Phase 6.1 LR, 6.2 DT, 6.3 RF, 6.4 SVR, 6.5 XGBoost & Karşılaştırma) sayfası."""
+    valid_pages = {"overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "comparison", "predict"}
     if page not in valid_pages:
         page = "overview"
     return templates.TemplateResponse(
@@ -147,10 +148,16 @@ def api_ml_svr(experiment: Optional[str] = Query(None)):
     return get_svr_dashboard_data(experiment=experiment)
 
 
+@app.get("/api/ml/xgboost")
+def api_ml_xgboost(experiment: Optional[str] = Query(None)):
+    """XGBoost 5 EC-dahil deney sonucu, özellik önemi, artık analizi ve 5 model karşılaştırması."""
+    return get_xgboost_dashboard_data(experiment=experiment)
+
+
 @app.get("/api/ml/comparison")
 def api_ml_comparison():
-    """Dört algoritmanın (LR, DT, RF, SVR) 5 EC-dahil deney üzerinden karşılaştırması."""
-    return get_four_models_comparison_data()
+    """Beş algoritmanın (LR, DT, RF, SVR, XGBoost) 5 EC-dahil deney üzerinden karşılaştırması."""
+    return get_five_models_comparison_data()
 
 
 @app.get("/api/ml/linear-regression/schema")
