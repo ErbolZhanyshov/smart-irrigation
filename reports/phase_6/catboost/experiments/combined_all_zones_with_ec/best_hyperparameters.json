@@ -1,0 +1,23 @@
+{
+  "experiment": "combined_all_zones_with_ec",
+  "dataset": "combined_all_zones",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "model_class": "catboost.CatBoostRegressor",
+  "random_seed": 42,
+  "selection_metric": "val_mae",
+  "native_cat_features": [
+    "zone_id"
+  ],
+  "nan_mode": "Min",
+  "best_hyperparameters": {
+    "iterations": 400,
+    "depth": 6,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 3.0,
+    "loss_function": "MAE"
+  },
+  "best_fit_seconds": 1.6718,
+  "best_predict_seconds": 0.00138,
+  "tuning_total_seconds": 36.567
+}

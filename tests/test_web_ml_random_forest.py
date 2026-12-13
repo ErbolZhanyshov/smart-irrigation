@@ -65,7 +65,7 @@ def test_random_forest_api_rejects_invalid_experiment_safely():
 def test_comparison_page_and_turkish_display_labels():
     r_page = client.get("/ml?page=comparison")
     assert r_page.status_code == 200
-    assert "Beş Algoritmanın Karşılaştırılması" in r_page.text
+    assert "Altı Algoritmanın Karşılaştırılması" in r_page.text
 
     r_api = client.get("/api/ml/comparison")
     assert r_api.status_code == 200

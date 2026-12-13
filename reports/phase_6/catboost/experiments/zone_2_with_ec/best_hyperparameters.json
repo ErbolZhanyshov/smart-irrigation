@@ -1,0 +1,21 @@
+{
+  "experiment": "zone_2_with_ec",
+  "dataset": "zone_2",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "model_class": "catboost.CatBoostRegressor",
+  "random_seed": 42,
+  "selection_metric": "val_mae",
+  "native_cat_features": [],
+  "nan_mode": "Min",
+  "best_hyperparameters": {
+    "iterations": 400,
+    "depth": 4,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 3.0,
+    "loss_function": "MAE"
+  },
+  "best_fit_seconds": 0.295,
+  "best_predict_seconds": 0.00063,
+  "tuning_total_seconds": 13.754
+}

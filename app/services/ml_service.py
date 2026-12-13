@@ -35,6 +35,8 @@ SVR_ROOT = ROOT / "reports/phase_6/svr"
 SVR_EXP_ROOT = SVR_ROOT / "experiments"
 XGB_ROOT = ROOT / "reports/phase_6/xgboost"
 XGB_EXP_ROOT = XGB_ROOT / "experiments"
+CB_ROOT = ROOT / "reports/phase_6/catboost"
+CB_EXP_ROOT = CB_ROOT / "experiments"
 
 ALLOWED_DATASETS = ("zone_1", "zone_2", "zone_4", "zone_5", "combined_all_zones")
 ALLOWED_EC_MODES = ("with_ec", "without_ec")
@@ -340,6 +342,7 @@ def get_ml_overview_data() -> Dict[str, Any]:
         "random_forest_explanation": "Random Forest (RandomForestRegressor), bootstrap örnekleme ve rastgele özellik seçimiyle eğitilen çok sayıda karar ağacının ortalamasını alarak model varyansını düşüren bir topluluk (ensemble) yöntemidir.",
         "svr_explanation": "SVR (Support Vector Regression), StandardScaler ile ölçeklendirilmiş özellikler üzerinde ε-duyarsız kayıp fonksiyonu ve çekirdek (linear/rbf) kullanarak yüksek genelleme gücüne sahip bir regresyon düzlemi öğrenir.",
         "xgboost_explanation": "XGBoost (Extreme Gradient Boosting), önceki ağaçların artık hatalarını ardışık olarak düzelten ve L1/L2 yaprak düzenlileştirmesi içeren yüksek performanslı bir gradyan artırma algoritmasıdır.",
+        "catboost_explanation": "CatBoost (Categorical Boosting), Sıralı Artırma (Ordered Boosting) ve simetrik ağaçlar kullanarak kategorik özellikleri (zone_id) ve eksik değerleri yerel olarak işleyen bir gradyan artırma algoritmasıdır.",
         "active_zones": [
             {"zone": 1, "crop": "Aktif Bölge"},
             {"zone": 2, "crop": "Aktif Bölge"},
@@ -1063,6 +1066,193 @@ def get_four_models_comparison_data() -> Dict[str, Any]:
     }
 
 
+def get_catboost_available_experiments() -> List[Dict[str, Any]]:
+    """Return metadata for the 5 EC-included CatBoost experiments."""
+    summary_path = CB_ROOT / "metrics_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    out = []
+    for _, row in df.iterrows():
+        exp_id = str(row["experiment"])
+        if str(row["ec_mode"]) != "with_ec":
+            continue
+        if not (CB_EXP_ROOT / exp_id / "metrics.json").exists():
+            continue
+        out.append({
+            "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
+            "dataset": str(row["dataset"]),
+            "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
+            "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
+            "target": str(row["target"]),
+            "train_rows": int(row["train_rows"]),
+            "val_rows": int(row["val_rows"]),
+            "n_input_features": int(row["n_input_features"]),
+            "n_cat_features": int(row["n_cat_features"]),
+            "val_ec_missing_pct": None if pd.isna(row["val_ec_missing_pct"]) else float(row["val_ec_missing_pct"]),
+            "best_iterations": int(row["best_iterations"]),
+            "best_depth": int(row["best_depth"]),
+            "best_learning_rate": float(row["best_learning_rate"]),
+            "best_l2_leaf_reg": float(row["best_l2_leaf_reg"]),
+            "best_loss_function": str(row["best_loss_function"]),
+            "best_fit_seconds": float(row["best_fit_seconds"]),
+            "best_predict_seconds": float(row["best_predict_seconds"]),
+            "tuning_total_seconds": float(row["tuning_total_seconds"]),
+            "train_mae": float(row["train_mae"]),
+            "train_mse": float(row["train_mse"]),
+            "train_rmse": float(row["train_rmse"]),
+            "train_r2": float(row["train_r2"]),
+            "val_mae": float(row["val_mae"]),
+            "val_mse": float(row["val_mse"]),
+            "val_rmse": float(row["val_rmse"]),
+            "val_r2": float(row["val_r2"]),
+        })
+    return out
+
+
+def get_catboost_dashboard_data(experiment: Optional[str] = None) -> Dict[str, Any]:
+    """Return saved CatBoost metrics, predictions, residuals, feature importance, tuning, and 6-model comparison."""
+    experiments = get_catboost_available_experiments()
+    valid_ids = {e["experiment"] for e in experiments}
+    selected_id = experiment if experiment in valid_ids else "combined_all_zones_with_ec"
+    if selected_id not in valid_ids and experiments:
+        selected_id = experiments[0]["experiment"]
+
+    exp_dir = CB_EXP_ROOT / selected_id
+    pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
+    imp_df = pd.read_csv(exp_dir / "feature_importance.csv").head(15)
+    tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
+    comp_path = CB_ROOT / "six_models_comparison.csv"
+    comp_df = pd.read_csv(comp_path) if comp_path.exists() else pd.DataFrame()
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
+
+    res_vals = pred_df["residual"].to_numpy(dtype=np.float64)
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        res_sample = pred_df.iloc[idx]
+    else:
+        res_sample = pred_df
+    hist_counts, hist_edges = np.histogram(res_vals, bins=24)
+    hist_labels = [f"{(hist_edges[i] + hist_edges[i + 1]) / 2.0:.1f}" for i in range(len(hist_counts))]
+
+    return {
+        "experiments": experiments,
+        "selected_experiment": selected_id,
+        "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
+        "residuals": {
+            "y_pred": [round(float(v), 4) for v in res_sample["y_pred"]],
+            "residual": [round(float(v), 4) for v in res_sample["residual"]],
+            "hist_labels": hist_labels,
+            "hist_counts": [int(c) for c in hist_counts],
+            "mean": round(float(np.mean(res_vals)), 4),
+            "median": round(float(np.median(res_vals)), 4),
+            "std": round(float(np.std(res_vals)), 4),
+        },
+        "feature_importance": [
+            {
+                "feature_name": str(r["feature_name"]),
+                "display_label": get_feature_display_label(str(r["feature_name"])),
+                "importance": round(float(r["importance"]), 6),
+                "importance_pct": round(float(r["importance"]) * 100.0, 2),
+            }
+            for _, r in imp_df.iterrows()
+        ],
+        "tuning_results": [
+            {
+                "iterations": int(r["iterations"]),
+                "depth": int(r["depth"]),
+                "learning_rate": float(r["learning_rate"]),
+                "l2_leaf_reg": float(r["l2_leaf_reg"]),
+                "loss_function": str(r["loss_function"]),
+                "fit_seconds": round(float(r["fit_seconds"]), 4),
+                "predict_seconds": round(float(r["predict_seconds"]), 5),
+                "val_mae": round(float(r["val_mae"]), 4),
+                "val_mse": round(float(r["val_mse"]), 4),
+                "val_rmse": round(float(r["val_rmse"]), 4),
+                "val_r2": round(float(r["val_r2"]), 4),
+            }
+            for _, r in tun_df.iterrows()
+        ],
+        "six_models_comparison": [
+            {
+                "experiment": str(r["experiment"]),
+                "experiment_label": get_experiment_display_label(str(r["dataset"]), str(r["ec_mode"])),
+                "dataset": str(r["dataset"]),
+                "dataset_label": DATASET_LABELS.get(str(r["dataset"]), str(r["dataset"])),
+                "ec_mode": str(r["ec_mode"]),
+                "ec_label": EC_MODE_LABELS.get(str(r["ec_mode"]), str(r["ec_mode"])),
+                "val_mae_lr": round(float(r["val_mae_lr"]), 4),
+                "val_mae_dt": round(float(r["val_mae_dt"]), 4),
+                "val_mae_rf": round(float(r["val_mae_rf"]), 4),
+                "val_mae_svr": round(float(r["val_mae_svr"]), 4),
+                "val_mae_xgb": round(float(r["val_mae_xgb"]), 4),
+                "val_mae_cb": round(float(r["val_mae_cb"]), 4),
+                "val_rmse_lr": round(float(r["val_rmse_lr"]), 4),
+                "val_rmse_dt": round(float(r["val_rmse_dt"]), 4),
+                "val_rmse_rf": round(float(r["val_rmse_rf"]), 4),
+                "val_rmse_svr": round(float(r["val_rmse_svr"]), 4),
+                "val_rmse_xgb": round(float(r["val_rmse_xgb"]), 4),
+                "val_rmse_cb": round(float(r["val_rmse_cb"]), 4),
+                "val_r2_lr": round(float(r["val_r2_lr"]), 4),
+                "val_r2_dt": round(float(r["val_r2_dt"]), 4),
+                "val_r2_rf": round(float(r["val_r2_rf"]), 4),
+                "val_r2_svr": round(float(r["val_r2_svr"]), 4),
+                "val_r2_xgb": round(float(r["val_r2_xgb"]), 4),
+                "val_r2_cb": round(float(r["val_r2_cb"]), 4),
+            }
+            for _, r in comp_df.iterrows()
+        ],
+    }
+
+
+def get_six_models_comparison_data() -> Dict[str, Any]:
+    """Return full 6-algorithm comparison dataset (5 EC-included experiments)."""
+    comp_path = CB_ROOT / "six_models_comparison.csv"
+    if not comp_path.exists():
+        return {"experiments": [], "combined_with_ec": None}
+    comp_df = pd.read_csv(comp_path)
+    rows = []
+    for _, r in comp_df.iterrows():
+        ds = str(r["dataset"])
+        ec = str(r["ec_mode"])
+        rows.append({
+            "experiment": str(r["experiment"]),
+            "experiment_label": get_experiment_display_label(ds, ec),
+            "dataset": ds,
+            "dataset_label": DATASET_LABELS.get(ds, ds),
+            "ec_mode": ec,
+            "ec_label": EC_MODE_LABELS.get(ec, ec),
+            "train_rows": int(r["train_rows"]),
+            "val_rows": int(r["val_rows"]),
+            "val_mae_lr": round(float(r["val_mae_lr"]), 4),
+            "val_mae_dt": round(float(r["val_mae_dt"]), 4),
+            "val_mae_rf": round(float(r["val_mae_rf"]), 4),
+            "val_mae_svr": round(float(r["val_mae_svr"]), 4),
+            "val_mae_xgb": round(float(r["val_mae_xgb"]), 4),
+            "val_mae_cb": round(float(r["val_mae_cb"]), 4),
+            "val_rmse_lr": round(float(r["val_rmse_lr"]), 4),
+            "val_rmse_dt": round(float(r["val_rmse_dt"]), 4),
+            "val_rmse_rf": round(float(r["val_rmse_rf"]), 4),
+            "val_rmse_svr": round(float(r["val_rmse_svr"]), 4),
+            "val_rmse_xgb": round(float(r["val_rmse_xgb"]), 4),
+            "val_rmse_cb": round(float(r["val_rmse_cb"]), 4),
+            "val_r2_lr": round(float(r["val_r2_lr"]), 4),
+            "val_r2_dt": round(float(r["val_r2_dt"]), 4),
+            "val_r2_rf": round(float(r["val_r2_rf"]), 4),
+            "val_r2_svr": round(float(r["val_r2_svr"]), 4),
+            "val_r2_xgb": round(float(r["val_r2_xgb"]), 4),
+            "val_r2_cb": round(float(r["val_r2_cb"]), 4),
+        })
+    return {
+        "experiments": rows,
+        "combined_with_ec": next((x for x in rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+    }
+
+
 def get_xgboost_available_experiments() -> List[Dict[str, Any]]:
     """Return metadata for the 5 EC-included XGBoost experiments."""
     summary_path = XGB_ROOT / "metrics_summary.csv"
@@ -1243,6 +1433,193 @@ def get_five_models_comparison_data() -> Dict[str, Any]:
             "val_r2_rf": round(float(r["val_r2_rf"]), 4),
             "val_r2_svr": round(float(r["val_r2_svr"]), 4),
             "val_r2_xgb": round(float(r["val_r2_xgb"]), 4),
+        })
+    return {
+        "experiments": rows,
+        "combined_with_ec": next((x for x in rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+    }
+
+
+def get_catboost_available_experiments() -> List[Dict[str, Any]]:
+    """Return metadata for the 5 EC-included CatBoost experiments."""
+    summary_path = CB_ROOT / "metrics_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    out = []
+    for _, row in df.iterrows():
+        exp_id = str(row["experiment"])
+        if str(row["ec_mode"]) != "with_ec":
+            continue
+        if not (CB_EXP_ROOT / exp_id / "metrics.json").exists():
+            continue
+        out.append({
+            "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
+            "dataset": str(row["dataset"]),
+            "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
+            "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
+            "target": str(row["target"]),
+            "train_rows": int(row["train_rows"]),
+            "val_rows": int(row["val_rows"]),
+            "n_input_features": int(row["n_input_features"]),
+            "n_cat_features": int(row["n_cat_features"]),
+            "val_ec_missing_pct": None if pd.isna(row["val_ec_missing_pct"]) else float(row["val_ec_missing_pct"]),
+            "best_iterations": int(row["best_iterations"]),
+            "best_depth": int(row["best_depth"]),
+            "best_learning_rate": float(row["best_learning_rate"]),
+            "best_l2_leaf_reg": float(row["best_l2_leaf_reg"]),
+            "best_loss_function": str(row["best_loss_function"]),
+            "best_fit_seconds": float(row["best_fit_seconds"]),
+            "best_predict_seconds": float(row["best_predict_seconds"]),
+            "tuning_total_seconds": float(row["tuning_total_seconds"]),
+            "train_mae": float(row["train_mae"]),
+            "train_mse": float(row["train_mse"]),
+            "train_rmse": float(row["train_rmse"]),
+            "train_r2": float(row["train_r2"]),
+            "val_mae": float(row["val_mae"]),
+            "val_mse": float(row["val_mse"]),
+            "val_rmse": float(row["val_rmse"]),
+            "val_r2": float(row["val_r2"]),
+        })
+    return out
+
+
+def get_catboost_dashboard_data(experiment: Optional[str] = None) -> Dict[str, Any]:
+    """Return saved CatBoost metrics, predictions, residuals, feature importance, tuning, and 6-model comparison."""
+    experiments = get_catboost_available_experiments()
+    valid_ids = {e["experiment"] for e in experiments}
+    selected_id = experiment if experiment in valid_ids else "combined_all_zones_with_ec"
+    if selected_id not in valid_ids and experiments:
+        selected_id = experiments[0]["experiment"]
+
+    exp_dir = CB_EXP_ROOT / selected_id
+    pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
+    imp_df = pd.read_csv(exp_dir / "feature_importance.csv").head(15)
+    tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
+    comp_path = CB_ROOT / "six_models_comparison.csv"
+    comp_df = pd.read_csv(comp_path) if comp_path.exists() else pd.DataFrame()
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
+
+    res_vals = pred_df["residual"].to_numpy(dtype=np.float64)
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        res_sample = pred_df.iloc[idx]
+    else:
+        res_sample = pred_df
+    hist_counts, hist_edges = np.histogram(res_vals, bins=24)
+    hist_labels = [f"{(hist_edges[i] + hist_edges[i + 1]) / 2.0:.1f}" for i in range(len(hist_counts))]
+
+    return {
+        "experiments": experiments,
+        "selected_experiment": selected_id,
+        "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
+        "residuals": {
+            "y_pred": [round(float(v), 4) for v in res_sample["y_pred"]],
+            "residual": [round(float(v), 4) for v in res_sample["residual"]],
+            "hist_labels": hist_labels,
+            "hist_counts": [int(c) for c in hist_counts],
+            "mean": round(float(np.mean(res_vals)), 4),
+            "median": round(float(np.median(res_vals)), 4),
+            "std": round(float(np.std(res_vals)), 4),
+        },
+        "feature_importance": [
+            {
+                "feature_name": str(r["feature_name"]),
+                "display_label": get_feature_display_label(str(r["feature_name"])),
+                "importance": round(float(r["importance"]), 6),
+                "importance_pct": round(float(r["importance"]) * 100.0, 2),
+            }
+            for _, r in imp_df.iterrows()
+        ],
+        "tuning_results": [
+            {
+                "iterations": int(r["iterations"]),
+                "depth": int(r["depth"]),
+                "learning_rate": float(r["learning_rate"]),
+                "l2_leaf_reg": float(r["l2_leaf_reg"]),
+                "loss_function": str(r["loss_function"]),
+                "fit_seconds": round(float(r["fit_seconds"]), 4),
+                "predict_seconds": round(float(r["predict_seconds"]), 5),
+                "val_mae": round(float(r["val_mae"]), 4),
+                "val_mse": round(float(r["val_mse"]), 4),
+                "val_rmse": round(float(r["val_rmse"]), 4),
+                "val_r2": round(float(r["val_r2"]), 4),
+            }
+            for _, r in tun_df.iterrows()
+        ],
+        "six_models_comparison": [
+            {
+                "experiment": str(r["experiment"]),
+                "experiment_label": get_experiment_display_label(str(r["dataset"]), str(r["ec_mode"])),
+                "dataset": str(r["dataset"]),
+                "dataset_label": DATASET_LABELS.get(str(r["dataset"]), str(r["dataset"])),
+                "ec_mode": str(r["ec_mode"]),
+                "ec_label": EC_MODE_LABELS.get(str(r["ec_mode"]), str(r["ec_mode"])),
+                "val_mae_lr": round(float(r["val_mae_lr"]), 4),
+                "val_mae_dt": round(float(r["val_mae_dt"]), 4),
+                "val_mae_rf": round(float(r["val_mae_rf"]), 4),
+                "val_mae_svr": round(float(r["val_mae_svr"]), 4),
+                "val_mae_xgb": round(float(r["val_mae_xgb"]), 4),
+                "val_mae_cb": round(float(r["val_mae_cb"]), 4),
+                "val_rmse_lr": round(float(r["val_rmse_lr"]), 4),
+                "val_rmse_dt": round(float(r["val_rmse_dt"]), 4),
+                "val_rmse_rf": round(float(r["val_rmse_rf"]), 4),
+                "val_rmse_svr": round(float(r["val_rmse_svr"]), 4),
+                "val_rmse_xgb": round(float(r["val_rmse_xgb"]), 4),
+                "val_rmse_cb": round(float(r["val_rmse_cb"]), 4),
+                "val_r2_lr": round(float(r["val_r2_lr"]), 4),
+                "val_r2_dt": round(float(r["val_r2_dt"]), 4),
+                "val_r2_rf": round(float(r["val_r2_rf"]), 4),
+                "val_r2_svr": round(float(r["val_r2_svr"]), 4),
+                "val_r2_xgb": round(float(r["val_r2_xgb"]), 4),
+                "val_r2_cb": round(float(r["val_r2_cb"]), 4),
+            }
+            for _, r in comp_df.iterrows()
+        ],
+    }
+
+
+def get_six_models_comparison_data() -> Dict[str, Any]:
+    """Return full 6-algorithm comparison dataset (5 EC-included experiments)."""
+    comp_path = CB_ROOT / "six_models_comparison.csv"
+    if not comp_path.exists():
+        return {"experiments": [], "combined_with_ec": None}
+    comp_df = pd.read_csv(comp_path)
+    rows = []
+    for _, r in comp_df.iterrows():
+        ds = str(r["dataset"])
+        ec = str(r["ec_mode"])
+        rows.append({
+            "experiment": str(r["experiment"]),
+            "experiment_label": get_experiment_display_label(ds, ec),
+            "dataset": ds,
+            "dataset_label": DATASET_LABELS.get(ds, ds),
+            "ec_mode": ec,
+            "ec_label": EC_MODE_LABELS.get(ec, ec),
+            "train_rows": int(r["train_rows"]),
+            "val_rows": int(r["val_rows"]),
+            "val_mae_lr": round(float(r["val_mae_lr"]), 4),
+            "val_mae_dt": round(float(r["val_mae_dt"]), 4),
+            "val_mae_rf": round(float(r["val_mae_rf"]), 4),
+            "val_mae_svr": round(float(r["val_mae_svr"]), 4),
+            "val_mae_xgb": round(float(r["val_mae_xgb"]), 4),
+            "val_mae_cb": round(float(r["val_mae_cb"]), 4),
+            "val_rmse_lr": round(float(r["val_rmse_lr"]), 4),
+            "val_rmse_dt": round(float(r["val_rmse_dt"]), 4),
+            "val_rmse_rf": round(float(r["val_rmse_rf"]), 4),
+            "val_rmse_svr": round(float(r["val_rmse_svr"]), 4),
+            "val_rmse_xgb": round(float(r["val_rmse_xgb"]), 4),
+            "val_rmse_cb": round(float(r["val_rmse_cb"]), 4),
+            "val_r2_lr": round(float(r["val_r2_lr"]), 4),
+            "val_r2_dt": round(float(r["val_r2_dt"]), 4),
+            "val_r2_rf": round(float(r["val_r2_rf"]), 4),
+            "val_r2_svr": round(float(r["val_r2_svr"]), 4),
+            "val_r2_xgb": round(float(r["val_r2_xgb"]), 4),
+            "val_r2_cb": round(float(r["val_r2_cb"]), 4),
         })
     return {
         "experiments": rows,

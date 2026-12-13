@@ -97,7 +97,6 @@ python -m pytest -q
 ## 👨‍💻 Authors
 
 - Erbol Zhanyshov
-- Tangnur Amanzhan
 
 ---
 
