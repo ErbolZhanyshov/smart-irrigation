@@ -56,14 +56,15 @@
                 <button class="ml-subnav-item" data-ml-page="linear-regression">📈 Linear Regression</button>
                 <button class="ml-subnav-item" data-ml-page="decision-tree">🌳 Decision Tree</button>
                 <button class="ml-subnav-item" data-ml-page="random-forest">🌲 Random Forest</button>
-                <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Üç Algoritmanın Karşılaştırılması</button>
+                <button class="ml-subnav-item" data-ml-page="svr">📐 SVR</button>
+                <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Dört Algoritmanın Karşılaştırılması</button>
                 <button class="ml-subnav-item" data-ml-page="predict">🎯 Manuel Tahmin</button>
             </div>
         </nav>
 
         <div class="sidebar-footer">
             <div class="status-pill"><span class="dot"></span> Aktif Bölgeler: 1, 2, 4, 5</div>
-            <div class="status-note">Bölge 3 arşivlenmiştir • Faz 6.1 LR, 6.2 DT &amp; 6.3 RF</div>
+            <div class="status-note">Bölge 3 arşivlenmiştir • Faz 6.1 LR, 6.2 DT, 6.3 RF &amp; 6.4 SVR</div>
         </div>
     </aside>
 
@@ -539,7 +540,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <button class="ml-tab" data-ml-page="linear-regression">Linear Regression</button>
                     <button class="ml-tab" data-ml-page="decision-tree">Decision Tree</button>
                     <button class="ml-tab" data-ml-page="random-forest">Random Forest</button>
-                    <button class="ml-tab" data-ml-page="comparison">Üç Algoritma Karşılaştırması</button>
+                    <button class="ml-tab" data-ml-page="svr">SVR</button>
+                    <button class="ml-tab" data-ml-page="comparison">Dört Algoritma Karşılaştırması</button>
                     <button class="ml-tab" data-ml-page="predict">Manuel Tahmin</button>
                 </div>
             </div>
@@ -882,12 +884,127 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 </div>
             </div>
 
-            <!-- ML 5: ÜÇ ALGORİTMANIN KARŞILAŞTIRILMASI -->
+            <!-- ML 5: SVR (FAZ 6.4) -->
+            <div id="ml-panel-svr" class="ml-panel hidden">
+                <div class="algo-hero">
+                    <div>
+                        <h2>SVR</h2>
+                        <p class="algo-sub">Faz 6.4 — Destek Vektör Regresyonu Doğrulama Performansı</p>
+                    </div>
+                    <span class="val-pill">Doğrulama Sonuçları • 5 EC-Dahil Deney</span>
+                </div>
+
+                <div class="kpi-grid" id="ml-svr-overview-kpis"></div>
+
+                <div class="card">
+                    <h2>Bölge Sonuçları (EC Dahil 5 Deney)</h2>
+                    <div class="zone-cards-grid" id="ml-svr-zone-cards"></div>
+                </div>
+
+                <div class="card filter-section">
+                    <h2>Deney Seçimi</h2>
+                    <div class="filter-bar-inner">
+                        <div class="filter-group">
+                            <label for="svr-filter-dataset">Bölge / Veri Seti:</label>
+                            <select id="svr-filter-dataset">
+                                <option value="all">Tüm Bölgeler ve Birleşik Model (5 Deney)</option>
+                                <option value="combined_all_zones">Birleşik Model</option>
+                                <option value="zone_1">Bölge 1</option>
+                                <option value="zone_2">Bölge 2</option>
+                                <option value="zone_4">Bölge 4</option>
+                                <option value="zone_5">Bölge 5</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="svr-select-experiment">İncelenecek Deney:</label>
+                            <select id="svr-select-experiment"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" id="ml-svr-kpis"></div>
+
+                <div class="card">
+                    <h2>Ayrıntılı Sonuçlar</h2>
+                    <div class="table-wrap">
+                        <table class="data-table" id="ml-svr-table">
+                            <thead>
+                                <tr>
+                                    <th>Bölge / Model</th>
+                                    <th>Eğitim / Doğrulama</th>
+                                    <th>En İyi Hiperparametreler</th>
+                                    <th>Destek Vektörü (%)</th>
+                                    <th>Doğrulama MAE (%)</th>
+                                    <th>Doğrulama RMSE (%)</th>
+                                    <th>Doğrulama R²</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <h2 class="section-subhead">Performans Grafikleri</h2>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3>Doğrulama MAE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-svr-mae"></canvas></div>
+                        <p class="chart-explain">Beş EC-dahil deneydeki ortalama mutlak hatayı (%) gösterir. SVR seçim ölçütü olarak doğrulama MAE kullanılmıştır.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Doğrulama RMSE Karşılaştırması</h3>
+                        <div class="canvas-wrap"><canvas id="chart-svr-rmse"></canvas></div>
+                        <p class="chart-explain">Büyük hataları daha ağır cezalandıran RMSE (%) değerlerini karşılaştırır.</p>
+                    </div>
+                </div>
+
+                <div class="card chart-box">
+                    <h3>Doğrulama R² Karşılaştırması</h3>
+                    <div class="canvas-wrap"><canvas id="chart-svr-r2"></canvas></div>
+                    <p class="chart-explain">Birleşik Model yüksek pozitif R² (0.9321) üretirken, Bölge 1 (0.0817) dört algoritma arasında pozitif R² üreten tek model olmuştur.</p>
+                </div>
+
+                <div class="card chart-box">
+                    <h3 id="svr-scatter-title">Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap"><canvas id="chart-svr-scatter"></canvas></div>
+                    <p class="chart-explain">Yatay eksen (X) gerçek toprak nemini (%), dikey eksen (Y) SVR tahminini (%) gösterir.</p>
+                </div>
+
+                <div class="card chart-box">
+                    <h3 id="svr-ts-title">Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi</h3>
+                    <div class="canvas-wrap-lg"><canvas id="chart-svr-timeseries"></canvas></div>
+                    <p class="chart-explain">Mavi çizgi 24 saat sonraki gerçek ölçümleri, turuncu çizgi aynı zaman noktasına hizalanmış SVR tahminlerini gösterir.</p>
+                </div>
+
+                <h2 class="section-subhead">Artık (Residual) Analizi ve Özellik Analizi</h2>
+
+                <div class="two-col">
+                    <div class="card chart-box">
+                        <h3 id="svr-res-scatter-title">Tahminlere Karşı Artıklar</h3>
+                        <div class="canvas-wrap"><canvas id="chart-svr-residual-scatter"></canvas></div>
+                        <p class="chart-explain" id="svr-res-summary-text">Artık değerler (Gerçek - Tahmin) sıfır çizgisi etrafında incelenir.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="svr-res-hist-title">Artık Dağılımı Histogramı</h3>
+                        <div class="canvas-wrap"><canvas id="chart-svr-residual-hist"></canvas></div>
+                        <p class="chart-explain">Tahmin hatalarının dağılım simetrisini ve kuyruk yoğunluğunu gösterir.</p>
+                    </div>
+                </div>
+
+                <div class="card chart-box" id="svr-feature-card">
+                    <h3 id="svr-feat-title">Özellik Ağırlıkları (Doğrusal SVR)</h3>
+                    <div class="canvas-wrap"><canvas id="chart-svr-features"></canvas></div>
+                    <p class="chart-explain" id="svr-feat-explain">Yalnızca doğrusal çekirdek (`linear`) seçildiğinde ölçeklendirilmiş özellik katsayıları sunulur; RBF çekirdeğinde katsayı çıkarımı yapılmaz.</p>
+                </div>
+            </div>
+
+            <!-- ML 6: DÖRT ALGORİTMANIN KARŞILAŞTIRILMASI -->
             <div id="ml-panel-comparison" class="ml-panel hidden">
                 <div class="algo-hero">
                     <div>
-                        <h2>Üç Algoritmanın Karşılaştırılması</h2>
-                        <p class="algo-sub">Linear Regression (6.1) • Decision Tree (6.2) • Random Forest (6.3)</p>
+                        <h2>Dört Algoritmanın Karşılaştırılması</h2>
+                        <p class="algo-sub">Linear Regression (6.1) • Decision Tree (6.2) • Random Forest (6.3) • SVR (6.4)</p>
                     </div>
                     <span class="val-pill">Birleşik Model Doğrulama Karşılaştırması</span>
                 </div>
@@ -898,19 +1015,19 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <div class="card chart-box">
                         <h3>Birleşik Model — Doğrulama MAE ve RMSE</h3>
                         <div class="canvas-wrap"><canvas id="chart-comp-combined-mae"></canvas></div>
-                        <p class="chart-explain">Decision Tree (MAE = 3.5451%, RMSE = 6.1155%) ve Random Forest (MAE = 3.5495%, RMSE = 6.1649%), Linear Regression (MAE = 5.2198%, RMSE = 7.9632%) modeline göre hatayı belirgin şekilde düşürmüştür.</p>
+                        <p class="chart-explain">SVR (MAE = 3.8543%, RMSE = 6.4475%), Linear Regression (MAE = 5.2198%, RMSE = 7.9632%) modeline göre hatayı belirgin biçimde düşürmüş, ağaç tabanlı modellere çok yaklaşmıştır.</p>
                     </div>
                     <div class="card chart-box">
                         <h3>Birleşik Model — Doğrulama R² Karşılaştırması</h3>
                         <div class="canvas-wrap"><canvas id="chart-comp-combined-rmse"></canvas></div>
-                        <p class="chart-explain">Ağaç tabanlı modeller R² skorunu 0.8965 seviyesinden 0.9389 (Decision Tree) ve 0.9380 (Random Forest) düzeyine yükseltmiştir.</p>
+                        <p class="chart-explain">SVR (R² = 0.9321), Linear Regression (0.8965) üzerinde güçlü bir iyileşme sağlarken Decision Tree (0.9389) ve Random Forest (0.9380) ile rekabet etmektedir.</p>
                     </div>
                 </div>
 
                 <div class="card chart-box">
                     <h3>Bölge Sonuçlarına Göre Doğrulama RMSE Karşılaştırması (5 Deney)</h3>
                     <div class="canvas-wrap-lg"><canvas id="chart-comp-all-rmse"></canvas></div>
-                    <p class="chart-explain">Bölge 1 ve Bölge 2'de ağaç modelleri çok düşük hata sağlarken, Bölge 4 ve Bölge 5'te mevsimsel kuruma nedeniyle Linear Regression daha düşük hata üretmiştir. Random Forest, Bölge 1, 4 ve 5'te tekil Decision Tree modelinden daha düşük RMSE elde etmiştir.</p>
+                    <p class="chart-explain">Bölge 1 ve Bölge 5'te SVR en düşük doğrulama hatasını elde etmiştir; Bölge 2'de ağaç modelleri, Bölge 4'te ise Linear Regression öne çıkmıştır.</p>
                 </div>
 
                 <div class="card">
@@ -923,12 +1040,15 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                     <th>LR MAE</th>
                                     <th>DT MAE</th>
                                     <th>RF MAE</th>
+                                    <th>SVR MAE</th>
                                     <th>LR RMSE</th>
                                     <th>DT RMSE</th>
                                     <th>RF RMSE</th>
+                                    <th>SVR RMSE</th>
                                     <th>LR R²</th>
                                     <th>DT R²</th>
                                     <th>RF R²</th>
+                                    <th>SVR R²</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>

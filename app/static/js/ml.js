@@ -4,7 +4,8 @@ const ML_PAGE_TITLES = {
     "linear-regression": "Linear Regression (Faz 6.1)",
     "decision-tree": "Decision Tree (Faz 6.2)",
     "random-forest": "Random Forest (Faz 6.3)",
-    comparison: "Üç Algoritmanın Karşılaştırılması",
+    svr: "SVR (Faz 6.4)",
+    comparison: "Dört Algoritmanın Karşılaştırılması",
     predict: "Manuel Tahmin – 24 Saatlik Toprak Nemi",
 };
 
@@ -13,12 +14,13 @@ const mlState = {
     dashboardData: null,
     dtDashboardData: null,
     rfDashboardData: null,
+    svrDashboardData: null,
     comparisonData: null,
     schema: null,
 };
 
 function showMlPage(page = "overview") {
-    const valid = ["overview", "linear-regression", "decision-tree", "random-forest", "comparison", "predict"];
+    const valid = ["overview", "linear-regression", "decision-tree", "random-forest", "svr", "comparison", "predict"];
     const target = valid.includes(page) ? page : "overview";
 
     document.querySelectorAll(".ml-panel").forEach((el) => el.classList.add("hidden"));
@@ -35,6 +37,7 @@ function showMlPage(page = "overview") {
     else if (target === "linear-regression") loadLrDashboard();
     else if (target === "decision-tree") loadDtDashboard();
     else if (target === "random-forest") loadRfDashboard();
+    else if (target === "svr") loadSvrDashboard();
     else if (target === "comparison") loadComparisonDashboard();
     else if (target === "predict") loadManualPredictionSchema();
 }
@@ -229,6 +232,7 @@ async function loadMlOverview() {
         <div class="info-row"><strong>Linear Regression (OLS)</strong><span>${d.linear_regression_explanation}</span></div>
         <div class="info-row"><strong>Decision Tree</strong><span>${d.decision_tree_explanation || ""}</span></div>
         <div class="info-row"><strong>Random Forest</strong><span>${d.random_forest_explanation || ""}</span></div>
+        <div class="info-row"><strong>SVR</strong><span>${d.svr_explanation || ""}</span></div>
     `;
 
         document.getElementById("ml-ov-workflow").innerHTML = d.workflow
@@ -550,7 +554,141 @@ function renderRfDetailCharts(d) {
     renderScatterAndTimeseries("chart-rf-scatter", "chart-rf-timeseries", d, "Random Forest", "#d97706", "rgba(126, 34, 206, 0.45)");
 }
 
-/* ---------------- 5. Üç Algoritmanın Karşılaştırılması (Yalnızca EC Dahil 5 Deney) ---------------- */
+/* ---------------- 5. SVR Paneli (Faz 6.4) ---------------- */
+async function loadSvrDashboard(selectedExperiment = null) {
+    const tbody = document.querySelector("#ml-svr-table tbody");
+    const targetExp = selectedExperiment || "combined_all_zones_with_ec";
+    try {
+        const res = await fetch(`/api/ml/svr?experiment=${encodeURIComponent(targetExp)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        if (!Array.isArray(d.experiments)) throw new Error("Geçersiz SVR verisi");
+        mlState.svrDashboardData = d;
+
+        renderOverviewKpis("ml-svr-overview-kpis", d.experiments);
+        renderZoneCards("ml-svr-zone-cards", d.experiments);
+        applySvrFilterAndRender(false);
+    } catch (err) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7"><div class="callout callout-warn">SVR sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
+    }
+}
+
+function applySvrFilterAndRender(allowReload = true) {
+    const d = mlState.svrDashboardData;
+    if (!d) return;
+    const rows = filterByDataset(d.experiments, "svr-filter-dataset");
+    syncExperimentDropdown("svr-select-experiment", rows, d.selected_experiment);
+
+    if (allowReload && rows.length > 0 && !rows.some((r) => r.experiment === d.selected_experiment)) {
+        const nextExp = rows.find((r) => r.dataset === "combined_all_zones")?.experiment || rows[0].experiment;
+        loadSvrDashboard(nextExp);
+        return;
+    }
+
+    const tbody = document.querySelector("#ml-svr-table tbody");
+    tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="7" class="muted">Seçilen filtreye uyan deney bulunamadı.</td></tr>'
+        : rows.map((r) => `
+        <tr>
+            <td><strong>${r.dataset_label}</strong></td>
+            <td>${r.train_rows.toLocaleString("tr-TR")} / ${r.val_rows.toLocaleString("tr-TR")}</td>
+            <td><code>kernel=${r.best_kernel}, C=${r.best_C}, ε=${r.best_epsilon}, γ=${r.best_gamma}</code></td>
+            <td>${r.n_support_vectors.toLocaleString("tr-TR")} (%${r.support_vector_ratio_pct.toFixed(1)})</td>
+            <td><strong>${r.val_mae.toFixed(4)}</strong></td>
+            <td>${r.val_rmse.toFixed(4)}</td>
+            <td><span class="r2-pill ${r.val_r2 >= 0 ? "pos" : "neg"}">${r.val_r2.toFixed(4)}</span></td>
+        </tr>`).join("");
+
+    renderSelectedKpis("ml-svr-kpis", rows, d.selected_summary);
+    renderComparisonBarCharts(rows, "chart-svr-mae", "chart-svr-rmse", "chart-svr-r2", "#0f766e");
+    renderSvrDetailCharts(d);
+}
+
+function renderSvrDetailCharts(d) {
+    const label = d.selected_summary?.dataset_label || d.selected_experiment;
+    document.getElementById("svr-scatter-title").textContent = `Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
+    document.getElementById("svr-ts-title").textContent = `Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
+    document.getElementById("svr-res-scatter-title").textContent = `Tahminlere Karşı Artıklar — ${label}`;
+    document.getElementById("svr-res-hist-title").textContent = `Artık Dağılımı Histogramı — ${label}`;
+
+    renderScatterAndTimeseries("chart-svr-scatter", "chart-svr-timeseries", d, "SVR", "#ea580c", "rgba(15, 118, 110, 0.45)");
+
+    const r = d.residuals;
+    if (r) {
+        document.getElementById("svr-res-summary-text").textContent =
+            `Artık Ortalaması: ${r.mean.toFixed(4)}% • Medyan: ${r.median.toFixed(4)}% • Std. Sapma: ${r.std.toFixed(4)}%`;
+
+        destroyChart("chart-svr-residual-scatter");
+        const pts = r.y_pred.map((v, i) => ({ x: v, y: r.residual[i] }));
+        charts["chart-svr-residual-scatter"] = new Chart(document.getElementById("chart-svr-residual-scatter"), {
+            type: "scatter",
+            data: {
+                datasets: [{ label: "Artık (Gerçek - Tahmin)", data: pts, backgroundColor: "rgba(15, 118, 110, 0.4)", pointRadius: 2.5 }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: "SVR Tahmini (%)", font: { size: 13.5, weight: "bold" } } },
+                    y: { title: { display: true, text: "Artık (%)", font: { size: 13.5, weight: "bold" } } },
+                },
+            },
+        });
+
+        destroyChart("chart-svr-residual-hist");
+        charts["chart-svr-residual-hist"] = new Chart(document.getElementById("chart-svr-residual-hist"), {
+            type: "bar",
+            data: {
+                labels: r.hist_labels,
+                datasets: [{ label: "Gözlem Sayısı", data: r.hist_counts, backgroundColor: "#0f766e", borderRadius: 3 }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: "Artık Aralığı (%)", font: { size: 13.5, weight: "bold" } } },
+                    y: { title: { display: true, text: "Gözlem Sayısı", font: { size: 13.5, weight: "bold" } } },
+                },
+            },
+        });
+    }
+
+    const featCard = document.getElementById("svr-feature-card");
+    destroyChart("chart-svr-features");
+    if (d.feature_analysis && d.feature_analysis.available && d.feature_analysis.items.length > 0) {
+        featCard.classList.remove("hidden");
+        document.getElementById("svr-feat-title").textContent = `Özellik Ağırlıkları (Doğrusal SVR) — ${label}`;
+        const items = d.feature_analysis.items.slice(0, 12).reverse();
+        charts["chart-svr-features"] = new Chart(document.getElementById("chart-svr-features"), {
+            type: "bar",
+            data: {
+                labels: items.map((f) => f.display_label || f.feature_name),
+                datasets: [{
+                    label: "Katsayı",
+                    data: items.map((f) => f.coefficient),
+                    backgroundColor: items.map((f) => (f.coefficient >= 0 ? "#0f766e" : "#dc2626")),
+                    borderRadius: 4,
+                }],
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: "Ölçeklendirilmiş SVR Katsayısı", font: { size: 13.5, weight: "bold" } } },
+                    y: { ticks: { font: { size: 12, weight: "bold" } } },
+                },
+            },
+        });
+    } else {
+        featCard.classList.add("hidden");
+    }
+}
+
+/* ---------------- 6. Dört Algoritmanın Karşılaştırılması (Yalnızca EC Dahil 5 Deney) ---------------- */
 async function loadComparisonDashboard() {
     if (mlState.comparisonData) return;
     try {
@@ -566,6 +704,7 @@ async function loadComparisonDashboard() {
             <div class="kpi-card kpi-blue"><div class="kpi-value">${c ? c.val_r2_lr.toFixed(4) : "-"}</div><div class="kpi-label">Linear Regression (Birleşik Model)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lr.toFixed(4) + "%" : "-"}</div></div>
             <div class="kpi-card kpi-green"><div class="kpi-value">${c ? c.val_r2_dt.toFixed(4) : "-"}</div><div class="kpi-label">Decision Tree (Birleşik Model — En Yüksek R²)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_dt.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_dt.toFixed(4) + "%" : "-"}</div></div>
             <div class="kpi-card kpi-purple"><div class="kpi-value">${c ? c.val_r2_rf.toFixed(4) : "-"}</div><div class="kpi-label">Random Forest (Birleşik Model)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_rf.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_rf.toFixed(4) + "%" : "-"}</div></div>
+            <div class="kpi-card kpi-orange"><div class="kpi-value">${c ? c.val_r2_svr.toFixed(4) : "-"}</div><div class="kpi-label">SVR (Birleşik Model)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_svr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_svr.toFixed(4) + "%" : "-"}</div></div>
         `;
 
         if (c) {
@@ -573,10 +712,10 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-mae"] = new Chart(document.getElementById("chart-comp-combined-mae"), {
                 type: "bar",
                 data: {
-                    labels: ["Linear Regression", "Decision Tree", "Random Forest"],
+                    labels: ["Linear Regression", "Decision Tree", "Random Forest", "SVR"],
                     datasets: [
-                        { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf], backgroundColor: "#1d4ed8", borderRadius: 6 },
-                        { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf], backgroundColor: "#7e22ce", borderRadius: 6 },
+                        { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf, c.val_mae_svr], backgroundColor: "#1d4ed8", borderRadius: 6 },
+                        { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf, c.val_rmse_svr], backgroundColor: "#0f766e", borderRadius: 6 },
                     ],
                 },
                 options: {
@@ -584,7 +723,7 @@ async function loadComparisonDashboard() {
                     maintainAspectRatio: false,
                     plugins: { legend: { labels: { font: { size: 13.5, weight: "bold" } } } },
                     scales: {
-                        x: { ticks: { font: { size: 13, weight: "bold" } } },
+                        x: { ticks: { font: { size: 12.5, weight: "bold" } } },
                         y: { title: { display: true, text: "Hata (% Toprak Nemi)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
                     },
                 },
@@ -594,9 +733,9 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-rmse"] = new Chart(document.getElementById("chart-comp-combined-rmse"), {
                 type: "bar",
                 data: {
-                    labels: ["Linear Regression", "Decision Tree", "Random Forest"],
+                    labels: ["Linear Regression", "Decision Tree", "Random Forest", "SVR"],
                     datasets: [
-                        { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf], backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce"], borderRadius: 6 },
+                        { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf, c.val_r2_svr], backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce", "#0f766e"], borderRadius: 6 },
                     ],
                 },
                 options: {
@@ -604,7 +743,7 @@ async function loadComparisonDashboard() {
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { ticks: { font: { size: 13, weight: "bold" } } },
+                        x: { ticks: { font: { size: 12.5, weight: "bold" } } },
                         y: { min: 0.85, max: 0.96, title: { display: true, text: "Doğrulama R² Skoru", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
                     },
                 },
@@ -620,6 +759,7 @@ async function loadComparisonDashboard() {
                     { label: "Linear Regression (6.1)", data: ecRows.map((r) => r.val_rmse_lr), backgroundColor: "#1d4ed8", borderRadius: 5 },
                     { label: "Decision Tree (6.2)", data: ecRows.map((r) => r.val_rmse_dt), backgroundColor: "#15803d", borderRadius: 5 },
                     { label: "Random Forest (6.3)", data: ecRows.map((r) => r.val_rmse_rf), backgroundColor: "#7e22ce", borderRadius: 5 },
+                    { label: "SVR (6.4)", data: ecRows.map((r) => r.val_rmse_svr), backgroundColor: "#0f766e", borderRadius: 5 },
                 ],
             },
             options: {
@@ -640,19 +780,22 @@ async function loadComparisonDashboard() {
                 <td><strong>${r.dataset_label}</strong></td>
                 <td>${r.val_mae_lr.toFixed(4)}</td>
                 <td>${r.val_mae_dt.toFixed(4)}</td>
-                <td><strong>${r.val_mae_rf.toFixed(4)}</strong></td>
+                <td>${r.val_mae_rf.toFixed(4)}</td>
+                <td><strong>${r.val_mae_svr.toFixed(4)}</strong></td>
                 <td>${r.val_rmse_lr.toFixed(4)}</td>
                 <td>${r.val_rmse_dt.toFixed(4)}</td>
-                <td><strong>${r.val_rmse_rf.toFixed(4)}</strong></td>
+                <td>${r.val_rmse_rf.toFixed(4)}</td>
+                <td><strong>${r.val_rmse_svr.toFixed(4)}</strong></td>
                 <td><span class="r2-pill ${r.val_r2_lr >= 0 ? "pos" : "neg"}">${r.val_r2_lr.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_dt >= 0 ? "pos" : "neg"}">${r.val_r2_dt.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_rf >= 0 ? "pos" : "neg"}">${r.val_r2_rf.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_svr >= 0 ? "pos" : "neg"}">${r.val_r2_svr.toFixed(4)}</span></td>
             </tr>`
             )
             .join("");
     } catch (err) {
         document.querySelector("#ml-comp-table tbody").innerHTML =
-            `<tr><td colspan="10"><div class="callout callout-warn">Karşılaştırma verileri yüklenemedi (${err.message}).</div></td></tr>`;
+            `<tr><td colspan="13"><div class="callout callout-warn">Karşılaştırma verileri yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
@@ -813,6 +956,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("rf-filter-dataset")?.addEventListener("change", () => applyRfFilterAndRender(true));
     document.getElementById("rf-select-experiment")?.addEventListener("change", (e) => loadRfDashboard(e.target.value));
+
+    document.getElementById("svr-filter-dataset")?.addEventListener("change", () => applySvrFilterAndRender(true));
+    document.getElementById("svr-select-experiment")?.addEventListener("change", (e) => loadSvrDashboard(e.target.value));
 
     document.getElementById("pred-dataset")?.addEventListener("change", syncPredictionFormVisibility);
     document.getElementById("pred-history-mode")?.addEventListener("change", syncPredictionFormVisibility);

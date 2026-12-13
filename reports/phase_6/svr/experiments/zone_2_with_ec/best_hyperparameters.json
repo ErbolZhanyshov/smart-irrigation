@@ -1,0 +1,18 @@
+{
+  "experiment": "zone_2_with_ec",
+  "dataset": "zone_2",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "model_class": "sklearn.svm.SVR",
+  "selection_metric": "val_mae",
+  "best_hyperparameters": {
+    "kernel": "linear",
+    "C": 0.1,
+    "epsilon": 0.1,
+    "gamma": "scale"
+  },
+  "n_support_vectors": 5706,
+  "support_vector_ratio_pct": 83.26,
+  "best_fit_seconds": 0.813,
+  "tuning_total_seconds": 18.971
+}

@@ -65,14 +65,13 @@ def test_random_forest_api_rejects_invalid_experiment_safely():
 def test_comparison_page_and_turkish_display_labels():
     r_page = client.get("/ml?page=comparison")
     assert r_page.status_code == 200
-    assert "Üç Algoritmanın Karşılaştırılması" in r_page.text
+    assert "Dört Algoritmanın Karşılaştırılması" in r_page.text
 
     r_api = client.get("/api/ml/comparison")
     assert r_api.status_code == 200
     d = r_api.json()
-    assert len(d["experiments"]) == 10
+    assert len(d["experiments"]) == 5
     assert d["combined_with_ec"]["experiment_label"] == "Birleşik Model — EC Dahil"
-    assert d["combined_without_ec"]["experiment_label"] == "Birleşik Model — EC Hariç"
 
     # Verify LR coefficients and DT/RF feature importance strip num__/cat__ in display_label
     lr = client.get("/api/ml/linear-regression?experiment=combined_all_zones_with_ec").json()

@@ -1,0 +1,6 @@
+experiment,dataset,ec_mode,target,train_rows,val_rows,n_input_features,n_transformed_features,val_ec_missing_pct,best_kernel,best_C,best_epsilon,best_gamma,n_support_vectors,support_vector_ratio_pct,best_fit_seconds,tuning_total_seconds,train_mae,train_mse,train_rmse,train_r2,val_mae,val_mse,val_rmse,val_r2
+zone_1_with_ec,zone_1,with_ec,target_sm_24h_point,5475,1029,49,49,0.0,linear,1.0,0.1,scale,4650,84.93,1.104,12.526,3.2659,36.0628,6.0052,0.8669,0.4072,0.4319,0.6572,0.0817
+zone_2_with_ec,zone_2,with_ec,target_sm_24h_point,6853,1325,49,49,100.0,linear,0.1,0.1,scale,5706,83.26,0.813,18.971,1.4809,10.5587,3.2494,0.9366,0.3791,0.3859,0.6212,-0.4578
+zone_4_with_ec,zone_4,with_ec,target_sm_24h_point,7529,1469,49,49,0.0,linear,1.0,0.5,scale,6180,82.08,1.495,28.268,2.7905,17.4539,4.1778,0.4854,10.6864,118.0397,10.8646,-16.2361
+zone_5_with_ec,zone_5,with_ec,target_sm_24h_point,6883,1340,49,49,16.57,linear,0.1,0.1,scale,6576,95.54,0.715,24.104,2.8345,17.8106,4.2203,0.6492,27.0579,1013.0976,31.8292,-1.1665
+combined_all_zones_with_ec,combined_all_zones,with_ec,target_sm_24h_point,26742,5167,50,53,30.52,linear,0.1,0.1,scale,24004,89.76,11.052,351.175,2.7509,21.8068,4.6698,0.9677,3.8543,41.5706,6.4475,0.9321

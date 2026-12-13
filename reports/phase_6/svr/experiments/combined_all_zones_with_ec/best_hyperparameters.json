@@ -1,0 +1,18 @@
+{
+  "experiment": "combined_all_zones_with_ec",
+  "dataset": "combined_all_zones",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "model_class": "sklearn.svm.SVR",
+  "selection_metric": "val_mae",
+  "best_hyperparameters": {
+    "kernel": "linear",
+    "C": 0.1,
+    "epsilon": 0.1,
+    "gamma": "scale"
+  },
+  "n_support_vectors": 24004,
+  "support_vector_ratio_pct": 89.76,
+  "best_fit_seconds": 11.052,
+  "tuning_total_seconds": 351.175
+}
