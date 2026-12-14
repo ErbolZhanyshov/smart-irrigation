@@ -11,11 +11,14 @@ from __future__ import annotations
 
 import json
 import math
+import random
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import joblib
 import numpy as np
 import pandas as pd
+from catboost import CatBoostRegressor
 
 from app.services.ml_labels import (
     DATASET_DISPLAY_LABELS,
@@ -429,7 +432,91 @@ def get_manual_prediction_schema() -> Dict[str, Any]:
             "hour_sin", "hour_cos", "dow_sin", "dow_cos", "doy_sin", "doy_cos",
             "sm_diff_1h", "sm_diff_3h", "sm_diff_6h", "sm_diff_12h", "sm_diff_24h",
         ],
+        "supported_algorithms": SIMULATOR_ALGORITHMS,
+        "unsupported_algorithms": UNSUPPORTED_SIMULATOR_ALGORITHMS,
+        "presets": SIMULATOR_PRESETS,
     }
+
+
+SIMULATOR_ALGORITHMS: List[Dict[str, Any]] = [
+    {"id": "catboost", "label": "CatBoost (Faz 6.6 — En Düşük Birleşik MAE)", "uses_saved_pipeline": False, "preprocessing_note": "Yerel kategorik (zone_id) ve yerel eksik değer (nan_mode='Min') işleme kullanır."},
+    {"id": "xgboost", "label": "XGBoost (Faz 6.5 — En Yüksek Birleşik R²)", "uses_saved_pipeline": True, "preprocessing_note": "Eğitimde fit edilmiş SimpleImputer (medyan) ve OneHotEncoder hattını kullanır."},
+    {"id": "random_forest", "label": "Random Forest (Faz 6.3)", "uses_saved_pipeline": True, "preprocessing_note": "Eğitimde fit edilmiş SimpleImputer (medyan) ve OneHotEncoder hattını kullanır."},
+    {"id": "decision_tree", "label": "Decision Tree (Faz 6.2)", "uses_saved_pipeline": True, "preprocessing_note": "Eğitimde fit edilmiş SimpleImputer (medyan) ve OneHotEncoder hattını kullanır."},
+    {"id": "svr", "label": "SVR (Faz 6.4)", "uses_saved_pipeline": True, "preprocessing_note": "Eğitimde fit edilmiş SimpleImputer (medyan), StandardScaler ve OneHotEncoder hattını kullanır."},
+    {"id": "linear_regression", "label": "Linear Regression (Faz 6.1)", "uses_saved_pipeline": True, "preprocessing_note": "Eğitimde fit edilmiş SimpleImputer (medyan), StandardScaler ve OneHotEncoder hattını kullanır."},
+]
+
+UNSUPPORTED_SIMULATOR_ALGORITHMS: List[Dict[str, str]] = [
+    {
+        "id": "lstm",
+        "label": "LSTM (Faz 7 — Derin Öğrenme)",
+        "reason": "LSTM modeli tek bir anlık gözlem satırı yerine 12 veya 24 ardışık 10 dakikalık zaman serisi penceresi gerektirdiğinden tek-satırlı manuel simülasyonda desteklenmez.",
+    }
+]
+
+SIMULATOR_PRESETS: Dict[str, Dict[str, Any]] = {
+    "normal": {
+        "id": "normal",
+        "label": "Normal Koşullar",
+        "description": "Eğitim veri seti medyanlarına yakın dengeli toprak nemi, ılımlı hava ve yağışsız gösterim senaryosu (gerçek sensör ölçümü değildir).",
+        "timestamp": "2025-07-15T14:00",
+        "inputs": {
+            "soil_moisture": 55.0,
+            "soil_temperature_0-7cm": 28.0,
+            "soil_temperature_7-18cm": 28.5,
+            "ph": 6.1,
+            "ec": 230.0,
+            "weather_temp": 26.0,
+            "weather_humidity": 55.0,
+            "weather_rain": 0.0,
+            "weather_pressure": 1010.0,
+            "weather_wind_speed": 11.5,
+            "weather_radiation": 220.0,
+            "irrigation_duration_minutes": 0.0,
+        },
+    },
+    "dry": {
+        "id": "dry",
+        "label": "Kuraklık Senaryosu",
+        "description": "Düşük toprak nemi, yüksek sıcaklık ve düşük bağıl nem içeren kurak dönem gösterim senaryosu (gerçek sensör ölçümü değildir).",
+        "timestamp": "2025-08-05T14:30",
+        "inputs": {
+            "soil_moisture": 18.0,
+            "soil_temperature_0-7cm": 36.0,
+            "soil_temperature_7-18cm": 31.0,
+            "ph": 6.4,
+            "ec": 165.0,
+            "weather_temp": 35.5,
+            "weather_humidity": 28.0,
+            "weather_rain": 0.0,
+            "weather_pressure": 1007.0,
+            "weather_wind_speed": 16.5,
+            "weather_radiation": 620.0,
+            "irrigation_duration_minutes": 0.0,
+        },
+    },
+    "rainy": {
+        "id": "rainy",
+        "label": "Yağışlı Koşullar",
+        "description": "Yüksek toprak nemi, yüksek bağıl nem ve aktif yağış içeren yağışlı dönem gösterim senaryosu (gerçek sensör ölçümü değildir).",
+        "timestamp": "2025-06-20T16:00",
+        "inputs": {
+            "soil_moisture": 78.0,
+            "soil_temperature_0-7cm": 22.5,
+            "soil_temperature_7-18cm": 25.5,
+            "ph": 5.9,
+            "ec": 275.0,
+            "weather_temp": 20.0,
+            "weather_humidity": 86.0,
+            "weather_rain": 2.4,
+            "weather_pressure": 1005.5,
+            "weather_wind_speed": 14.0,
+            "weather_radiation": 45.0,
+            "irrigation_duration_minutes": 0.0,
+        },
+    },
+}
 
 
 def _compute_deterministic_time_features(ts: pd.Timestamp) -> Dict[str, float]:
@@ -582,6 +669,297 @@ def predict_linear_regression(
         "imputed_historical_count": imputed_hist,
         "explanation": "Bu tahmin, girdiğiniz değerler kullanılarak eğitilmiş Linear Regression modeli tarafından üretilmiştir.",
         "warnings": warnings_list,
+    }
+
+
+_SIMULATOR_MODEL_CACHE: Dict[str, Any] = {}
+_ALGO_EXP_ROOTS: Dict[str, Path] = {
+    "linear_regression": EXP_ROOT,
+    "decision_tree": DT_EXP_ROOT,
+    "random_forest": RF_EXP_ROOT,
+    "svr": SVR_EXP_ROOT,
+    "xgboost": XGB_EXP_ROOT,
+    "catboost": CB_EXP_ROOT,
+}
+
+
+def _load_simulator_artifacts(algorithm: str, exp_id: str) -> Dict[str, Any]:
+    if algorithm not in _ALGO_EXP_ROOTS:
+        if algorithm == "lstm":
+            raise ValueError(
+                "LSTM modeli ardışık 12–24 zaman adımı gerektirdiğinden tek-satırlı simülasyonda kullanılamaz."
+            )
+        raise ValueError(f"Desteklenmeyen algoritma seçimi: {algorithm}")
+
+    cache_key = f"{algorithm}::{exp_id}"
+    if cache_key in _SIMULATOR_MODEL_CACHE:
+        return _SIMULATOR_MODEL_CACHE[cache_key]
+
+    exp_dir = _ALGO_EXP_ROOTS[algorithm] / exp_id
+    feat_path = exp_dir / "feature_names.json"
+    metrics_path = exp_dir / "metrics.json"
+    if not (feat_path.exists() and metrics_path.exists()):
+        raise FileNotFoundError(f"'{algorithm}' / '{exp_id}' için kayıtlı model dosyaları bulunamadı.")
+
+    with open(feat_path) as f:
+        feature_names = json.load(f)
+    with open(metrics_path) as f:
+        metrics = json.load(f)
+
+    if algorithm == "catboost":
+        model_path = exp_dir / "model.cbm"
+        if not model_path.exists():
+            raise FileNotFoundError(f"CatBoost modeli bulunamadı: '{exp_id}'.")
+        model = CatBoostRegressor()
+        model.load_model(str(model_path))
+        bundle = {"model": model, "is_catboost": True, "feature_names": feature_names, "metrics": metrics}
+    else:
+        pipe_path = exp_dir / "pipeline.joblib"
+        if not pipe_path.exists():
+            raise FileNotFoundError(f"Pipeline bulunamadı: '{algorithm}' / '{exp_id}'.")
+        pipeline = joblib.load(pipe_path)
+        bundle = {"model": pipeline, "is_catboost": False, "feature_names": feature_names, "metrics": metrics}
+
+    _SIMULATOR_MODEL_CACHE[cache_key] = bundle
+    return bundle
+
+
+def predict_simulator(
+    algorithm: str,
+    dataset: str,
+    ec_mode: str,
+    history_mode: str,
+    timestamp_str: str,
+    inputs: Dict[str, Optional[float]],
+    zone_id: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Run real inference with any of the 6 supported single-snapshot algorithms and measure duration."""
+    if ec_mode != "with_ec":
+        raise ValueError("Simülatör yalnızca EC-dahil (with_ec) modelleri desteklemektedir.")
+    exp_id = _validate_experiment_id(dataset, ec_mode)
+    if history_mode not in ALLOWED_HISTORY_MODES:
+        raise ValueError("Geçersiz history_mode. 'current_only' veya 'full_history' olmalıdır.")
+
+    try:
+        ts = pd.Timestamp(timestamp_str)
+        if pd.isna(ts):
+            raise ValueError("Geçersiz zaman damgası.")
+    except Exception as exc:
+        raise ValueError("Geçersiz tarih/saat formatı. Örnek: 2025-07-15T14:00.") from exc
+
+    artifacts = _load_simulator_artifacts(algorithm, exp_id)
+    expected_features: List[str] = list(artifacts["feature_names"]["input_features"])
+    algo_meta = next((a for a in SIMULATOR_ALGORITHMS if a["id"] == algorithm), None)
+
+    if dataset == "combined_all_zones":
+        if zone_id not in ACTIVE_ZONES:
+            raise ValueError("Birleşik Model için zone_id 1, 2, 4 veya 5 olmalıdır.")
+        resolved_zone_id = int(zone_id)
+    else:
+        resolved_zone_id = int(dataset.split("_")[1])
+
+    row: Dict[str, Any] = {}
+    provided_inst = 0
+    for spec in INSTANTANEOUS_SCHEMA:
+        fname = spec["name"]
+        if fname not in expected_features:
+            continue
+        raw_val = inputs.get(fname)
+        if raw_val is None or (isinstance(raw_val, float) and math.isnan(raw_val)):
+            raise ValueError(f"Zorunlu girdi eksik: {spec['label']} ({fname}).")
+        val = float(raw_val)
+        if val < spec["min"] or val > spec["max"]:
+            raise ValueError(
+                f"{spec['label']} ({fname})={val} geçerli aralık [{spec['min']}, {spec['max']}] {spec['unit']} dışındadır."
+            )
+        row[fname] = val
+        provided_inst += 1
+
+    row.update(_compute_deterministic_time_features(ts))
+
+    provided_hist = 0
+    imputed_hist = 0
+    for spec in HISTORICAL_SCHEMA:
+        fname = spec["name"]
+        if fname not in expected_features:
+            continue
+        if history_mode == "current_only":
+            row[fname] = np.nan
+            imputed_hist += 1
+        else:
+            raw_val = inputs.get(fname)
+            if raw_val is None or (isinstance(raw_val, float) and math.isnan(raw_val)):
+                row[fname] = np.nan
+                imputed_hist += 1
+            else:
+                val = float(raw_val)
+                if val < spec["min"] or val > spec["max"]:
+                    raise ValueError(
+                        f"{spec['label']} ({fname})={val} geçerli aralık [{spec['min']}, {spec['max']}] {spec['unit']} dışındadır."
+                    )
+                row[fname] = val
+                provided_hist += 1
+
+    sm_now = row["soil_moisture"]
+    for suffix in ("1h", "3h", "6h", "12h", "24h"):
+        lag_val = row.get(f"sm_lag_{suffix}", np.nan)
+        diff_col = f"sm_diff_{suffix}"
+        if diff_col in expected_features:
+            if lag_val is None or (isinstance(lag_val, float) and math.isnan(lag_val)):
+                row[diff_col] = np.nan
+            else:
+                row[diff_col] = float(sm_now - lag_val)
+
+    if "zone_id" in expected_features:
+        row["zone_id"] = str(resolved_zone_id) if artifacts["is_catboost"] else resolved_zone_id
+
+    missing_cols = [c for c in expected_features if c not in row]
+    if missing_cols:
+        raise ValueError(f"Özellik hizalama hatası: {len(missing_cols)} beklenen özellik eksik.")
+
+    X_df = pd.DataFrame([row], columns=expected_features)
+
+    t0 = time.perf_counter()
+    raw_pred = float(artifacts["model"].predict(X_df)[0])
+    inference_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+
+    out_of_range = bool(raw_pred < 0.0 or raw_pred > 100.0)
+    bounded_pred = float(min(100.0, max(0.0, raw_pred)))
+    change_raw = raw_pred - sm_now
+    change_bounded = bounded_pred - sm_now
+
+    target_ts = ts + pd.Timedelta("24h")
+    warnings_list: List[str] = []
+    if out_of_range:
+        warnings_list.append(
+            f"Ham model tahmini ({raw_pred:.2f}%) fiziksel %0–100 aralığının dışındadır; gösterim için %0–100 aralığına sınırlandırılmıştır ({bounded_pred:.2f}%)."
+        )
+    if imputed_hist > 0:
+        warnings_list.append(
+            f"Girilmeyen {imputed_hist} adet geçmiş gecikme/kayan pencere özelliği uydurma sıfırlarla doldurulmamış, kayıtlı modelin eğitim aşamasında öğrendiği işleme mekanizmasına (medyan imputer veya yerel NaN yönlendirmesi) bırakılmıştır."
+        )
+
+    return {
+        "algorithm": algorithm,
+        "algorithm_label": algo_meta["label"] if algo_meta else algorithm,
+        "uses_saved_pipeline": bool(algo_meta["uses_saved_pipeline"]) if algo_meta else True,
+        "preprocessing_note": algo_meta["preprocessing_note"] if algo_meta else "",
+        "experiment": exp_id,
+        "dataset": dataset,
+        "dataset_label": DATASET_LABELS[dataset],
+        "ec_mode": ec_mode,
+        "history_mode": history_mode,
+        "zone_id": resolved_zone_id,
+        "prediction_timestamp": ts.strftime("%Y-%m-%d %H:%M"),
+        "target_timestamp_24h": target_ts.strftime("%Y-%m-%d %H:%M"),
+        "current_soil_moisture": round(sm_now, 2),
+        "predicted_soil_moisture_raw": round(raw_pred, 2),
+        "predicted_soil_moisture_bounded": round(bounded_pred, 2),
+        "predicted_change_raw": round(change_raw, 2),
+        "predicted_change_bounded": round(change_bounded, 2),
+        "out_of_physical_range": out_of_range,
+        "inference_ms": inference_ms,
+        "provided_instantaneous_count": provided_inst,
+        "provided_historical_count": provided_hist,
+        "imputed_historical_count": imputed_hist,
+        "n_input_features": len(expected_features),
+        "explanation": f"Bu tahmin, kayıtlı {algo_meta['label'] if algo_meta else algorithm} modeli tarafından gerçek zamanlı çıkarımla üretilmiştir.",
+        "warnings": warnings_list,
+    }
+
+
+_SCENARIO_POOL_CACHE: Dict[str, pd.DataFrame] = {}
+_SCENARIO_COUNTER = 0
+_REGIME_META: Dict[str, Dict[str, str]] = {
+    "dry_hot": {
+        "title": "Düşük Nemli ve Sıcak Hava Koşulları",
+        "description": "Düşük toprak nemi (≤%30), yüksek hava sıcaklığı (≥28°C) ve kurak çevre koşulları.",
+    },
+    "rainy_wet": {
+        "title": "Yağış Sonrası Yüksek Toprak Nemi",
+        "description": "Aktif veya yakın tarihli yağış ile yüksek bağıl nem içeren yağışlı dönem koşulları.",
+    },
+    "irrigated": {
+        "title": "Aktif Sulama Uygulaması Koşulları",
+        "description": "Yakın zamanda sulama süresinin kaydedildiği ve toprak neminin desteklendiği koşullar.",
+    },
+    "moderate": {
+        "title": "Orta Nemli Ilıman Koşullar",
+        "description": "Dengeli toprak nemi (%30–%60) ve yağışsız ılıman çevre koşulları.",
+    },
+    "high_sm_humid": {
+        "title": "Yüksek Nemli Çevresel Koşullar",
+        "description": "Yüksek toprak nemi (>%60) ve nemli toprak profili içeren serin/dengeli koşullar.",
+    },
+}
+
+
+def _load_scenario_pools() -> Dict[str, pd.DataFrame]:
+    """Load coherent non-null template records from combined training data (never test.csv)."""
+    if _SCENARIO_POOL_CACHE:
+        return _SCENARIO_POOL_CACHE
+    train_path = ROOT / "data/processed/modeling/regression/combined_all_zones/train.csv"
+    cols = ["ts", "zone_id"] + [s["name"] for s in INSTANTANEOUS_SCHEMA]
+    df = pd.read_csv(train_path, usecols=cols)
+    clean = df.dropna().reset_index(drop=True)
+
+    pools = {
+        "dry_hot": clean[(clean["soil_moisture"] <= 30.0) & (clean["weather_temp"] >= 28.0)].reset_index(drop=True),
+        "rainy_wet": clean[clean["weather_rain"] > 0.0].reset_index(drop=True),
+        "irrigated": clean[clean["irrigation_duration_minutes"] > 0.0].reset_index(drop=True),
+        "moderate": clean[(clean["soil_moisture"] > 30.0) & (clean["soil_moisture"] <= 60.0) & (clean["weather_rain"] == 0.0)].reset_index(drop=True),
+        "high_sm_humid": clean[(clean["soil_moisture"] > 60.0) & (clean["weather_rain"] == 0.0)].reset_index(drop=True),
+    }
+    _SCENARIO_POOL_CACHE.update({k: v for k, v in pools.items() if len(v) > 0})
+    return _SCENARIO_POOL_CACHE
+
+
+def generate_random_scenario(exclude_regime: Optional[str] = None) -> Dict[str, Any]:
+    """Sample a coherent, realistic simulated scenario from training distributions without consecutive repeats."""
+    global _SCENARIO_COUNTER
+    pools = _load_scenario_pools()
+    regimes = [r for r in pools.keys() if r != exclude_regime] or list(pools.keys())
+    chosen_regime = random.choice(regimes)
+    pool = pools[chosen_regime]
+    row = pool.iloc[random.randrange(len(pool))]
+
+    _SCENARIO_COUNTER += 1
+    schema_map = {s["name"]: s for s in INSTANTANEOUS_SCHEMA}
+    inputs: Dict[str, float] = {}
+
+    for fname, spec in schema_map.items():
+        base_val = float(row[fname])
+        if fname in ("weather_rain", "irrigation_duration_minutes"):
+            if base_val > 0.0:
+                jitter = random.uniform(-0.1, 0.1) * base_val
+                val = base_val + jitter
+                if fname == "irrigation_duration_minutes":
+                    val = round(val)
+            else:
+                val = 0.0
+        else:
+            span = max(1.0, abs(base_val))
+            val = base_val + random.uniform(-0.02, 0.02) * span
+        val = max(float(spec["min"]), min(float(spec["max"]), val))
+        decimals = 2 if spec["step"] < 0.1 else (1 if spec["step"] < 1.0 else 0)
+        inputs[fname] = round(float(val), decimals)
+
+    ts_raw = pd.Timestamp(row["ts"])
+    ts_iso = ts_raw.strftime("%Y-%m-%dT%H:%M")
+    zone_id = int(row["zone_id"])
+    meta = _REGIME_META.get(chosen_regime, {"title": "Simüle Edilmiş Senaryo", "description": "Eğitim veri dağılımından örneklenmiş tutarlı koşullar."})
+
+    return {
+        "scenario_number": _SCENARIO_COUNTER,
+        "regime": chosen_regime,
+        "title": meta["title"],
+        "description": meta["description"],
+        "zone_id": zone_id,
+        "dataset_label": f"Bölge {zone_id}",
+        "timestamp": ts_iso,
+        "is_simulated": True,
+        "simulated_label": "Simüle Edilmiş Gösterim Verisi (Gerçek Canlı Sensör Ölçümü Değildir)",
+        "inputs": inputs,
     }
 
 

@@ -1271,3 +1271,118 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ---------------- Akıllı Sulama Simülatörü ---------------- */
+.sim-presets-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.sim-preset-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.sim-preset-btn:hover {
+    border-color: var(--sage);
+    background: #f0fdf4;
+    color: var(--forest);
+}
+
+.sim-gauge-wrap {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.sim-gauge-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.sim-gauge-track {
+    position: relative;
+    height: 18px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.sim-gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0ea5e9, #15803d);
+    transition: width 0.35s ease;
+}
+
+.sim-gauge-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #dc2626;
+}
+
+.sim-status-banner {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    border-left: 4px solid #64748b;
+    background: #f1f5f9;
+}
+
+.sim-status-banner.low {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+    color: #991b1b;
+}
+
+.sim-status-banner.normal {
+    background: #f0fdf4;
+    border-left-color: #15803d;
+    color: #166534;
+}
+
+.sim-status-banner.high {
+    background: #eff6ff;
+    border-left-color: #1d4ed8;
+    color: #1e40af;
+}
+
+.sim-transparency-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.sim-transparency-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.sim-transparency-item strong {
+    display: block;
+    color: #334155;
+    margin-bottom: 4px;
+}

@@ -9,7 +9,7 @@ const ML_PAGE_TITLES = {
     catboost: "CatBoost (Faz 6.6)",
     lstm: "LSTM (Faz 7)",
     comparison: "Yedi Algoritmanın Karşılaştırılması",
-    predict: "Manuel Tahmin – 24 Saatlik Toprak Nemi",
+    predict: "Akıllı Sulama Simülatörü",
 };
 
 const mlState = {
@@ -23,6 +23,8 @@ const mlState = {
     lstmDashboardData: null,
     comparisonData: null,
     schema: null,
+    simBaseline: null,
+    lastScenarioRegime: null,
 };
 
 function showMlPage(page = "overview") {
@@ -1259,6 +1261,18 @@ function createFieldHtml(spec, isRequired) {
 }
 
 function renderPredictionFields(schema) {
+    const algoSel = document.getElementById("pred-algorithm");
+    if (algoSel && Array.isArray(schema.supported_algorithms)) {
+        algoSel.innerHTML = schema.supported_algorithms
+            .map((a) => `<option value="${a.id}">${a.label}</option>`)
+            .join("");
+    }
+    const lstmNotice = document.getElementById("sim-lstm-notice");
+    if (lstmNotice && Array.isArray(schema.unsupported_algorithms) && schema.unsupported_algorithms.length > 0) {
+        const u = schema.unsupported_algorithms[0];
+        lstmNotice.innerHTML = `<strong>${u.label} Hakkında:</strong> ${u.reason}`;
+    }
+
     const byGroup = { soil: [], weather: [], irrigation: [] };
     schema.instantaneous_fields.forEach((f) => {
         if (byGroup[f.group]) byGroup[f.group].push(f);
@@ -1278,6 +1292,89 @@ function renderPredictionFields(schema) {
         .join("");
 }
 
+function applyPresetScenario(presetId) {
+    const schema = mlState.schema;
+    if (!schema || !schema.presets || !schema.presets[presetId]) return;
+    const p = schema.presets[presetId];
+    const tsInput = document.getElementById("pred-timestamp");
+    if (tsInput && p.timestamp) tsInput.value = p.timestamp;
+    Object.entries(p.inputs || {}).forEach(([k, v]) => {
+        const el = document.getElementById(`input-${k}`);
+        if (el) el.value = v;
+    });
+    document.getElementById("sim-random-info")?.classList.add("hidden");
+    const descEl = document.getElementById("sim-preset-desc");
+    if (descEl) descEl.textContent = `${p.label}: ${p.description}`;
+}
+
+async function generateAndApplyRandomScenario() {
+    const infoBox = document.getElementById("sim-random-info");
+    const descEl = document.getElementById("sim-preset-desc");
+    if (descEl) descEl.textContent = "";
+
+    try {
+        const q = mlState.lastScenarioRegime ? `?exclude_regime=${encodeURIComponent(mlState.lastScenarioRegime)}` : "";
+        const res = await fetch(`/api/ml/simulator/random-scenario${q}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        mlState.lastScenarioRegime = d.regime;
+
+        const tsInput = document.getElementById("pred-timestamp");
+        if (tsInput && d.timestamp) tsInput.value = d.timestamp;
+
+        const dsSel = document.getElementById("pred-dataset");
+        const zoneSel = document.getElementById("pred-zone-id");
+        if (dsSel && dsSel.value === "combined_all_zones") {
+            if (zoneSel) zoneSel.value = String(d.zone_id);
+        } else if (dsSel) {
+            dsSel.value = `zone_${d.zone_id}`;
+        }
+        syncPredictionFormVisibility();
+
+        Object.entries(d.inputs || {}).forEach(([k, v]) => {
+            const el = document.getElementById(`input-${k}`);
+            if (el) el.value = v;
+        });
+
+        if (infoBox) {
+            infoBox.innerHTML = `
+                <div><strong>Senaryo #${d.scenario_number} — ${d.title}</strong> (${d.dataset_label})</div>
+                <div style="margin-top:4px;">${d.description}</div>
+                <div style="margin-top:4px; font-size:12px; opacity:0.85;"><em>${d.simulated_label}</em></div>
+            `;
+            infoBox.classList.remove("hidden");
+        }
+    } catch (err) {
+        if (infoBox) {
+            infoBox.textContent = `Rastgele senaryo oluşturulamadı (${err.message}).`;
+            infoBox.classList.remove("hidden");
+        }
+    }
+}
+
+function updateDecisionBanner(predValue) {
+    const low = Number(document.getElementById("sim-thresh-low")?.value ?? 30);
+    const high = Number(document.getElementById("sim-thresh-high")?.value ?? 70);
+    const banner = document.getElementById("sim-decision-banner");
+    if (!banner || typeof predValue !== "number") return;
+
+    banner.classList.remove("low", "normal", "high");
+    if (low >= high) {
+        banner.textContent = "Alt eşik üst eşikten küçük olmalıdır (gösterim ayarı).";
+        return;
+    }
+    if (predValue < low) {
+        banner.classList.add("low");
+        banner.textContent = `Tahmini nem seviyesi düşük görünüyor (${predValue.toFixed(2)}% < ${low.toFixed(0)}% referans alt eşiği).`;
+    } else if (predValue > high) {
+        banner.classList.add("high");
+        banner.textContent = `Tahmini nem seviyesi yüksek görünüyor (${predValue.toFixed(2)}% > ${high.toFixed(0)}% referans üst eşiği).`;
+    } else {
+        banner.classList.add("normal");
+        banner.textContent = `Tahmini nem seviyesi referans aralığında (${low.toFixed(0)}% – ${high.toFixed(0)}% gösterim aralığı).`;
+    }
+}
+
 function syncPredictionFormVisibility() {
     const dataset = document.getElementById("pred-dataset").value;
     const histMode = document.getElementById("pred-history-mode").value;
@@ -1286,13 +1383,8 @@ function syncPredictionFormVisibility() {
     document.getElementById("pred-history-card").classList.toggle("hidden", histMode !== "full_history");
 }
 
-async function handleManualPredictSubmit(e) {
-    e.preventDefault();
-    const errBox = document.getElementById("pred-error-box");
-    const resCard = document.getElementById("pred-result-card");
-    errBox.classList.add("hidden");
-    resCard.classList.add("hidden");
-
+function collectSimulatorPayload() {
+    const algorithm = document.getElementById("pred-algorithm")?.value || "catboost";
     const dataset = document.getElementById("pred-dataset").value;
     const ecMode = "with_ec";
     const historyMode = document.getElementById("pred-history-mode").value;
@@ -1300,9 +1392,7 @@ async function handleManualPredictSubmit(e) {
     const zoneId = dataset === "combined_all_zones" ? Number(document.getElementById("pred-zone-id").value) : null;
 
     if (!timestamp) {
-        errBox.textContent = "Lütfen geçerli bir Tarih ve Saat seçiniz.";
-        errBox.classList.remove("hidden");
-        return;
+        return { error: "Lütfen geçerli bir Tarih ve Saat seçiniz." };
     }
 
     const inputs = {};
@@ -1312,28 +1402,37 @@ async function handleManualPredictSubmit(e) {
         const raw = el.value.trim();
         if (raw === "") {
             if (el.required) {
-                errBox.textContent = `Zorunlu alan eksik: ${el.name}.`;
-                errBox.classList.remove("hidden");
-                return;
+                return { error: `Zorunlu alan eksik: ${el.name}.` };
             }
             inputs[el.name] = null;
         } else {
             inputs[el.name] = Number(raw);
         }
     }
+    return { payload: { algorithm, dataset, ec_mode: ecMode, history_mode: historyMode, timestamp, zone_id: zoneId, inputs } };
+}
+
+async function handleManualPredictSubmit(e) {
+    e.preventDefault();
+    const errBox = document.getElementById("pred-error-box");
+    const resCard = document.getElementById("pred-result-card");
+    const whatifCard = document.getElementById("sim-whatif-card");
+    errBox.classList.add("hidden");
+    resCard.classList.add("hidden");
+    if (whatifCard) whatifCard.classList.add("hidden");
+
+    const collected = collectSimulatorPayload();
+    if (collected.error) {
+        errBox.textContent = collected.error;
+        errBox.classList.remove("hidden");
+        return;
+    }
 
     try {
-        const res = await fetch("/api/ml/linear-regression/predict", {
+        const res = await fetch("/api/ml/simulate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                dataset,
-                ec_mode: ecMode,
-                history_mode: historyMode,
-                timestamp,
-                zone_id: zoneId,
-                inputs,
-            }),
+            body: JSON.stringify(collected.payload),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -1342,30 +1441,129 @@ async function handleManualPredictSubmit(e) {
             return;
         }
 
+        const dispPred = data.out_of_physical_range ? data.predicted_soil_moisture_bounded : data.predicted_soil_moisture_raw;
+        const delta = data.predicted_change_bounded;
+        const sign = delta >= 0 ? "+" : "";
+
         document.getElementById("res-sm-value").textContent =
-            `Tahmin Edilen Toprak Nemi: ${data.predicted_soil_moisture_raw.toFixed(2)}%`;
+            `24s Tahmini Toprak Nemi: ${data.predicted_soil_moisture_raw.toFixed(2)}% (${sign}${delta.toFixed(2)} puan)`;
         document.getElementById("res-explanation").textContent = data.explanation;
+
+        const fillEl = document.getElementById("sim-gauge-fill");
+        const markerEl = document.getElementById("sim-gauge-current-marker");
+        const centerLbl = document.getElementById("sim-gauge-center-label");
+        if (fillEl) fillEl.style.width = `${Math.min(100, Math.max(0, dispPred)).toFixed(1)}%`;
+        if (markerEl) markerEl.style.left = `${Math.min(100, Math.max(0, data.current_soil_moisture)).toFixed(1)}%`;
+        if (centerLbl) centerLbl.textContent = `Mevcut: ${data.current_soil_moisture.toFixed(1)}% (Kırmızı Çizgi) → 24s Tahmin: ${dispPred.toFixed(1)}%`;
 
         const warnBox = document.getElementById("res-range-warning");
         if (data.warnings && data.warnings.length > 0) {
-            const extra = data.out_of_physical_range
-                ? ` (Fiziksel %0–100 sınırlandırılmış değer: ${data.predicted_soil_moisture_bounded.toFixed(2)}%)`
-                : "";
-            warnBox.innerHTML = data.warnings.map((w) => `<div>${w}${extra}</div>`).join("");
+            warnBox.innerHTML = data.warnings.map((w) => `<div>${w}</div>`).join("");
             warnBox.classList.remove("hidden");
         } else {
             warnBox.classList.add("hidden");
         }
 
         document.getElementById("res-meta-grid").innerHTML = `
-            <div class="kpi-card kpi-green"><div class="kpi-value">Bölge ${data.zone_id}</div><div class="kpi-label">Seçili Bölge</div><div class="kpi-sub">${data.dataset_label}</div></div>
-            <div class="kpi-card kpi-blue"><div class="kpi-value" style="font-size:20px;">${data.prediction_timestamp}</div><div class="kpi-label">Tahmin Zamanı</div><div class="kpi-sub">Girdi zamanı (t)</div></div>
-            <div class="kpi-card kpi-purple"><div class="kpi-value" style="font-size:20px;">${data.target_timestamp_24h}</div><div class="kpi-label">Hedef Zaman</div><div class="kpi-sub">24 saat sonrası (t + 24h)</div></div>
-            <div class="kpi-card kpi-orange"><div class="kpi-value" style="font-size:20px;">${data.provided_historical_count} / ${data.provided_historical_count + data.imputed_historical_count}</div><div class="kpi-label">Girilen Geçmiş Özellik</div><div class="kpi-sub">${data.imputed_historical_count > 0 ? `${data.imputed_historical_count} özellik eğitim medyanı ile dolduruldu` : "Tüm geçmiş özellikler girildi"}</div></div>
+            <div class="kpi-card kpi-blue"><div class="kpi-value">${data.current_soil_moisture.toFixed(2)}%</div><div class="kpi-label">Mevcut Toprak Nemi</div><div class="kpi-sub">${data.prediction_timestamp}</div></div>
+            <div class="kpi-card kpi-green"><div class="kpi-value">${dispPred.toFixed(2)}%</div><div class="kpi-label">24 Saat Sonrası Tahmin</div><div class="kpi-sub">${data.target_timestamp_24h}</div></div>
+            <div class="kpi-card kpi-purple"><div class="kpi-value">${sign}${delta.toFixed(2)}%</div><div class="kpi-label">Tahmini Değişim</div><div class="kpi-sub">Yüzde puan farkı</div></div>
+            <div class="kpi-card kpi-orange"><div class="kpi-value" style="font-size:18px;">Bölge ${data.zone_id}</div><div class="kpi-label">${data.algorithm_label.split(" (")[0]}</div><div class="kpi-sub">Çıkarım süresi: ${data.inference_ms.toFixed(2)} ms</div></div>
         `;
+
+        updateDecisionBanner(dispPred);
+
+        const transEl = document.getElementById("sim-transparency-grid");
+        if (transEl) {
+            transEl.innerHTML = `
+                <div class="sim-transparency-item"><strong>Kullanılan Algoritma</strong>${data.algorithm_label}</div>
+                <div class="sim-transparency-item"><strong>Seçili Bölge / Veri Seti</strong>Bölge ${data.zone_id} (${data.dataset_label})</div>
+                <div class="sim-transparency-item"><strong>Girilen / Doldurulan Özellikler</strong>${data.provided_instantaneous_count} anlık + ${data.provided_historical_count} geçmiş girildi; ${data.imputed_historical_count} geçmiş özellik eğitim kuralıyla işlendi</div>
+                <div class="sim-transparency-item"><strong>Ön İşleme Hattı</strong>${data.uses_saved_pipeline ? "Kayıtlı sklearn Pipeline kullanılıyor" : "Kayıtlı yerel CatBoost işleme kullanılıyor"} — ${data.preprocessing_note}</div>
+            `;
+        }
+
+        mlState.simBaseline = { payload: collected.payload, result: data };
+        if (whatifCard) {
+            document.getElementById("whatif-sm").value = collected.payload.inputs.soil_moisture;
+            document.getElementById("whatif-temp").value = collected.payload.inputs.weather_temp;
+            document.getElementById("whatif-rain").value = collected.payload.inputs.weather_rain;
+            document.getElementById("whatif-irr").value = collected.payload.inputs.irrigation_duration_minutes;
+            document.getElementById("whatif-results-wrap").classList.add("hidden");
+            document.getElementById("whatif-error-box").classList.add("hidden");
+            whatifCard.classList.remove("hidden");
+        }
+
         resCard.classList.remove("hidden");
     } catch (_err) {
         errBox.textContent = "Tahmin isteği sırasında ağ hatası oluştu.";
+        errBox.classList.remove("hidden");
+    }
+}
+
+async function runWhatIfSimulation() {
+    if (!mlState.simBaseline) return;
+    const errBox = document.getElementById("whatif-error-box");
+    const wrap = document.getElementById("whatif-results-wrap");
+    errBox.classList.add("hidden");
+    wrap.classList.add("hidden");
+
+    const basePayload = mlState.simBaseline.payload;
+    const baseRes = mlState.simBaseline.result;
+    const modInputs = { ...basePayload.inputs };
+    modInputs.soil_moisture = Number(document.getElementById("whatif-sm").value);
+    modInputs.weather_temp = Number(document.getElementById("whatif-temp").value);
+    modInputs.weather_rain = Number(document.getElementById("whatif-rain").value);
+    modInputs.irrigation_duration_minutes = Number(document.getElementById("whatif-irr").value);
+
+    try {
+        const res = await fetch("/api/ml/simulate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...basePayload, inputs: modInputs }),
+        });
+        const modRes = await res.json();
+        if (!res.ok) {
+            errBox.textContent = modRes.detail || "What-if simülasyonu başarısız oldu.";
+            errBox.classList.remove("hidden");
+            return;
+        }
+
+        const baseVal = baseRes.out_of_physical_range ? baseRes.predicted_soil_moisture_bounded : baseRes.predicted_soil_moisture_raw;
+        const modVal = modRes.out_of_physical_range ? modRes.predicted_soil_moisture_bounded : modRes.predicted_soil_moisture_raw;
+        const diff = modVal - baseVal;
+        const sign = diff >= 0 ? "+" : "";
+
+        document.getElementById("whatif-kpis").innerHTML = `
+            <div class="kpi-card kpi-blue"><div class="kpi-value">${baseVal.toFixed(2)}%</div><div class="kpi-label">Baz Senaryo Tahmini</div><div class="kpi-sub">Çıkarım: ${baseRes.inference_ms.toFixed(2)} ms</div></div>
+            <div class="kpi-card kpi-purple"><div class="kpi-value">${modVal.toFixed(2)}%</div><div class="kpi-label">Değiştirilmiş Senaryo</div><div class="kpi-sub">Çıkarım: ${modRes.inference_ms.toFixed(2)} ms</div></div>
+            <div class="kpi-card ${diff >= 0 ? "kpi-green" : "kpi-red"}"><div class="kpi-value">${sign}${diff.toFixed(2)}%</div><div class="kpi-label">Fark (Yüzde Puan)</div><div class="kpi-sub">Model tabanlı what-if farkı</div></div>
+        `;
+
+        destroyChart("chart-sim-whatif");
+        charts["chart-sim-whatif"] = new Chart(document.getElementById("chart-sim-whatif"), {
+            type: "bar",
+            data: {
+                labels: ["Baz Senaryo (24s Tahmin)", "Değiştirilmiş Senaryo (24s Tahmin)"],
+                datasets: [{
+                    label: "Tahmini Toprak Nemi (%)",
+                    data: [baseVal, modVal],
+                    backgroundColor: ["#1d4ed8", "#15803d"],
+                    borderRadius: 6,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { min: 0, max: 100, title: { display: true, text: "Toprak Nemi (%)", font: { size: 13.5, weight: "bold" } } },
+                },
+            },
+        });
+        wrap.classList.remove("hidden");
+    } catch (_err) {
+        errBox.textContent = "What-if simülasyonu sırasında ağ hatası oluştu.";
         errBox.classList.remove("hidden");
     }
 }
@@ -1400,10 +1598,29 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("pred-history-mode")?.addEventListener("change", syncPredictionFormVisibility);
 
     document.getElementById("manual-predict-form")?.addEventListener("submit", handleManualPredictSubmit);
+    document.getElementById("btn-random-scenario")?.addEventListener("click", generateAndApplyRandomScenario);
+    document.querySelectorAll(".sim-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyPresetScenario(btn.dataset.preset));
+    });
+    document.getElementById("sim-thresh-low")?.addEventListener("input", () => {
+        if (mlState.simBaseline) {
+            const r = mlState.simBaseline.result;
+            updateDecisionBanner(r.out_of_physical_range ? r.predicted_soil_moisture_bounded : r.predicted_soil_moisture_raw);
+        }
+    });
+    document.getElementById("sim-thresh-high")?.addEventListener("input", () => {
+        if (mlState.simBaseline) {
+            const r = mlState.simBaseline.result;
+            updateDecisionBanner(r.out_of_physical_range ? r.predicted_soil_moisture_bounded : r.predicted_soil_moisture_raw);
+        }
+    });
+    document.getElementById("btn-whatif-run")?.addEventListener("click", runWhatIfSimulation);
     document.getElementById("btn-predict-clear")?.addEventListener("click", () => {
         document.getElementById("manual-predict-form").reset();
         document.getElementById("pred-error-box").classList.add("hidden");
         document.getElementById("pred-result-card").classList.add("hidden");
+        document.getElementById("sim-whatif-card")?.classList.add("hidden");
+        mlState.simBaseline = null;
         syncPredictionFormVisibility();
     });
 });

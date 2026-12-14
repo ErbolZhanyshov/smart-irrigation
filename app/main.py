@@ -25,7 +25,9 @@ from app.services.ml_service import (
     get_seven_models_comparison_data,
     get_svr_dashboard_data,
     get_xgboost_dashboard_data,
+    generate_random_scenario,
     predict_linear_regression,
+    predict_simulator,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -107,6 +109,16 @@ class LinearRegressionPredictRequest(BaseModel):
     inputs: Dict[str, Optional[float]] = Field(default_factory=dict)
 
 
+class SimulatorPredictRequest(BaseModel):
+    algorithm: str = Field("catboost", description="catboost, xgboost, random_forest, decision_tree, svr, or linear_regression")
+    dataset: str = Field(..., description="One of zone_1, zone_2, zone_4, zone_5, combined_all_zones")
+    ec_mode: str = Field("with_ec", description="with_ec")
+    history_mode: str = Field("current_only", description="current_only or full_history")
+    timestamp: str = Field(..., description="ISO date-time string (e.g. 2025-07-15T14:00)")
+    zone_id: Optional[int] = Field(None, description="Required when dataset == combined_all_zones")
+    inputs: Dict[str, Optional[float]] = Field(default_factory=dict)
+
+
 @app.get("/ml", response_class=HTMLResponse)
 def read_ml(request: Request, page: str = Query("overview")):
     """Machine Learning (Phase 6.1–6.6 & Phase 7 LSTM Karşılaştırma) sayfası."""
@@ -180,6 +192,12 @@ def api_ml_linear_regression_schema():
     return get_manual_prediction_schema()
 
 
+@app.get("/api/ml/simulator/random-scenario")
+def api_ml_simulator_random_scenario(exclude_regime: Optional[str] = Query(None)):
+    """Akıllı Sulama Simülatörü için eğitim dağılımından tutarlı rastgele senaryo üretir."""
+    return generate_random_scenario(exclude_regime=exclude_regime)
+
+
 @app.post("/api/ml/linear-regression/predict")
 def api_ml_linear_regression_predict(payload: LinearRegressionPredictRequest):
     """Kayıtlı Linear Regression pipeline ile 24 saat sonrası toprak nemi tahmini."""
@@ -198,3 +216,24 @@ def api_ml_linear_regression_predict(payload: LinearRegressionPredictRequest):
         raise HTTPException(status_code=404, detail=str(exc))
     except RuntimeError:
         raise HTTPException(status_code=500, detail="Model pipeline could not be loaded.")
+
+
+@app.post("/api/ml/simulate")
+def api_ml_simulate(payload: SimulatorPredictRequest):
+    """Akıllı Sulama Simülatörü: 6 desteklenen modelden seçilenle gerçek çıkarım yapar."""
+    try:
+        return predict_simulator(
+            algorithm=payload.algorithm,
+            dataset=payload.dataset,
+            ec_mode=payload.ec_mode,
+            history_mode=payload.history_mode,
+            timestamp_str=payload.timestamp,
+            inputs=payload.inputs,
+            zone_id=payload.zone_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except RuntimeError:
+        raise HTTPException(status_code=500, detail="Model artifacts could not be loaded.")

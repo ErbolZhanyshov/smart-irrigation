@@ -61,7 +61,7 @@
                 <button class="ml-subnav-item" data-ml-page="catboost">🐱 CatBoost</button>
                 <button class="ml-subnav-item" data-ml-page="lstm">🧠 LSTM</button>
                 <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Yedi Algoritmanın Karşılaştırılması</button>
-                <button class="ml-subnav-item" data-ml-page="predict">🎯 Manuel Tahmin</button>
+                <button class="ml-subnav-item" data-ml-page="predict">🎯 Akıllı Sulama Simülatörü</button>
             </div>
         </nav>
 
@@ -548,7 +548,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     <button class="ml-tab" data-ml-page="catboost">CatBoost</button>
                     <button class="ml-tab" data-ml-page="lstm">LSTM</button>
                     <button class="ml-tab" data-ml-page="comparison">Yedi Algoritma Karşılaştırması</button>
-                    <button class="ml-tab" data-ml-page="predict">Manuel Tahmin</button>
+                    <button class="ml-tab" data-ml-page="predict">Akıllı Sulama Simülatörü</button>
                 </div>
             </div>
 
@@ -1456,13 +1456,38 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 </div>
             </div>
 
-            <!-- ML 5: MANUEL TAHMİN SAYFASI -->
+            <!-- ML 10: AKILLI SULAMA SİMÜLATÖRÜ -->
             <div id="ml-panel-predict" class="ml-panel hidden">
-                <div class="card">
-                    <h2>Mevcut Koşulları Girin → 24 Saat Sonraki Toprak Nemini Tahmin Edin</h2>
-                    <p class="muted">Tahminler, kayıtlı Faz 6.1 Linear Regression pipeline'ı (eğitimde fit edilmiş medyan imputer, StandardScaler ve OneHotEncoder dahil) kullanılarak üretilir. Modeller yeniden eğitilmez ve uydurma varsayılan sensör değerleri kullanılmaz.</p>
+                <div class="algo-hero">
+                    <div>
+                        <h2>Akıllı Sulama Simülatörü</h2>
+                        <p class="algo-sub">Mevcut toprak ve çevre koşullarını girin, makine öğrenmesi modelleriyle 24 saat sonrasındaki toprak nemini tahmin edin.</p>
+                    </div>
+                    <span class="val-pill">Gerçek Zamanlı Model Çıkarımı</span>
+                </div>
 
+                <!-- Örnek Senaryolar (Rastgele Üretici + Hazır Seçenekler) -->
+                <div class="card">
+                    <h3>Gösterim Senaryoları (Otomatik Doldurma)</h3>
+                    <p class="muted">Tek tıkla eğitim veri setinin gerçek dağılımlarından türetilmiş tutarlı bir test senaryosu oluşturun veya hızlı gösterim şablonlarından birini seçin. <strong>Tüm veriler simüle edilmiş gösterim girdileridir; gerçek canlı sensör ölçümü değildir.</strong></p>
+                    <div class="sim-presets-bar" style="align-items: center;">
+                        <button type="button" class="btn btn-primary" id="btn-random-scenario">🎲 Rastgele Senaryo Oluştur</button>
+                        <button type="button" class="sim-preset-btn" data-preset="normal">🌱 Normal Koşullar</button>
+                        <button type="button" class="sim-preset-btn" data-preset="dry">☀️ Kuraklık Senaryosu</button>
+                        <button type="button" class="sim-preset-btn" data-preset="rainy">🌧️ Yağışlı Koşullar</button>
+                    </div>
+                    <div class="callout callout-info hidden" id="sim-random-info" style="margin-top: 12px;"></div>
+                    <p class="muted" id="sim-preset-desc" style="margin-top: 8px;"></p>
+                </div>
+
+                <!-- A. Model Seçimi -->
+                <div class="card">
+                    <h3>A. Model Seçimi</h3>
                     <div class="ml-model-selector">
+                        <div class="filter-group">
+                            <label for="pred-algorithm">Regresyon Algoritması:</label>
+                            <select id="pred-algorithm"></select>
+                        </div>
                         <div class="filter-group">
                             <label for="pred-dataset">Model / Bölge:</label>
                             <select id="pred-dataset">
@@ -1491,20 +1516,21 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                         <div class="filter-group">
                             <label for="pred-history-mode">Geçmiş Özellik Modu:</label>
                             <select id="pred-history-mode">
-                                <option value="current_only">Yalnızca Anlık Gözlem (Geçmiş İçin Kayıtlı Imputer Kullan)</option>
+                                <option value="current_only">Yalnızca Anlık Gözlem (Geçmiş İçin Kayıtlı İşleme)</option>
                                 <option value="full_history">Tam 24 Saatlik Geçmiş Mevcut (Manuel Giriş)</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="callout callout-warn" id="pred-history-note" style="margin-top: 12px;">
-                        <strong>Geçmiş Özellikler Notu:</strong> Kayıtlı modeller 22 adet geriye dönük gecikme/kayan pencere özelliği içerir. <em>Yalnızca Anlık Gözlem</em> modunda mevcut olmayan geçmiş özellikler sıfırla doldurulmaz; eksik (<code>NaN</code>) olarak iletilir ve eğitimde öğrenilen medyan imputer tarafından işlenir.
+                    <div class="callout callout-info" id="sim-lstm-notice" style="margin-top: 12px;"></div>
+                    <div class="callout callout-warn" id="pred-history-note" style="margin-top: 10px;">
+                        <strong>Geçmiş Özellikler Notu:</strong> Kayıtlı tablo modelleri 22 adet geriye dönük gecikme/kayan pencere özelliği içerir. <em>Yalnızca Anlık Gözlem</em> modunda girilmeyen geçmiş özellikler sıfırla doldurulmaz; eksik (<code>NaN</code>) olarak iletilir ve eğitimde öğrenilen işleme mekanizmasına bırakılır.
                     </div>
                 </div>
 
                 <form id="manual-predict-form" novalidate>
                     <div class="card">
-                        <h3>Zaman Bilgisi (Zaman Özellikleri Otomatik Hesaplanır)</h3>
+                        <h3>B. Zaman Bilgisi (Zaman Özellikleri Otomatik Hesaplanır)</h3>
                         <div class="pred-grid">
                             <div class="pred-field">
                                 <label for="pred-timestamp">Mevcut Tarih ve Saat <span class="req">*</span></label>
@@ -1515,22 +1541,22 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     </div>
 
                     <div class="card">
-                        <h3>Toprak Ölçümleri</h3>
+                        <h3>C. Toprak Ölçümleri</h3>
                         <div class="pred-grid" id="pred-group-soil"></div>
                     </div>
 
                     <div class="card">
-                        <h3>Hava Durumu Ölçümleri</h3>
+                        <h3>D. Hava Durumu Koşulları</h3>
                         <div class="pred-grid" id="pred-group-weather"></div>
                     </div>
 
                     <div class="card">
-                        <h3>Sulama Ölçümleri</h3>
+                        <h3>E. Sulama Bilgileri</h3>
                         <div class="pred-grid" id="pred-group-irrigation"></div>
                     </div>
 
                     <div class="card hidden" id="pred-history-card">
-                        <h3>Geçmiş Gecikme ve Kayan Pencere Özellikleri (İsteğe Bağlı — Boş Bırakılırsa Eğitim Medyanı Kullanılır)</h3>
+                        <h3>Geçmiş Gecikme ve Kayan Pencere Özellikleri (İsteğe Bağlı — Boş Bırakılırsa Eğitim Medyanı / Yerel NaN Kullanılır)</h3>
                         <p class="muted"><code>sm_diff_*</code> özellikleri <code>soil_moisture - sm_lag_*</code> formülüyle otomatik hesaplanır.</p>
                         <div class="pred-grid" id="pred-group-history"></div>
                     </div>
@@ -1543,14 +1569,90 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
 
                 <div class="callout callout-warn hidden" id="pred-error-box" style="margin-top: 16px;"></div>
 
+                <!-- Tahmin Sonuçları Panosu -->
                 <div class="card pred-result-card hidden" id="pred-result-card">
-                    <span class="badge">24 SAATLİK TAHMİN SONUCU</span>
+                    <span class="badge">24 SAATLİK TAHMİN SONUÇLARI PANOSU</span>
                     <div class="pred-result-main">
                         <div class="pred-result-value" id="res-sm-value">-</div>
                         <div class="pred-result-sub" id="res-explanation"></div>
                     </div>
+
+                    <div class="sim-gauge-wrap">
+                        <div class="sim-gauge-labels">
+                            <span>0% (Kuru)</span>
+                            <span id="sim-gauge-center-label">Mevcut vs 24s Tahmin</span>
+                            <span>100% (Doygun)</span>
+                        </div>
+                        <div class="sim-gauge-track">
+                            <div class="sim-gauge-fill" id="sim-gauge-fill" style="width: 0%;"></div>
+                            <div class="sim-gauge-marker" id="sim-gauge-current-marker" style="left: 0%;" title="Mevcut Toprak Nemi"></div>
+                        </div>
+                    </div>
+
                     <div class="callout callout-warn hidden" id="res-range-warning" style="margin-top: 12px;"></div>
                     <div class="kpi-grid" id="res-meta-grid" style="margin-top: 16px;"></div>
+
+                    <!-- Karar Destek Yorumu -->
+                    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+                        <h3>Sulama Durumu Değerlendirmesi</h3>
+                        <p class="muted">Bu bölüm modelin tahminini kullanıcının belirlediği gösterim amaçlı referans eşik aralığıyla karşılaştıran kural tabanlı bir yorumdur; model doğrudan sulama gereksinimi veya su hacmi tahmin etmez.</p>
+                        <div class="filter-bar-inner" style="margin-top: 10px;">
+                            <div class="filter-group">
+                                <label for="sim-thresh-low">Alt Referans Eşiği (% — Gösterim Ayarı):</label>
+                                <input type="number" id="sim-thresh-low" value="30" min="0" max="95" step="1">
+                            </div>
+                            <div class="filter-group">
+                                <label for="sim-thresh-high">Üst Referans Eşiği (% — Gösterim Ayarı):</label>
+                                <input type="number" id="sim-thresh-high" value="70" min="5" max="100" step="1">
+                            </div>
+                        </div>
+                        <div class="sim-status-banner" id="sim-decision-banner">-</div>
+                    </div>
+
+                    <!-- Model Şeffaflığı -->
+                    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0;">
+                        <h3>Model Şeffaflığı</h3>
+                        <div class="sim-transparency-grid" id="sim-transparency-grid"></div>
+                    </div>
+                </div>
+
+                <!-- What-if Senaryo Simülatörü -->
+                <div class="card hidden" id="sim-whatif-card" style="margin-top: 18px;">
+                    <h3>What-if Senaryo Karşılaştırma Simülatörü</h3>
+                    <p class="muted">Mevcut tahmini <strong>Baz Senaryo</strong> olarak saklayın, seçili girdi değişkenlerini değiştirip aynı kayıtlı modelle yeni bir gerçek çıkarım çalıştırarak farkı inceleyin. <em>Not: Bu karşılaştırma model tabanlı bir what-if simülasyonudur; nedensellik deneyi değildir.</em></p>
+
+                    <div class="pred-grid" style="margin-top: 12px;">
+                        <div class="pred-field">
+                            <label for="whatif-sm">Mevcut Toprak Nemi (%)</label>
+                            <input type="number" id="whatif-sm" min="0" max="100" step="0.5">
+                        </div>
+                        <div class="pred-field">
+                            <label for="whatif-temp">Hava Sıcaklığı (°C)</label>
+                            <input type="number" id="whatif-temp" min="-10" max="55" step="0.5">
+                        </div>
+                        <div class="pred-field">
+                            <label for="whatif-rain">Anlık Yağış (mm / 10 dk)</label>
+                            <input type="number" id="whatif-rain" min="0" max="50" step="0.1">
+                        </div>
+                        <div class="pred-field">
+                            <label for="whatif-irr">Anlık Sulama Süresi (dk)</label>
+                            <input type="number" id="whatif-irr" min="0" max="10" step="1">
+                        </div>
+                    </div>
+
+                    <div class="pred-actions" style="margin-top: 12px;">
+                        <button type="button" class="btn btn-primary" id="btn-whatif-run">Değiştirilmiş Senaryoyu Çalıştır</button>
+                    </div>
+
+                    <div class="callout callout-warn hidden" id="whatif-error-box" style="margin-top: 10px;"></div>
+
+                    <div id="whatif-results-wrap" class="hidden" style="margin-top: 16px;">
+                        <div class="kpi-grid" id="whatif-kpis"></div>
+                        <div class="card chart-box" style="margin-top: 12px;">
+                            <h3>Baz Senaryo vs Değiştirilmiş Senaryo Tahmini</h3>
+                            <div class="canvas-wrap"><canvas id="chart-sim-whatif"></canvas></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1559,6 +1661,6 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
 </div>
 
 <script src="/static/js/eda.js?v=20261211e"></script>
-<script src="/static/js/ml.js?v=20261214lstm"></script>
+<script src="/static/js/ml.js?v=20261214rand"></script>
 </body>
 </html>
