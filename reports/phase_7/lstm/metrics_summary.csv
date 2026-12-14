@@ -1,0 +1,6 @@
+experiment,dataset,ec_mode,target,train_rows_raw,val_rows_raw,train_sequences,val_sequences,train_rejected_gaps,val_rejected_gaps,n_input_features,n_transformed_features,best_lookback,best_hidden_size,best_learning_rate,best_dropout,best_batch_size,best_epoch,epochs_completed,best_fit_seconds,best_predict_seconds,tuning_total_seconds,train_mae,train_mse,train_rmse,train_r2,val_mae,val_mse,val_rmse,val_r2
+zone_1_with_ec,zone_1,with_ec,target_sm_24h_point,5475,1029,4241,1018,1223,0,49,49,12,64,0.003,0.2,64,5,13,1.504,0.00483,23.332,2.0499,19.2229,4.3844,0.9212,0.3468,0.3594,0.5995,0.2233
+zone_2_with_ec,zone_2,with_ec,target_sm_24h_point,6853,1325,4884,1256,1946,46,49,49,24,32,0.001,0.2,64,1,9,1.283,0.0068,16.595,0.4664,5.3531,2.3137,0.3569,0.2166,0.308,0.555,-0.1039
+zone_4_with_ec,zone_4,with_ec,target_sm_24h_point,7529,1469,5844,1440,1674,18,49,49,12,32,0.003,0.2,64,2,10,0.982,0.00369,32.986,1.5226,6.089,2.4676,0.7282,10.8818,122.7198,11.0779,-17.8441
+zone_5_with_ec,zone_5,with_ec,target_sm_24h_point,6883,1340,5235,1277,1637,52,49,49,12,64,0.003,0.2,64,8,16,2.228,0.00518,25.451,1.7518,10.1958,3.1931,0.7831,30.0155,1238.4384,35.1915,-1.8001
+combined_all_zones_with_ec,combined_all_zones,with_ec,target_sm_24h_point,26742,5167,18529,4968,8121,107,50,53,24,64,0.003,0.2,128,11,19,11.745,0.03059,53.408,1.3769,6.9329,2.633,0.9905,4.9087,51.9433,7.2072,0.9155

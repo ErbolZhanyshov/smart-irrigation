@@ -16,7 +16,7 @@ def test_xgboost_page_renders_turkish_ui():
     assert r.status_code == 200
     assert "XGBoost" in r.text
     assert "ml-panel-xgboost" in r.text
-    assert "Altı Algoritmanın Karşılaştırılması" in r.text
+    assert "Yedi Algoritmanın Karşılaştırılması" in r.text
 
 
 def test_xgboost_api_five_ec_experiments_and_metrics():

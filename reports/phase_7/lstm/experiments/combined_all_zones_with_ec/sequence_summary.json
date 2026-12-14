@@ -1,0 +1,80 @@
+{
+  "experiment": "combined_all_zones_with_ec",
+  "selected_lookback": 24,
+  "max_step_gap_min": 30.0,
+  "max_span_per_step_min": 15.0,
+  "by_lookback": {
+    "6": {
+      "train": {
+        "total_rows": 26742,
+        "lookback": 6,
+        "approx_window_hours": 1.0,
+        "max_step_gap_min": 30.0,
+        "max_span_min": 75.0,
+        "kept_sequences": 21923,
+        "rejected_edge_rows": 20,
+        "rejected_gap_sequences": 4799,
+        "retention_pct": 81.98
+      },
+      "val": {
+        "total_rows": 5167,
+        "lookback": 6,
+        "approx_window_hours": 1.0,
+        "max_step_gap_min": 30.0,
+        "max_span_min": 75.0,
+        "kept_sequences": 5097,
+        "rejected_edge_rows": 20,
+        "rejected_gap_sequences": 50,
+        "retention_pct": 98.65
+      }
+    },
+    "12": {
+      "train": {
+        "total_rows": 26742,
+        "lookback": 12,
+        "approx_window_hours": 2.0,
+        "max_step_gap_min": 30.0,
+        "max_span_min": 165.0,
+        "kept_sequences": 20469,
+        "rejected_edge_rows": 44,
+        "rejected_gap_sequences": 6229,
+        "retention_pct": 76.54
+      },
+      "val": {
+        "total_rows": 5167,
+        "lookback": 12,
+        "approx_window_hours": 2.0,
+        "max_step_gap_min": 30.0,
+        "max_span_min": 165.0,
+        "kept_sequences": 5056,
+        "rejected_edge_rows": 44,
+        "rejected_gap_sequences": 67,
+        "retention_pct": 97.85
+      }
+    },
+    "24": {
+      "train": {
+        "total_rows": 26742,
+        "lookback": 24,
+        "approx_window_hours": 4.0,
+        "max_step_gap_min": 30.0,
+        "max_span_min": 345.0,
+        "kept_sequences": 18529,
+        "rejected_edge_rows": 92,
+        "rejected_gap_sequences": 8121,
+        "retention_pct": 69.29
+      },
+      "val": {
+        "total_rows": 5167,
+        "lookback": 24,
+        "approx_window_hours": 4.0,
+        "max_step_gap_min": 30.0,
+        "max_span_min": 345.0,
+        "kept_sequences": 4968,
+        "rejected_edge_rows": 92,
+        "rejected_gap_sequences": 107,
+        "retention_pct": 96.15
+      }
+    }
+  }
+}

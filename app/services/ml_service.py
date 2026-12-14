@@ -37,6 +37,8 @@ XGB_ROOT = ROOT / "reports/phase_6/xgboost"
 XGB_EXP_ROOT = XGB_ROOT / "experiments"
 CB_ROOT = ROOT / "reports/phase_6/catboost"
 CB_EXP_ROOT = CB_ROOT / "experiments"
+LSTM_ROOT = ROOT / "reports/phase_7/lstm"
+LSTM_EXP_ROOT = LSTM_ROOT / "experiments"
 
 ALLOWED_DATASETS = ("zone_1", "zone_2", "zone_4", "zone_5", "combined_all_zones")
 ALLOWED_EC_MODES = ("with_ec", "without_ec")
@@ -343,6 +345,7 @@ def get_ml_overview_data() -> Dict[str, Any]:
         "svr_explanation": "SVR (Support Vector Regression), StandardScaler ile ölçeklendirilmiş özellikler üzerinde ε-duyarsız kayıp fonksiyonu ve çekirdek (linear/rbf) kullanarak yüksek genelleme gücüne sahip bir regresyon düzlemi öğrenir.",
         "xgboost_explanation": "XGBoost (Extreme Gradient Boosting), önceki ağaçların artık hatalarını ardışık olarak düzelten ve L1/L2 yaprak düzenlileştirmesi içeren yüksek performanslı bir gradyan artırma algoritmasıdır.",
         "catboost_explanation": "CatBoost (Categorical Boosting), Sıralı Artırma (Ordered Boosting) ve simetrik ağaçlar kullanarak kategorik özellikleri (zone_id) ve eksik değerleri yerel olarak işleyen bir gradyan artırma algoritmasıdır.",
+        "lstm_explanation": "LSTM (Long Short-Term Memory), zaman damgaları doğrulanmış ardışık sensör ve hava durumu pencereleri üzerinden uzun/kısa vadeli zamansal bağımlılıkları öğrenen bir derin öğrenme modelidir.",
         "active_zones": [
             {"zone": 1, "crop": "Aktif Bölge"},
             {"zone": 2, "crop": "Aktif Bölge"},
@@ -1066,6 +1069,168 @@ def get_four_models_comparison_data() -> Dict[str, Any]:
     }
 
 
+def get_lstm_available_experiments() -> List[Dict[str, Any]]:
+    """Return metadata for the 5 EC-included LSTM experiments."""
+    summary_path = LSTM_ROOT / "metrics_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    out = []
+    for _, row in df.iterrows():
+        exp_id = str(row["experiment"])
+        if str(row["ec_mode"]) != "with_ec":
+            continue
+        if not (LSTM_EXP_ROOT / exp_id / "metrics.json").exists():
+            continue
+        out.append({
+            "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
+            "dataset": str(row["dataset"]),
+            "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
+            "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
+            "target": str(row["target"]),
+            "train_rows": int(row["train_sequences"]),
+            "val_rows": int(row["val_sequences"]),
+            "train_rows_raw": int(row["train_rows_raw"]),
+            "val_rows_raw": int(row["val_rows_raw"]),
+            "train_sequences": int(row["train_sequences"]),
+            "val_sequences": int(row["val_sequences"]),
+            "train_rejected_gaps": int(row["train_rejected_gaps"]),
+            "val_rejected_gaps": int(row["val_rejected_gaps"]),
+            "n_input_features": int(row["n_input_features"]),
+            "n_transformed_features": int(row["n_transformed_features"]),
+            "best_lookback": int(row["best_lookback"]),
+            "best_hidden_size": int(row["best_hidden_size"]),
+            "best_learning_rate": float(row["best_learning_rate"]),
+            "best_dropout": float(row["best_dropout"]),
+            "best_batch_size": int(row["best_batch_size"]),
+            "best_epoch": int(row["best_epoch"]),
+            "epochs_completed": int(row["epochs_completed"]),
+            "best_fit_seconds": float(row["best_fit_seconds"]),
+            "best_predict_seconds": float(row["best_predict_seconds"]),
+            "tuning_total_seconds": float(row["tuning_total_seconds"]),
+            "train_mae": float(row["train_mae"]),
+            "train_mse": float(row["train_mse"]),
+            "train_rmse": float(row["train_rmse"]),
+            "train_r2": float(row["train_r2"]),
+            "val_mae": float(row["val_mae"]),
+            "val_mse": float(row["val_mse"]),
+            "val_rmse": float(row["val_rmse"]),
+            "val_r2": float(row["val_r2"]),
+        })
+    return out
+
+
+def get_lstm_dashboard_data(experiment: Optional[str] = None) -> Dict[str, Any]:
+    """Return saved LSTM metrics, predictions, loss history, residuals, sequence info, and 7-model comparison."""
+    experiments = get_lstm_available_experiments()
+    valid_ids = {e["experiment"] for e in experiments}
+    selected_id = experiment if experiment in valid_ids else "combined_all_zones_with_ec"
+    if selected_id not in valid_ids and experiments:
+        selected_id = experiments[0]["experiment"]
+
+    exp_dir = LSTM_EXP_ROOT / selected_id
+    pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
+    hist_df = pd.read_csv(exp_dir / "training_history.csv")
+    tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
+    with open(exp_dir / "sequence_summary.json") as f:
+        seq_summary = json.load(f)
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
+
+    res_vals = pred_df["residual"].to_numpy(dtype=np.float64)
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        res_sample = pred_df.iloc[idx]
+    else:
+        res_sample = pred_df
+    hist_counts, hist_edges = np.histogram(res_vals, bins=24)
+    hist_labels = [f"{(hist_edges[i] + hist_edges[i + 1]) / 2.0:.1f}" for i in range(len(hist_counts))]
+
+    return {
+        "experiments": experiments,
+        "selected_experiment": selected_id,
+        "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
+        "sequence_summary": seq_summary,
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
+        "training_history": {
+            "epochs": [int(e) for e in hist_df["epoch"]],
+            "train_loss": [round(float(v), 5) for v in hist_df["train_loss_scaled"]],
+            "val_loss": [round(float(v), 5) for v in hist_df["val_loss_scaled"]],
+            "val_mae": [round(float(v), 4) for v in hist_df["val_mae"]],
+            "val_rmse": [round(float(v), 4) for v in hist_df["val_rmse"]],
+        },
+        "residuals": {
+            "y_pred": [round(float(v), 4) for v in res_sample["y_pred"]],
+            "residual": [round(float(v), 4) for v in res_sample["residual"]],
+            "hist_labels": hist_labels,
+            "hist_counts": [int(c) for c in hist_counts],
+            "mean": round(float(np.mean(res_vals)), 4),
+            "median": round(float(np.median(res_vals)), 4),
+            "std": round(float(np.std(res_vals)), 4),
+        },
+        "tuning_results": [
+            {
+                "lookback": int(r["lookback"]),
+                "hidden_size": int(r["hidden_size"]),
+                "learning_rate": float(r["learning_rate"]),
+                "best_epoch": int(r["best_epoch"]),
+                "epochs_completed": int(r["epochs_completed"]),
+                "fit_seconds": round(float(r["fit_seconds"]), 3),
+                "val_mae": round(float(r["val_mae"]), 4),
+                "val_mse": round(float(r["val_mse"]), 4),
+                "val_rmse": round(float(r["val_rmse"]), 4),
+                "val_r2": round(float(r["val_r2"]), 4),
+            }
+            for _, r in tun_df.iterrows()
+        ],
+    }
+
+
+def _format_seven_model_rows(df: pd.DataFrame, is_common: bool) -> List[Dict[str, Any]]:
+    rows = []
+    for _, r in df.iterrows():
+        ds = str(r["dataset"])
+        ec = str(r["ec_mode"])
+        item: Dict[str, Any] = {
+            "experiment": str(r["experiment"]),
+            "experiment_label": get_experiment_display_label(ds, ec),
+            "dataset": ds,
+            "dataset_label": DATASET_LABELS.get(ds, ds),
+            "ec_mode": ec,
+            "ec_label": EC_MODE_LABELS.get(ec, ec),
+        }
+        if is_common:
+            item["original_val_rows"] = int(r["original_val_rows"])
+            item["common_val_rows"] = int(r["common_val_rows"])
+            item["excluded_val_rows"] = int(r["excluded_val_rows"])
+        else:
+            item["train_rows"] = int(r["train_rows"])
+            item["val_rows"] = int(r["val_rows"])
+            item["val_rows_lstm"] = int(r["val_rows_lstm"])
+        for k in ["lr", "dt", "rf", "svr", "xgb", "cb", "lstm"]:
+            item[f"val_mae_{k}"] = round(float(r[f"val_mae_{k}"]), 4)
+            item[f"val_rmse_{k}"] = round(float(r[f"val_rmse_{k}"]), 4)
+            item[f"val_r2_{k}"] = round(float(r[f"val_r2_{k}"]), 4)
+        rows.append(item)
+    return rows
+
+
+def get_seven_models_comparison_data() -> Dict[str, Any]:
+    """Return both original-sample and common-sample 7-algorithm comparisons."""
+    orig_path = LSTM_ROOT / "seven_models_comparison.csv"
+    comm_path = LSTM_ROOT / "seven_models_common_samples_comparison.csv"
+    orig_rows = _format_seven_model_rows(pd.read_csv(orig_path), is_common=False) if orig_path.exists() else []
+    comm_rows = _format_seven_model_rows(pd.read_csv(comm_path), is_common=True) if comm_path.exists() else []
+    return {
+        "experiments": orig_rows,
+        "combined_with_ec": next((x for x in orig_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+        "common_experiments": comm_rows,
+        "common_combined_with_ec": next((x for x in comm_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+    }
+
+
 def get_catboost_available_experiments() -> List[Dict[str, Any]]:
     """Return metadata for the 5 EC-included CatBoost experiments."""
     summary_path = CB_ROOT / "metrics_summary.csv"
@@ -1250,6 +1415,168 @@ def get_six_models_comparison_data() -> Dict[str, Any]:
     return {
         "experiments": rows,
         "combined_with_ec": next((x for x in rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+    }
+
+
+def get_lstm_available_experiments() -> List[Dict[str, Any]]:
+    """Return metadata for the 5 EC-included LSTM experiments."""
+    summary_path = LSTM_ROOT / "metrics_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    out = []
+    for _, row in df.iterrows():
+        exp_id = str(row["experiment"])
+        if str(row["ec_mode"]) != "with_ec":
+            continue
+        if not (LSTM_EXP_ROOT / exp_id / "metrics.json").exists():
+            continue
+        out.append({
+            "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
+            "dataset": str(row["dataset"]),
+            "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
+            "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
+            "target": str(row["target"]),
+            "train_rows": int(row["train_sequences"]),
+            "val_rows": int(row["val_sequences"]),
+            "train_rows_raw": int(row["train_rows_raw"]),
+            "val_rows_raw": int(row["val_rows_raw"]),
+            "train_sequences": int(row["train_sequences"]),
+            "val_sequences": int(row["val_sequences"]),
+            "train_rejected_gaps": int(row["train_rejected_gaps"]),
+            "val_rejected_gaps": int(row["val_rejected_gaps"]),
+            "n_input_features": int(row["n_input_features"]),
+            "n_transformed_features": int(row["n_transformed_features"]),
+            "best_lookback": int(row["best_lookback"]),
+            "best_hidden_size": int(row["best_hidden_size"]),
+            "best_learning_rate": float(row["best_learning_rate"]),
+            "best_dropout": float(row["best_dropout"]),
+            "best_batch_size": int(row["best_batch_size"]),
+            "best_epoch": int(row["best_epoch"]),
+            "epochs_completed": int(row["epochs_completed"]),
+            "best_fit_seconds": float(row["best_fit_seconds"]),
+            "best_predict_seconds": float(row["best_predict_seconds"]),
+            "tuning_total_seconds": float(row["tuning_total_seconds"]),
+            "train_mae": float(row["train_mae"]),
+            "train_mse": float(row["train_mse"]),
+            "train_rmse": float(row["train_rmse"]),
+            "train_r2": float(row["train_r2"]),
+            "val_mae": float(row["val_mae"]),
+            "val_mse": float(row["val_mse"]),
+            "val_rmse": float(row["val_rmse"]),
+            "val_r2": float(row["val_r2"]),
+        })
+    return out
+
+
+def get_lstm_dashboard_data(experiment: Optional[str] = None) -> Dict[str, Any]:
+    """Return saved LSTM metrics, predictions, loss history, residuals, sequence info, and 7-model comparison."""
+    experiments = get_lstm_available_experiments()
+    valid_ids = {e["experiment"] for e in experiments}
+    selected_id = experiment if experiment in valid_ids else "combined_all_zones_with_ec"
+    if selected_id not in valid_ids and experiments:
+        selected_id = experiments[0]["experiment"]
+
+    exp_dir = LSTM_EXP_ROOT / selected_id
+    pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
+    hist_df = pd.read_csv(exp_dir / "training_history.csv")
+    tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
+    with open(exp_dir / "sequence_summary.json") as f:
+        seq_summary = json.load(f)
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
+
+    res_vals = pred_df["residual"].to_numpy(dtype=np.float64)
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        res_sample = pred_df.iloc[idx]
+    else:
+        res_sample = pred_df
+    hist_counts, hist_edges = np.histogram(res_vals, bins=24)
+    hist_labels = [f"{(hist_edges[i] + hist_edges[i + 1]) / 2.0:.1f}" for i in range(len(hist_counts))]
+
+    return {
+        "experiments": experiments,
+        "selected_experiment": selected_id,
+        "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
+        "sequence_summary": seq_summary,
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
+        "training_history": {
+            "epochs": [int(e) for e in hist_df["epoch"]],
+            "train_loss": [round(float(v), 5) for v in hist_df["train_loss_scaled"]],
+            "val_loss": [round(float(v), 5) for v in hist_df["val_loss_scaled"]],
+            "val_mae": [round(float(v), 4) for v in hist_df["val_mae"]],
+            "val_rmse": [round(float(v), 4) for v in hist_df["val_rmse"]],
+        },
+        "residuals": {
+            "y_pred": [round(float(v), 4) for v in res_sample["y_pred"]],
+            "residual": [round(float(v), 4) for v in res_sample["residual"]],
+            "hist_labels": hist_labels,
+            "hist_counts": [int(c) for c in hist_counts],
+            "mean": round(float(np.mean(res_vals)), 4),
+            "median": round(float(np.median(res_vals)), 4),
+            "std": round(float(np.std(res_vals)), 4),
+        },
+        "tuning_results": [
+            {
+                "lookback": int(r["lookback"]),
+                "hidden_size": int(r["hidden_size"]),
+                "learning_rate": float(r["learning_rate"]),
+                "best_epoch": int(r["best_epoch"]),
+                "epochs_completed": int(r["epochs_completed"]),
+                "fit_seconds": round(float(r["fit_seconds"]), 3),
+                "val_mae": round(float(r["val_mae"]), 4),
+                "val_mse": round(float(r["val_mse"]), 4),
+                "val_rmse": round(float(r["val_rmse"]), 4),
+                "val_r2": round(float(r["val_r2"]), 4),
+            }
+            for _, r in tun_df.iterrows()
+        ],
+    }
+
+
+def _format_seven_model_rows(df: pd.DataFrame, is_common: bool) -> List[Dict[str, Any]]:
+    rows = []
+    for _, r in df.iterrows():
+        ds = str(r["dataset"])
+        ec = str(r["ec_mode"])
+        item: Dict[str, Any] = {
+            "experiment": str(r["experiment"]),
+            "experiment_label": get_experiment_display_label(ds, ec),
+            "dataset": ds,
+            "dataset_label": DATASET_LABELS.get(ds, ds),
+            "ec_mode": ec,
+            "ec_label": EC_MODE_LABELS.get(ec, ec),
+        }
+        if is_common:
+            item["original_val_rows"] = int(r["original_val_rows"])
+            item["common_val_rows"] = int(r["common_val_rows"])
+            item["excluded_val_rows"] = int(r["excluded_val_rows"])
+        else:
+            item["train_rows"] = int(r["train_rows"])
+            item["val_rows"] = int(r["val_rows"])
+            item["val_rows_lstm"] = int(r["val_rows_lstm"])
+        for k in ["lr", "dt", "rf", "svr", "xgb", "cb", "lstm"]:
+            item[f"val_mae_{k}"] = round(float(r[f"val_mae_{k}"]), 4)
+            item[f"val_rmse_{k}"] = round(float(r[f"val_rmse_{k}"]), 4)
+            item[f"val_r2_{k}"] = round(float(r[f"val_r2_{k}"]), 4)
+        rows.append(item)
+    return rows
+
+
+def get_seven_models_comparison_data() -> Dict[str, Any]:
+    """Return both original-sample and common-sample 7-algorithm comparisons."""
+    orig_path = LSTM_ROOT / "seven_models_comparison.csv"
+    comm_path = LSTM_ROOT / "seven_models_common_samples_comparison.csv"
+    orig_rows = _format_seven_model_rows(pd.read_csv(orig_path), is_common=False) if orig_path.exists() else []
+    comm_rows = _format_seven_model_rows(pd.read_csv(comm_path), is_common=True) if comm_path.exists() else []
+    return {
+        "experiments": orig_rows,
+        "combined_with_ec": next((x for x in orig_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+        "common_experiments": comm_rows,
+        "common_combined_with_ec": next((x for x in comm_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
     }
 
 
@@ -1440,6 +1767,168 @@ def get_five_models_comparison_data() -> Dict[str, Any]:
     }
 
 
+def get_lstm_available_experiments() -> List[Dict[str, Any]]:
+    """Return metadata for the 5 EC-included LSTM experiments."""
+    summary_path = LSTM_ROOT / "metrics_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    out = []
+    for _, row in df.iterrows():
+        exp_id = str(row["experiment"])
+        if str(row["ec_mode"]) != "with_ec":
+            continue
+        if not (LSTM_EXP_ROOT / exp_id / "metrics.json").exists():
+            continue
+        out.append({
+            "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
+            "dataset": str(row["dataset"]),
+            "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
+            "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
+            "target": str(row["target"]),
+            "train_rows": int(row["train_sequences"]),
+            "val_rows": int(row["val_sequences"]),
+            "train_rows_raw": int(row["train_rows_raw"]),
+            "val_rows_raw": int(row["val_rows_raw"]),
+            "train_sequences": int(row["train_sequences"]),
+            "val_sequences": int(row["val_sequences"]),
+            "train_rejected_gaps": int(row["train_rejected_gaps"]),
+            "val_rejected_gaps": int(row["val_rejected_gaps"]),
+            "n_input_features": int(row["n_input_features"]),
+            "n_transformed_features": int(row["n_transformed_features"]),
+            "best_lookback": int(row["best_lookback"]),
+            "best_hidden_size": int(row["best_hidden_size"]),
+            "best_learning_rate": float(row["best_learning_rate"]),
+            "best_dropout": float(row["best_dropout"]),
+            "best_batch_size": int(row["best_batch_size"]),
+            "best_epoch": int(row["best_epoch"]),
+            "epochs_completed": int(row["epochs_completed"]),
+            "best_fit_seconds": float(row["best_fit_seconds"]),
+            "best_predict_seconds": float(row["best_predict_seconds"]),
+            "tuning_total_seconds": float(row["tuning_total_seconds"]),
+            "train_mae": float(row["train_mae"]),
+            "train_mse": float(row["train_mse"]),
+            "train_rmse": float(row["train_rmse"]),
+            "train_r2": float(row["train_r2"]),
+            "val_mae": float(row["val_mae"]),
+            "val_mse": float(row["val_mse"]),
+            "val_rmse": float(row["val_rmse"]),
+            "val_r2": float(row["val_r2"]),
+        })
+    return out
+
+
+def get_lstm_dashboard_data(experiment: Optional[str] = None) -> Dict[str, Any]:
+    """Return saved LSTM metrics, predictions, loss history, residuals, sequence info, and 7-model comparison."""
+    experiments = get_lstm_available_experiments()
+    valid_ids = {e["experiment"] for e in experiments}
+    selected_id = experiment if experiment in valid_ids else "combined_all_zones_with_ec"
+    if selected_id not in valid_ids and experiments:
+        selected_id = experiments[0]["experiment"]
+
+    exp_dir = LSTM_EXP_ROOT / selected_id
+    pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
+    hist_df = pd.read_csv(exp_dir / "training_history.csv")
+    tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
+    with open(exp_dir / "sequence_summary.json") as f:
+        seq_summary = json.load(f)
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
+
+    res_vals = pred_df["residual"].to_numpy(dtype=np.float64)
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        res_sample = pred_df.iloc[idx]
+    else:
+        res_sample = pred_df
+    hist_counts, hist_edges = np.histogram(res_vals, bins=24)
+    hist_labels = [f"{(hist_edges[i] + hist_edges[i + 1]) / 2.0:.1f}" for i in range(len(hist_counts))]
+
+    return {
+        "experiments": experiments,
+        "selected_experiment": selected_id,
+        "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
+        "sequence_summary": seq_summary,
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
+        "training_history": {
+            "epochs": [int(e) for e in hist_df["epoch"]],
+            "train_loss": [round(float(v), 5) for v in hist_df["train_loss_scaled"]],
+            "val_loss": [round(float(v), 5) for v in hist_df["val_loss_scaled"]],
+            "val_mae": [round(float(v), 4) for v in hist_df["val_mae"]],
+            "val_rmse": [round(float(v), 4) for v in hist_df["val_rmse"]],
+        },
+        "residuals": {
+            "y_pred": [round(float(v), 4) for v in res_sample["y_pred"]],
+            "residual": [round(float(v), 4) for v in res_sample["residual"]],
+            "hist_labels": hist_labels,
+            "hist_counts": [int(c) for c in hist_counts],
+            "mean": round(float(np.mean(res_vals)), 4),
+            "median": round(float(np.median(res_vals)), 4),
+            "std": round(float(np.std(res_vals)), 4),
+        },
+        "tuning_results": [
+            {
+                "lookback": int(r["lookback"]),
+                "hidden_size": int(r["hidden_size"]),
+                "learning_rate": float(r["learning_rate"]),
+                "best_epoch": int(r["best_epoch"]),
+                "epochs_completed": int(r["epochs_completed"]),
+                "fit_seconds": round(float(r["fit_seconds"]), 3),
+                "val_mae": round(float(r["val_mae"]), 4),
+                "val_mse": round(float(r["val_mse"]), 4),
+                "val_rmse": round(float(r["val_rmse"]), 4),
+                "val_r2": round(float(r["val_r2"]), 4),
+            }
+            for _, r in tun_df.iterrows()
+        ],
+    }
+
+
+def _format_seven_model_rows(df: pd.DataFrame, is_common: bool) -> List[Dict[str, Any]]:
+    rows = []
+    for _, r in df.iterrows():
+        ds = str(r["dataset"])
+        ec = str(r["ec_mode"])
+        item: Dict[str, Any] = {
+            "experiment": str(r["experiment"]),
+            "experiment_label": get_experiment_display_label(ds, ec),
+            "dataset": ds,
+            "dataset_label": DATASET_LABELS.get(ds, ds),
+            "ec_mode": ec,
+            "ec_label": EC_MODE_LABELS.get(ec, ec),
+        }
+        if is_common:
+            item["original_val_rows"] = int(r["original_val_rows"])
+            item["common_val_rows"] = int(r["common_val_rows"])
+            item["excluded_val_rows"] = int(r["excluded_val_rows"])
+        else:
+            item["train_rows"] = int(r["train_rows"])
+            item["val_rows"] = int(r["val_rows"])
+            item["val_rows_lstm"] = int(r["val_rows_lstm"])
+        for k in ["lr", "dt", "rf", "svr", "xgb", "cb", "lstm"]:
+            item[f"val_mae_{k}"] = round(float(r[f"val_mae_{k}"]), 4)
+            item[f"val_rmse_{k}"] = round(float(r[f"val_rmse_{k}"]), 4)
+            item[f"val_r2_{k}"] = round(float(r[f"val_r2_{k}"]), 4)
+        rows.append(item)
+    return rows
+
+
+def get_seven_models_comparison_data() -> Dict[str, Any]:
+    """Return both original-sample and common-sample 7-algorithm comparisons."""
+    orig_path = LSTM_ROOT / "seven_models_comparison.csv"
+    comm_path = LSTM_ROOT / "seven_models_common_samples_comparison.csv"
+    orig_rows = _format_seven_model_rows(pd.read_csv(orig_path), is_common=False) if orig_path.exists() else []
+    comm_rows = _format_seven_model_rows(pd.read_csv(comm_path), is_common=True) if comm_path.exists() else []
+    return {
+        "experiments": orig_rows,
+        "combined_with_ec": next((x for x in orig_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+        "common_experiments": comm_rows,
+        "common_combined_with_ec": next((x for x in comm_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+    }
+
+
 def get_catboost_available_experiments() -> List[Dict[str, Any]]:
     """Return metadata for the 5 EC-included CatBoost experiments."""
     summary_path = CB_ROOT / "metrics_summary.csv"
@@ -1624,4 +2113,166 @@ def get_six_models_comparison_data() -> Dict[str, Any]:
     return {
         "experiments": rows,
         "combined_with_ec": next((x for x in rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+    }
+
+
+def get_lstm_available_experiments() -> List[Dict[str, Any]]:
+    """Return metadata for the 5 EC-included LSTM experiments."""
+    summary_path = LSTM_ROOT / "metrics_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    out = []
+    for _, row in df.iterrows():
+        exp_id = str(row["experiment"])
+        if str(row["ec_mode"]) != "with_ec":
+            continue
+        if not (LSTM_EXP_ROOT / exp_id / "metrics.json").exists():
+            continue
+        out.append({
+            "experiment": exp_id,
+            "experiment_label": get_experiment_display_label(str(row["dataset"]), str(row["ec_mode"])),
+            "dataset": str(row["dataset"]),
+            "dataset_label": DATASET_LABELS.get(str(row["dataset"]), str(row["dataset"])),
+            "ec_mode": str(row["ec_mode"]),
+            "ec_label": EC_MODE_LABELS.get(str(row["ec_mode"]), str(row["ec_mode"])),
+            "target": str(row["target"]),
+            "train_rows": int(row["train_sequences"]),
+            "val_rows": int(row["val_sequences"]),
+            "train_rows_raw": int(row["train_rows_raw"]),
+            "val_rows_raw": int(row["val_rows_raw"]),
+            "train_sequences": int(row["train_sequences"]),
+            "val_sequences": int(row["val_sequences"]),
+            "train_rejected_gaps": int(row["train_rejected_gaps"]),
+            "val_rejected_gaps": int(row["val_rejected_gaps"]),
+            "n_input_features": int(row["n_input_features"]),
+            "n_transformed_features": int(row["n_transformed_features"]),
+            "best_lookback": int(row["best_lookback"]),
+            "best_hidden_size": int(row["best_hidden_size"]),
+            "best_learning_rate": float(row["best_learning_rate"]),
+            "best_dropout": float(row["best_dropout"]),
+            "best_batch_size": int(row["best_batch_size"]),
+            "best_epoch": int(row["best_epoch"]),
+            "epochs_completed": int(row["epochs_completed"]),
+            "best_fit_seconds": float(row["best_fit_seconds"]),
+            "best_predict_seconds": float(row["best_predict_seconds"]),
+            "tuning_total_seconds": float(row["tuning_total_seconds"]),
+            "train_mae": float(row["train_mae"]),
+            "train_mse": float(row["train_mse"]),
+            "train_rmse": float(row["train_rmse"]),
+            "train_r2": float(row["train_r2"]),
+            "val_mae": float(row["val_mae"]),
+            "val_mse": float(row["val_mse"]),
+            "val_rmse": float(row["val_rmse"]),
+            "val_r2": float(row["val_r2"]),
+        })
+    return out
+
+
+def get_lstm_dashboard_data(experiment: Optional[str] = None) -> Dict[str, Any]:
+    """Return saved LSTM metrics, predictions, loss history, residuals, sequence info, and 7-model comparison."""
+    experiments = get_lstm_available_experiments()
+    valid_ids = {e["experiment"] for e in experiments}
+    selected_id = experiment if experiment in valid_ids else "combined_all_zones_with_ec"
+    if selected_id not in valid_ids and experiments:
+        selected_id = experiments[0]["experiment"]
+
+    exp_dir = LSTM_EXP_ROOT / selected_id
+    pred_df = pd.read_csv(exp_dir / "val_predictions.csv")
+    hist_df = pd.read_csv(exp_dir / "training_history.csv")
+    tun_df = pd.read_csv(exp_dir / "tuning_results.csv")
+    with open(exp_dir / "sequence_summary.json") as f:
+        seq_summary = json.load(f)
+    charts_data = _prepare_scatter_and_timeseries(pred_df, is_combined=selected_id.startswith("combined_"))
+
+    res_vals = pred_df["residual"].to_numpy(dtype=np.float64)
+    if len(pred_df) > 1500:
+        idx = np.linspace(0, len(pred_df) - 1, 1500, dtype=int)
+        res_sample = pred_df.iloc[idx]
+    else:
+        res_sample = pred_df
+    hist_counts, hist_edges = np.histogram(res_vals, bins=24)
+    hist_labels = [f"{(hist_edges[i] + hist_edges[i + 1]) / 2.0:.1f}" for i in range(len(hist_counts))]
+
+    return {
+        "experiments": experiments,
+        "selected_experiment": selected_id,
+        "selected_summary": next((e for e in experiments if e["experiment"] == selected_id), None),
+        "sequence_summary": seq_summary,
+        "scatter": charts_data["scatter"],
+        "timeseries": charts_data["timeseries"],
+        "training_history": {
+            "epochs": [int(e) for e in hist_df["epoch"]],
+            "train_loss": [round(float(v), 5) for v in hist_df["train_loss_scaled"]],
+            "val_loss": [round(float(v), 5) for v in hist_df["val_loss_scaled"]],
+            "val_mae": [round(float(v), 4) for v in hist_df["val_mae"]],
+            "val_rmse": [round(float(v), 4) for v in hist_df["val_rmse"]],
+        },
+        "residuals": {
+            "y_pred": [round(float(v), 4) for v in res_sample["y_pred"]],
+            "residual": [round(float(v), 4) for v in res_sample["residual"]],
+            "hist_labels": hist_labels,
+            "hist_counts": [int(c) for c in hist_counts],
+            "mean": round(float(np.mean(res_vals)), 4),
+            "median": round(float(np.median(res_vals)), 4),
+            "std": round(float(np.std(res_vals)), 4),
+        },
+        "tuning_results": [
+            {
+                "lookback": int(r["lookback"]),
+                "hidden_size": int(r["hidden_size"]),
+                "learning_rate": float(r["learning_rate"]),
+                "best_epoch": int(r["best_epoch"]),
+                "epochs_completed": int(r["epochs_completed"]),
+                "fit_seconds": round(float(r["fit_seconds"]), 3),
+                "val_mae": round(float(r["val_mae"]), 4),
+                "val_mse": round(float(r["val_mse"]), 4),
+                "val_rmse": round(float(r["val_rmse"]), 4),
+                "val_r2": round(float(r["val_r2"]), 4),
+            }
+            for _, r in tun_df.iterrows()
+        ],
+    }
+
+
+def _format_seven_model_rows(df: pd.DataFrame, is_common: bool) -> List[Dict[str, Any]]:
+    rows = []
+    for _, r in df.iterrows():
+        ds = str(r["dataset"])
+        ec = str(r["ec_mode"])
+        item: Dict[str, Any] = {
+            "experiment": str(r["experiment"]),
+            "experiment_label": get_experiment_display_label(ds, ec),
+            "dataset": ds,
+            "dataset_label": DATASET_LABELS.get(ds, ds),
+            "ec_mode": ec,
+            "ec_label": EC_MODE_LABELS.get(ec, ec),
+        }
+        if is_common:
+            item["original_val_rows"] = int(r["original_val_rows"])
+            item["common_val_rows"] = int(r["common_val_rows"])
+            item["excluded_val_rows"] = int(r["excluded_val_rows"])
+        else:
+            item["train_rows"] = int(r["train_rows"])
+            item["val_rows"] = int(r["val_rows"])
+            item["val_rows_lstm"] = int(r["val_rows_lstm"])
+        for k in ["lr", "dt", "rf", "svr", "xgb", "cb", "lstm"]:
+            item[f"val_mae_{k}"] = round(float(r[f"val_mae_{k}"]), 4)
+            item[f"val_rmse_{k}"] = round(float(r[f"val_rmse_{k}"]), 4)
+            item[f"val_r2_{k}"] = round(float(r[f"val_r2_{k}"]), 4)
+        rows.append(item)
+    return rows
+
+
+def get_seven_models_comparison_data() -> Dict[str, Any]:
+    """Return both original-sample and common-sample 7-algorithm comparisons."""
+    orig_path = LSTM_ROOT / "seven_models_comparison.csv"
+    comm_path = LSTM_ROOT / "seven_models_common_samples_comparison.csv"
+    orig_rows = _format_seven_model_rows(pd.read_csv(orig_path), is_common=False) if orig_path.exists() else []
+    comm_rows = _format_seven_model_rows(pd.read_csv(comm_path), is_common=True) if comm_path.exists() else []
+    return {
+        "experiments": orig_rows,
+        "combined_with_ec": next((x for x in orig_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
+        "common_experiments": comm_rows,
+        "common_combined_with_ec": next((x for x in comm_rows if x["experiment"] == "combined_all_zones_with_ec"), None),
     }

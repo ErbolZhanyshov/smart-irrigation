@@ -7,7 +7,8 @@ const ML_PAGE_TITLES = {
     svr: "SVR (Faz 6.4)",
     xgboost: "XGBoost (Faz 6.5)",
     catboost: "CatBoost (Faz 6.6)",
-    comparison: "Altı Algoritmanın Karşılaştırılması",
+    lstm: "LSTM (Faz 7)",
+    comparison: "Yedi Algoritmanın Karşılaştırılması",
     predict: "Manuel Tahmin – 24 Saatlik Toprak Nemi",
 };
 
@@ -19,12 +20,13 @@ const mlState = {
     svrDashboardData: null,
     xgbDashboardData: null,
     cbDashboardData: null,
+    lstmDashboardData: null,
     comparisonData: null,
     schema: null,
 };
 
 function showMlPage(page = "overview") {
-    const valid = ["overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "catboost", "comparison", "predict"];
+    const valid = ["overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "catboost", "lstm", "comparison", "predict"];
     const target = valid.includes(page) ? page : "overview";
 
     document.querySelectorAll(".ml-panel").forEach((el) => el.classList.add("hidden"));
@@ -44,6 +46,7 @@ function showMlPage(page = "overview") {
     else if (target === "svr") loadSvrDashboard();
     else if (target === "xgboost") loadXgbDashboard();
     else if (target === "catboost") loadCatBoostDashboard();
+    else if (target === "lstm") loadLstmDashboard();
     else if (target === "comparison") loadComparisonDashboard();
     else if (target === "predict") loadManualPredictionSchema();
 }
@@ -241,6 +244,7 @@ async function loadMlOverview() {
         <div class="info-row"><strong>SVR</strong><span>${d.svr_explanation || ""}</span></div>
         <div class="info-row"><strong>XGBoost</strong><span>${d.xgboost_explanation || ""}</span></div>
         <div class="info-row"><strong>CatBoost</strong><span>${d.catboost_explanation || ""}</span></div>
+        <div class="info-row"><strong>LSTM</strong><span>${d.lstm_explanation || ""}</span></div>
     `;
 
         document.getElementById("ml-ov-workflow").innerHTML = d.workflow
@@ -942,7 +946,135 @@ function renderCbDetailCharts(d) {
     }
 }
 
-/* ---------------- 8. Altı Algoritmanın Karşılaştırılması (Yalnızca EC Dahil 5 Deney) ---------------- */
+/* ---------------- 8. LSTM Paneli (Faz 7) ---------------- */
+async function loadLstmDashboard(selectedExperiment = null) {
+    const tbody = document.querySelector("#ml-lstm-table tbody");
+    const targetExp = selectedExperiment || "combined_all_zones_with_ec";
+    try {
+        const res = await fetch(`/api/ml/lstm?experiment=${encodeURIComponent(targetExp)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        if (!Array.isArray(d.experiments)) throw new Error("Geçersiz LSTM verisi");
+        mlState.lstmDashboardData = d;
+
+        renderOverviewKpis("ml-lstm-overview-kpis", d.experiments);
+        renderZoneCards("ml-lstm-zone-cards", d.experiments);
+        applyLstmFilterAndRender(false);
+    } catch (err) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="9"><div class="callout callout-warn">LSTM sonuçları yüklenemedi (${err.message}).</div></td></tr>`;
+    }
+}
+
+function applyLstmFilterAndRender(allowReload = true) {
+    const d = mlState.lstmDashboardData;
+    if (!d) return;
+    const rows = filterByDataset(d.experiments, "lstm-filter-dataset");
+    syncExperimentDropdown("lstm-select-experiment", rows, d.selected_experiment);
+
+    if (allowReload && rows.length > 0 && !rows.some((r) => r.experiment === d.selected_experiment)) {
+        const nextExp = rows.find((r) => r.dataset === "combined_all_zones")?.experiment || rows[0].experiment;
+        loadLstmDashboard(nextExp);
+        return;
+    }
+
+    const tbody = document.querySelector("#ml-lstm-table tbody");
+    tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="9" class="muted">Seçilen filtreye uyan deney bulunamadı.</td></tr>'
+        : rows.map((r) => `
+        <tr>
+            <td><strong>${r.dataset_label}</strong></td>
+            <td>${r.train_sequences.toLocaleString("tr-TR")} / ${r.val_sequences.toLocaleString("tr-TR")}</td>
+            <td>${r.train_rejected_gaps.toLocaleString("tr-TR")} / ${r.val_rejected_gaps.toLocaleString("tr-TR")}</td>
+            <td><code>lb=${r.best_lookback}, h=${r.best_hidden_size}, lr=${r.best_learning_rate}, drop=${r.best_dropout}</code></td>
+            <td>${r.best_epoch} / ${r.epochs_completed}</td>
+            <td><strong>${r.val_mae.toFixed(4)}</strong></td>
+            <td>${r.val_mse.toFixed(4)}</td>
+            <td>${r.val_rmse.toFixed(4)}</td>
+            <td><span class="r2-pill ${r.val_r2 >= 0 ? "pos" : "neg"}">${r.val_r2.toFixed(4)}</span></td>
+        </tr>`).join("");
+
+    renderSelectedKpis("ml-lstm-kpis", rows, d.selected_summary);
+    renderComparisonBarCharts(rows, "chart-lstm-mae", "chart-lstm-rmse", "chart-lstm-r2", "#4338ca");
+    renderLstmDetailCharts(d);
+}
+
+function renderLstmDetailCharts(d) {
+    const label = d.selected_summary?.dataset_label || d.selected_experiment;
+    document.getElementById("lstm-loss-title").textContent = `Eğitim ve Doğrulama Kayıp Eğrisi — ${label}`;
+    document.getElementById("lstm-scatter-title").textContent = `Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
+    document.getElementById("lstm-ts-title").textContent = `Zamana Göre Gerçek ve Tahmin Edilen Toprak Nemi — ${label}`;
+    document.getElementById("lstm-res-scatter-title").textContent = `Tahminlere Karşı Artıklar — ${label}`;
+    document.getElementById("lstm-res-hist-title").textContent = `Artık Dağılımı Histogramı — ${label}`;
+
+    destroyChart("chart-lstm-loss");
+    if (d.training_history) {
+        charts["chart-lstm-loss"] = new Chart(document.getElementById("chart-lstm-loss"), {
+            type: "line",
+            data: {
+                labels: d.training_history.epochs,
+                datasets: [
+                    { label: "Eğitim Kaybı (Ölçekli L1)", data: d.training_history.train_loss, borderColor: "#1d4ed8", borderWidth: 2.2, tension: 0.15, pointRadius: 3 },
+                    { label: "Doğrulama Kaybı (Ölçekli L1)", data: d.training_history.val_loss, borderColor: "#dc2626", borderWidth: 2.2, tension: 0.15, pointRadius: 3 },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { font: { size: 13, weight: "bold" } } } },
+                scales: {
+                    x: { title: { display: true, text: "Epoch", font: { size: 13.5, weight: "bold" } } },
+                    y: { title: { display: true, text: "Kayıp (Ölçekli L1)", font: { size: 13.5, weight: "bold" } } },
+                },
+            },
+        });
+    }
+
+    renderScatterAndTimeseries("chart-lstm-scatter", "chart-lstm-timeseries", d, "LSTM", "#ea580c", "rgba(67, 56, 202, 0.45)");
+
+    const r = d.residuals;
+    if (r) {
+        document.getElementById("lstm-res-summary-text").textContent =
+            `Artık Ortalaması: ${r.mean.toFixed(4)}% • Medyan: ${r.median.toFixed(4)}% • Std. Sapma: ${r.std.toFixed(4)}%`;
+
+        destroyChart("chart-lstm-residual-scatter");
+        const pts = r.y_pred.map((v, i) => ({ x: v, y: r.residual[i] }));
+        charts["chart-lstm-residual-scatter"] = new Chart(document.getElementById("chart-lstm-residual-scatter"), {
+            type: "scatter",
+            data: {
+                datasets: [{ label: "Artık (Gerçek - Tahmin)", data: pts, backgroundColor: "rgba(67, 56, 202, 0.4)", pointRadius: 2.5 }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: "LSTM Tahmini (%)", font: { size: 13.5, weight: "bold" } } },
+                    y: { title: { display: true, text: "Artık (%)", font: { size: 13.5, weight: "bold" } } },
+                },
+            },
+        });
+
+        destroyChart("chart-lstm-residual-hist");
+        charts["chart-lstm-residual-hist"] = new Chart(document.getElementById("chart-lstm-residual-hist"), {
+            type: "bar",
+            data: {
+                labels: r.hist_labels,
+                datasets: [{ label: "Gözlem Sayısı", data: r.hist_counts, backgroundColor: "#4338ca", borderRadius: 3 }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: "Artık Aralığı (%)", font: { size: 13.5, weight: "bold" } } },
+                    y: { title: { display: true, text: "Gözlem Sayısı", font: { size: 13.5, weight: "bold" } } },
+                },
+            },
+        });
+    }
+}
+
+/* ---------------- 9. Yedi Algoritmanın Karşılaştırılması (Ortak Örnekler & Özgün) ---------------- */
 async function loadComparisonDashboard() {
     if (mlState.comparisonData) return;
     try {
@@ -951,8 +1083,9 @@ async function loadComparisonDashboard() {
         const d = await res.json();
         mlState.comparisonData = d;
 
-        const ecRows = onlyEcIncluded(d.experiments);
-        const c = d.combined_with_ec;
+        const commRows = onlyEcIncluded(d.common_experiments || []);
+        const origRows = onlyEcIncluded(d.experiments || []);
+        const c = d.common_combined_with_ec || d.combined_with_ec;
 
         document.getElementById("ml-comp-kpis").innerHTML = `
             <div class="kpi-card kpi-blue"><div class="kpi-value">${c ? c.val_r2_lr.toFixed(4) : "-"}</div><div class="kpi-label">Linear Regression</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lr.toFixed(4) + "%" : "-"}</div></div>
@@ -961,6 +1094,7 @@ async function loadComparisonDashboard() {
             <div class="kpi-card"><div class="kpi-value">${c ? c.val_r2_svr.toFixed(4) : "-"}</div><div class="kpi-label">SVR</div><div class="kpi-sub">MAE: ${c ? c.val_mae_svr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_svr.toFixed(4) + "%" : "-"}</div></div>
             <div class="kpi-card kpi-orange"><div class="kpi-value">${c ? c.val_r2_xgb.toFixed(4) : "-"}</div><div class="kpi-label">XGBoost (En Yüksek R²)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_xgb.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_xgb.toFixed(4) + "%" : "-"}</div></div>
             <div class="kpi-card kpi-red"><div class="kpi-value">${c ? c.val_r2_cb.toFixed(4) : "-"}</div><div class="kpi-label">CatBoost (En Düşük MAE)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_cb.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_cb.toFixed(4) + "%" : "-"}</div></div>
+            <div class="kpi-card"><div class="kpi-value">${c ? c.val_r2_lstm.toFixed(4) : "-"}</div><div class="kpi-label">LSTM (Derin Öğrenme)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lstm.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lstm.toFixed(4) + "%" : "-"}</div></div>
         `;
 
         if (c) {
@@ -968,10 +1102,10 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-mae"] = new Chart(document.getElementById("chart-comp-combined-mae"), {
                 type: "bar",
                 data: {
-                    labels: ["Linear Regression", "Decision Tree", "Random Forest", "SVR", "XGBoost", "CatBoost"],
+                    labels: ["LR", "DT", "RF", "SVR", "XGBoost", "CatBoost", "LSTM"],
                     datasets: [
-                        { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf, c.val_mae_svr, c.val_mae_xgb, c.val_mae_cb], backgroundColor: "#1d4ed8", borderRadius: 6 },
-                        { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf, c.val_rmse_svr, c.val_rmse_xgb, c.val_rmse_cb], backgroundColor: "#be123c", borderRadius: 6 },
+                        { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf, c.val_mae_svr, c.val_mae_xgb, c.val_mae_cb, c.val_mae_lstm], backgroundColor: "#1d4ed8", borderRadius: 6 },
+                        { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf, c.val_rmse_svr, c.val_rmse_xgb, c.val_rmse_cb, c.val_rmse_lstm], backgroundColor: "#4338ca", borderRadius: 6 },
                     ],
                 },
                 options: {
@@ -979,7 +1113,7 @@ async function loadComparisonDashboard() {
                     maintainAspectRatio: false,
                     plugins: { legend: { labels: { font: { size: 13.5, weight: "bold" } } } },
                     scales: {
-                        x: { ticks: { font: { size: 11.5, weight: "bold" } } },
+                        x: { ticks: { font: { size: 12, weight: "bold" } } },
                         y: { title: { display: true, text: "Hata (% Toprak Nemi)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
                     },
                 },
@@ -989,9 +1123,9 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-rmse"] = new Chart(document.getElementById("chart-comp-combined-rmse"), {
                 type: "bar",
                 data: {
-                    labels: ["Linear Regression", "Decision Tree", "Random Forest", "SVR", "XGBoost", "CatBoost"],
+                    labels: ["LR", "DT", "RF", "SVR", "XGBoost", "CatBoost", "LSTM"],
                     datasets: [
-                        { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf, c.val_r2_svr, c.val_r2_xgb, c.val_r2_cb], backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce", "#0f766e", "#b45309", "#be123c"], borderRadius: 6 },
+                        { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf, c.val_r2_svr, c.val_r2_xgb, c.val_r2_cb, c.val_r2_lstm], backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce", "#0f766e", "#b45309", "#be123c", "#4338ca"], borderRadius: 6 },
                     ],
                 },
                 options: {
@@ -999,7 +1133,7 @@ async function loadComparisonDashboard() {
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { ticks: { font: { size: 11.5, weight: "bold" } } },
+                        x: { ticks: { font: { size: 12, weight: "bold" } } },
                         y: { min: 0.85, max: 0.98, title: { display: true, text: "Doğrulama R² Skoru", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
                     },
                 },
@@ -1010,20 +1144,21 @@ async function loadComparisonDashboard() {
         charts["chart-comp-all-rmse"] = new Chart(document.getElementById("chart-comp-all-rmse"), {
             type: "bar",
             data: {
-                labels: ecRows.map((r) => r.dataset_label.replace(" — ", "\n")),
+                labels: commRows.map((r) => r.dataset_label.replace(" — ", "\n")),
                 datasets: [
-                    { label: "Linear Regression (6.1)", data: ecRows.map((r) => r.val_rmse_lr), backgroundColor: "#1d4ed8", borderRadius: 5 },
-                    { label: "Decision Tree (6.2)", data: ecRows.map((r) => r.val_rmse_dt), backgroundColor: "#15803d", borderRadius: 5 },
-                    { label: "Random Forest (6.3)", data: ecRows.map((r) => r.val_rmse_rf), backgroundColor: "#7e22ce", borderRadius: 5 },
-                    { label: "SVR (6.4)", data: ecRows.map((r) => r.val_rmse_svr), backgroundColor: "#0f766e", borderRadius: 5 },
-                    { label: "XGBoost (6.5)", data: ecRows.map((r) => r.val_rmse_xgb), backgroundColor: "#b45309", borderRadius: 5 },
-                    { label: "CatBoost (6.6)", data: ecRows.map((r) => r.val_rmse_cb), backgroundColor: "#be123c", borderRadius: 5 },
+                    { label: "Linear Regression (6.1)", data: commRows.map((r) => r.val_rmse_lr), backgroundColor: "#1d4ed8", borderRadius: 4 },
+                    { label: "Decision Tree (6.2)", data: commRows.map((r) => r.val_rmse_dt), backgroundColor: "#15803d", borderRadius: 4 },
+                    { label: "Random Forest (6.3)", data: commRows.map((r) => r.val_rmse_rf), backgroundColor: "#7e22ce", borderRadius: 4 },
+                    { label: "SVR (6.4)", data: commRows.map((r) => r.val_rmse_svr), backgroundColor: "#0f766e", borderRadius: 4 },
+                    { label: "XGBoost (6.5)", data: commRows.map((r) => r.val_rmse_xgb), backgroundColor: "#b45309", borderRadius: 4 },
+                    { label: "CatBoost (6.6)", data: commRows.map((r) => r.val_rmse_cb), backgroundColor: "#be123c", borderRadius: 4 },
+                    { label: "LSTM (7)", data: commRows.map((r) => r.val_rmse_lstm), backgroundColor: "#4338ca", borderRadius: 4 },
                 ],
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { labels: { font: { size: 13, weight: "bold" } } } },
+                plugins: { legend: { labels: { font: { size: 12.5, weight: "bold" } } } },
                 scales: {
                     x: { ticks: { maxRotation: 15, minRotation: 0, font: { size: 12.5, weight: "bold" } } },
                     y: { title: { display: true, text: "Doğrulama RMSE (%)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
@@ -1031,35 +1166,63 @@ async function loadComparisonDashboard() {
             },
         });
 
-        document.querySelector("#ml-comp-table tbody").innerHTML = ecRows
+        document.querySelector("#ml-comp-table tbody").innerHTML = commRows
             .map(
                 (r) => `
             <tr>
                 <td><strong>${r.dataset_label}</strong></td>
+                <td>${r.common_val_rows.toLocaleString("tr-TR")} / ${r.excluded_val_rows.toLocaleString("tr-TR")}</td>
                 <td>${r.val_mae_lr.toFixed(4)}</td>
                 <td>${r.val_mae_dt.toFixed(4)}</td>
                 <td>${r.val_mae_rf.toFixed(4)}</td>
                 <td>${r.val_mae_svr.toFixed(4)}</td>
                 <td>${r.val_mae_xgb.toFixed(4)}</td>
-                <td><strong>${r.val_mae_cb.toFixed(4)}</strong></td>
+                <td>${r.val_mae_cb.toFixed(4)}</td>
+                <td><strong>${r.val_mae_lstm.toFixed(4)}</strong></td>
                 <td>${r.val_rmse_lr.toFixed(4)}</td>
                 <td>${r.val_rmse_dt.toFixed(4)}</td>
                 <td>${r.val_rmse_rf.toFixed(4)}</td>
                 <td>${r.val_rmse_svr.toFixed(4)}</td>
                 <td>${r.val_rmse_xgb.toFixed(4)}</td>
-                <td><strong>${r.val_rmse_cb.toFixed(4)}</strong></td>
+                <td>${r.val_rmse_cb.toFixed(4)}</td>
+                <td><strong>${r.val_rmse_lstm.toFixed(4)}</strong></td>
                 <td><span class="r2-pill ${r.val_r2_lr >= 0 ? "pos" : "neg"}">${r.val_r2_lr.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_dt >= 0 ? "pos" : "neg"}">${r.val_r2_dt.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_rf >= 0 ? "pos" : "neg"}">${r.val_r2_rf.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_svr >= 0 ? "pos" : "neg"}">${r.val_r2_svr.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_xgb >= 0 ? "pos" : "neg"}">${r.val_r2_xgb.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_cb >= 0 ? "pos" : "neg"}">${r.val_r2_cb.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_lstm >= 0 ? "pos" : "neg"}">${r.val_r2_lstm.toFixed(4)}</span></td>
+            </tr>`
+            )
+            .join("");
+
+        document.querySelector("#ml-comp-orig-table tbody").innerHTML = origRows
+            .map(
+                (r) => `
+            <tr>
+                <td><strong>${r.dataset_label}</strong></td>
+                <td>${r.val_rows.toLocaleString("tr-TR")} / ${r.val_rows_lstm.toLocaleString("tr-TR")}</td>
+                <td>${r.val_mae_lr.toFixed(4)}</td>
+                <td>${r.val_mae_dt.toFixed(4)}</td>
+                <td>${r.val_mae_rf.toFixed(4)}</td>
+                <td>${r.val_mae_svr.toFixed(4)}</td>
+                <td>${r.val_mae_xgb.toFixed(4)}</td>
+                <td>${r.val_mae_cb.toFixed(4)}</td>
+                <td><strong>${r.val_mae_lstm.toFixed(4)}</strong></td>
+                <td><span class="r2-pill ${r.val_r2_lr >= 0 ? "pos" : "neg"}">${r.val_r2_lr.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_dt >= 0 ? "pos" : "neg"}">${r.val_r2_dt.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_rf >= 0 ? "pos" : "neg"}">${r.val_r2_rf.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_svr >= 0 ? "pos" : "neg"}">${r.val_r2_svr.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_xgb >= 0 ? "pos" : "neg"}">${r.val_r2_xgb.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_cb >= 0 ? "pos" : "neg"}">${r.val_r2_cb.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.val_r2_lstm >= 0 ? "pos" : "neg"}">${r.val_r2_lstm.toFixed(4)}</span></td>
             </tr>`
             )
             .join("");
     } catch (err) {
         document.querySelector("#ml-comp-table tbody").innerHTML =
-            `<tr><td colspan="19"><div class="callout callout-warn">Karşılaştırma verileri yüklenemedi (${err.message}).</div></td></tr>`;
+            `<tr><td colspan="23"><div class="callout callout-warn">Karşılaştırma verileri yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 
@@ -1229,6 +1392,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("cb-filter-dataset")?.addEventListener("change", () => applyCbFilterAndRender(true));
     document.getElementById("cb-select-experiment")?.addEventListener("change", (e) => loadCatBoostDashboard(e.target.value));
+
+    document.getElementById("lstm-filter-dataset")?.addEventListener("change", () => applyLstmFilterAndRender(true));
+    document.getElementById("lstm-select-experiment")?.addEventListener("change", (e) => loadLstmDashboard(e.target.value));
 
     document.getElementById("pred-dataset")?.addEventListener("change", syncPredictionFormVisibility);
     document.getElementById("pred-history-mode")?.addEventListener("change", syncPredictionFormVisibility);

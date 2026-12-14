@@ -1,0 +1,24 @@
+{
+  "experiment": "zone_5_with_ec",
+  "dataset": "zone_5",
+  "ec_mode": "with_ec",
+  "target": "target_sm_24h_point",
+  "model_class": "src.models.lstm.LSTMRegressor (PyTorch)",
+  "random_seed": 42,
+  "selection_metric": "val_mae",
+  "best_hyperparameters": {
+    "lookback": 12,
+    "hidden_size": 64,
+    "num_layers": 1,
+    "dropout": 0.2,
+    "learning_rate": 0.003,
+    "batch_size": 64,
+    "max_epochs": 40,
+    "patience": 8
+  },
+  "best_epoch": 8,
+  "epochs_completed": 16,
+  "best_fit_seconds": 2.228,
+  "best_predict_seconds": 0.00518,
+  "tuning_total_seconds": 25.451
+}

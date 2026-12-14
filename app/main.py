@@ -18,10 +18,11 @@ from app.services.ml_service import (
     get_catboost_dashboard_data,
     get_decision_tree_dashboard_data,
     get_linear_regression_dashboard_data,
+    get_lstm_dashboard_data,
     get_manual_prediction_schema,
     get_ml_overview_data,
     get_random_forest_dashboard_data,
-    get_six_models_comparison_data,
+    get_seven_models_comparison_data,
     get_svr_dashboard_data,
     get_xgboost_dashboard_data,
     predict_linear_regression,
@@ -108,8 +109,8 @@ class LinearRegressionPredictRequest(BaseModel):
 
 @app.get("/ml", response_class=HTMLResponse)
 def read_ml(request: Request, page: str = Query("overview")):
-    """Machine Learning (Phase 6.1 LR, 6.2 DT, 6.3 RF, 6.4 SVR, 6.5 XGBoost, 6.6 CatBoost & Karşılaştırma) sayfası."""
-    valid_pages = {"overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "catboost", "comparison", "predict"}
+    """Machine Learning (Phase 6.1–6.6 & Phase 7 LSTM Karşılaştırma) sayfası."""
+    valid_pages = {"overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "catboost", "lstm", "comparison", "predict"}
     if page not in valid_pages:
         page = "overview"
     return templates.TemplateResponse(
@@ -161,10 +162,16 @@ def api_ml_catboost(experiment: Optional[str] = Query(None)):
     return get_catboost_dashboard_data(experiment=experiment)
 
 
+@app.get("/api/ml/lstm")
+def api_ml_lstm(experiment: Optional[str] = Query(None)):
+    """LSTM 5 EC-dahil deney sonucu, kayıp eğrileri, dizi bilgisi ve artık analizi."""
+    return get_lstm_dashboard_data(experiment=experiment)
+
+
 @app.get("/api/ml/comparison")
 def api_ml_comparison():
-    """Altı algoritmanın (LR, DT, RF, SVR, XGBoost, CatBoost) 5 EC-dahil deney üzerinden karşılaştırması."""
-    return get_six_models_comparison_data()
+    """Yedi algoritmanın (LR, DT, RF, SVR, XGBoost, CatBoost, LSTM) özgün ve ortak-örnek karşılaştırması."""
+    return get_seven_models_comparison_data()
 
 
 @app.get("/api/ml/linear-regression/schema")
