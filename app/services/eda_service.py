@@ -194,19 +194,31 @@ def get_phase2_data(zone: int = 1, feature: str = "soil_moisture") -> dict:
         kde_x = np.round(grid, 3).tolist()
         kde_y = np.round(kde_vals, 5).tolist()
 
-    # Bölgeler arası kutu özeti (min, q1, median, q3, max)
+    # Bölgeler arası kutu özeti (min, q1, median, q3, max, whiskers, outliers)
     box_summary = []
     for z in ZONES:
         sz = dfs[z][feature].dropna()
+        q1_val = float(sz.quantile(0.25))
+        q3_val = float(sz.quantile(0.75))
+        iqr_val = q3_val - q1_val
+        min_val = float(sz.min())
+        max_val = float(sz.max())
+        lw = max(min_val, q1_val - 1.5 * iqr_val)
+        uw = min(max_val, q3_val + 1.5 * iqr_val)
+        outlier_n = int(((sz < lw) | (sz > uw)).sum())
         box_summary.append({
             "zone": z,
             "n": int(len(sz)),
-            "min": round(float(sz.min()), 3),
-            "q1": round(float(sz.quantile(0.25)), 3),
+            "min": round(min_val, 3),
+            "q1": round(q1_val, 3),
             "median": round(float(sz.median()), 3),
-            "q3": round(float(sz.quantile(0.75)), 3),
-            "max": round(float(sz.max()), 3),
+            "q3": round(q3_val, 3),
+            "max": round(max_val, 3),
             "mean": round(float(sz.mean()), 3),
+            "iqr": round(iqr_val, 3),
+            "lower_whisker": round(lw, 3),
+            "upper_whisker": round(uw, 3),
+            "outlier_count": outlier_n,
         })
 
     # Sıfır yığılmalı sulama ve yağış doğrulaması

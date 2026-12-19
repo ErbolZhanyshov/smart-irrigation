@@ -1,0 +1,109 @@
+{
+    "source": {
+        "name": "FAO Irrigation and Drainage Paper No. 56",
+        "title": "Crop Evapotranspiration - Guidelines for Computing Crop Water Requirements",
+        "url": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+        "table": "Table 12",
+        "access_date": "2026-12-19",
+        "standard_climate_conditions": {
+            "climate": "Yarı nemli (sub-humid) iklim",
+            "rh_min_percent": 45,
+            "wind_speed_2m_ms": 2.0,
+            "notes": "FAO-56 Tablo 12 değerleri standart yarı nemli iklim (RHmin ≈ %45, u2 ≈ 2 m/s), hastalıksız, iyi yönetilen ve su stresi yaşamayan bitkiler için tanımlanmıştır. Farklı iklim, rüzgar, nem, sulama sıklığı ve toprak koşullarında yerel düzeltme gerekir."
+        }
+    },
+    "crops": {
+        "tomato": {
+            "display_name": "Domates",
+            "fao_name": "Tomato",
+            "botanical_family": "Solanaceae",
+            "kc": {
+                "initial": {
+                    "value": 0.60,
+                    "growth_stage": "initial",
+                    "growth_stage_tr": "Başlangıç dönemi (Kc ini)",
+                    "classification": "group-level",
+                    "classification_note": "Solanaceae (patlıcangiller) familyası için grup düzeyi başlangıç katsayısıdır.",
+                    "source_title": "Crop Evapotranspiration - Guidelines for Computing Crop Water Requirements (FAO Irrigation and Drainage Paper No. 56)",
+                    "source_url": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+                    "fao_reference": "FAO-56, Table 12 (Solanaceae group-level Kc ini)",
+                    "assumptions_and_limitations": "Değer Solanaceae grubu için genel başlangıç katsayısıdır; domatese özgü tekil ölçüm değildir. Standart yarı nemli iklim (RHmin ≈ %45, u2 ≈ 2 m/s) ve ortalama ıslatma sıklığı varsayılır. Başlangıç döneminde toprak buharlaşması baskın olduğundan sulama sıklığı, damla/yağmurlama yöntemi ve toprak örtüsü oranı gerçek Kc ini değerini belirgin şekilde değiştirebilir."
+                },
+                "mid": {
+                    "value": 1.15,
+                    "growth_stage": "mid",
+                    "growth_stage_tr": "Orta dönem (Kc mid)",
+                    "classification": "crop-specific",
+                    "classification_note": "Domates (Tomato) için ürün düzeyinde referans katsayısıdır.",
+                    "source_title": "Crop Evapotranspiration - Guidelines for Computing Crop Water Requirements (FAO Irrigation and Drainage Paper No. 56)",
+                    "source_url": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+                    "fao_reference": "FAO-56, Table 12 (Tomato Kc mid)",
+                    "assumptions_and_limitations": "Standart yarı nemli iklim (RHmin ≈ %45, u2 ≈ 2 m/s), iyi yönetilen ve su stresi olmayan tarla koşulları için geçerlidir. Kurak veya rüzgarlı bölgelerde (RHmin < %45 veya u2 > 2 m/s) FAO-56 iklim düzeltmesi gerektirir; sera, askılı/sırık çeşitler ve bitki boyu (h ≈ 0.6 m üzeri) katsayıyı değiştirebilir."
+                },
+                "end": {
+                    "min": 0.70,
+                    "max": 0.90,
+                    "growth_stage": "end",
+                    "growth_stage_tr": "Geç / sezon sonu dönemi (Kc end)",
+                    "classification": "crop-specific",
+                    "classification_note": "Domates (Tomato) için ürün düzeyinde aralık (min-maks) referans katsayısıdır.",
+                    "source_title": "Crop Evapotranspiration - Guidelines for Computing Crop Water Requirements (FAO Irrigation and Drainage Paper No. 56)",
+                    "source_url": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+                    "fao_reference": "FAO-56, Table 12 (Tomato Kc end: 0.70–0.90)",
+                    "assumptions_and_limitations": "FAO-56 Tablo 12 sezon sonu için tek bir nokta değer yerine 0.70–0.90 aralığını verir; bu nedenle aralık olarak saklanmıştır. Alt sınır (0.70) hasat öncesi sulamanın kesildiği/kurutulduğu sanayi tipi domateslere, üst sınır (0.90) ise taze tüketim amaçlı ve hasat sonuna kadar sulamanın sürdüğü koşullara karşılık gelir. Yerel hasat ve sulama pratiği bilinmeden tek bir değer varsayılmamalıdır."
+                }
+            }
+        },
+        "zucchini": {
+            "display_name": "Kabak (Zucchini)",
+            "fao_name": "Squash, Zucchini",
+            "botanical_family": "Cucurbitaceae",
+            "kc": {
+                "initial": {
+                    "value": 0.50,
+                    "growth_stage": "initial",
+                    "growth_stage_tr": "Başlangıç dönemi (Kc ini)",
+                    "classification": "group-level",
+                    "classification_note": "Cucurbitaceae (kabakgiller) familyası için grup düzeyi başlangıç katsayısıdır.",
+                    "source_title": "Crop Evapotranspiration - Guidelines for Computing Crop Water Requirements (FAO Irrigation and Drainage Paper No. 56)",
+                    "source_url": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+                    "fao_reference": "FAO-56, Table 12 (Cucurbitaceae group-level Kc ini)",
+                    "assumptions_and_limitations": "Değer Cucurbitaceae grubu için genel başlangıç katsayısıdır; sakız kabağına (zucchini) özgü tekil ölçüm değildir. Standart yarı nemli iklim (RHmin ≈ %45, u2 ≈ 2 m/s) varsayılır. Başlangıç evresinde toprak yüzeyinin ıslanma sıklığı ve malç/damla sulama kullanımı gerçek katsayıyı etkiler."
+                },
+                "mid": {
+                    "value": 0.95,
+                    "growth_stage": "mid",
+                    "growth_stage_tr": "Orta dönem (Kc mid)",
+                    "classification": "crop-specific",
+                    "classification_note": "Kabak / Zucchini (Squash, Zucchini) için ürün düzeyinde referans katsayısıdır.",
+                    "source_title": "Crop Evapotranspiration - Guidelines for Computing Crop Water Requirements (FAO Irrigation and Drainage Paper No. 56)",
+                    "source_url": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+                    "fao_reference": "FAO-56, Table 12 (Squash, Zucchini Kc mid)",
+                    "assumptions_and_limitations": "Standart yarı nemli iklim (RHmin ≈ %45, u2 ≈ 2 m/s), tam taç örtüsü ve su stresi olmayan koşullar için geçerlidir. Kurak veya rüzgarlı koşullarda FAO-56 iklim düzeltmesi uygulanmalıdır; çeşit ve dikim sıklığı katsayıyı etkileyebilir."
+                },
+                "end": {
+                    "value": 0.75,
+                    "growth_stage": "end",
+                    "growth_stage_tr": "Geç / sezon sonu dönemi (Kc end)",
+                    "classification": "crop-specific",
+                    "classification_note": "Kabak / Zucchini (Squash, Zucchini) için ürün düzeyinde referans katsayısıdır.",
+                    "source_title": "Crop Evapotranspiration - Guidelines for Computing Crop Water Requirements (FAO Irrigation and Drainage Paper No. 56)",
+                    "source_url": "https://www.fao.org/4/x0490e/x0490e0b.htm",
+                    "fao_reference": "FAO-56, Table 12 (Squash, Zucchini Kc end)",
+                    "assumptions_and_limitations": "Standart yarı nemli iklim (RHmin ≈ %45, u2 ≈ 2 m/s) ve tipik hasat sonu yaşlanma süreci varsayılır. Hasat süresinin uzatılması veya sulamanın erken kesilmesi durumunda gerçek Kc end değeri farklılaşabilir."
+                }
+            }
+        },
+        "blueberry": {
+            "display_name": "Yaban Mersini",
+            "fao_name": null,
+            "botanical_family": "Ericaceae",
+            "kc": null,
+            "status": "unavailable",
+            "source_title": null,
+            "source_url": null,
+            "fao_reference": "FAO-56 Tablo 12 içinde doğrudan yaban mersini (blueberry) girişi bulunmamaktadır.",
+            "note": "Yaban mersini (blueberry) için doğrulanmış bir Kc referansı henüz mevcut değildir; katsayı bilinçli olarak null bırakılmıştır. Doğrulanmamış veya tahmini bir değer kullanılmamalıdır; uygun bir bilimsel/tarımsal referans ayrıca araştırılmalıdır."
+        }
+    }
+}

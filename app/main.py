@@ -29,6 +29,13 @@ from app.services.ml_service import (
     predict_linear_regression,
     predict_simulator,
 )
+from src.services.weather_forecast import (
+    DEFAULT_LATITUDE,
+    DEFAULT_LONGITUDE,
+    DEFAULT_TIMEZONE,
+    WeatherForecastError,
+    fetch_next_24h_forecast,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -237,3 +244,26 @@ def api_ml_simulate(payload: SimulatorPredictRequest):
         raise HTTPException(status_code=404, detail=str(exc))
     except RuntimeError:
         raise HTTPException(status_code=500, detail="Model artifacts could not be loaded.")
+
+
+@app.get("/api/weather/forecast")
+def api_weather_forecast(
+    latitude: float = Query(DEFAULT_LATITUDE, ge=-90.0, le=90.0, description="Tarım alanı enlemi (varsayılan: Arnesano, Lecce)"),
+    longitude: float = Query(DEFAULT_LONGITUDE, ge=-180.0, le=180.0, description="Tarım alanı boylamı (varsayılan: Arnesano, Lecce)"),
+    elevation_m: Optional[float] = Query(None, ge=-100.0, le=6000.0, description="İsteğe bağlı rakım (m)"),
+    timezone: str = Query(DEFAULT_TIMEZONE, description="Zaman dilimi ('auto' veya IANA zaman dilimi)"),
+    include_comparison: bool = Query(True, description="API ET0 ile yerel FAO-56 hesaplaması karşılaştırması"),
+):
+    """Open-Meteo API üzerinden sonraki 24 saatlik hava durumu ve ET0 tahminini getirir."""
+    try:
+        return fetch_next_24h_forecast(
+            latitude=latitude,
+            longitude=longitude,
+            elevation_m=elevation_m,
+            timezone_param=timezone,
+            include_comparison=include_comparison,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except WeatherForecastError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc))

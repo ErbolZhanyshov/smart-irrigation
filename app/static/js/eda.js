@@ -413,6 +413,111 @@ async function loadPhase2() {
         },
     });
 
+    // Her Bölge İçin Gerçek Boxplot Dağılım Analizi (IQR Kutusu + Medyan + Ortalama + Tukey Bıyıkları)
+    destroyChart("chart-p2-boxplot");
+    document.getElementById("p2-boxplot-title").textContent = `Her Bölge İçin Boxplot Dağılım Analizi (${feature})`;
+    const yMin = Math.min(...bs.map((b) => b.min));
+    const yMax = Math.max(...bs.map((b) => b.max));
+    const yPad = (yMax - yMin) * 0.08 || 1;
+    const boxplotPlugin = {
+        id: "p2BoxplotOverlay",
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const meta = chart.getDatasetMeta(0);
+            const yScale = chart.scales.y;
+            ctx.save();
+            bs.forEach((b, i) => {
+                const elem = meta.data[i];
+                if (!elem) return;
+                const x = elem.x;
+                const boxW = Math.max(18, elem.width || 36);
+                const capW = boxW * 0.45;
+                const lwY = yScale.getPixelForValue(b.lower_whisker);
+                const uwY = yScale.getPixelForValue(b.upper_whisker);
+                const q1Y = yScale.getPixelForValue(b.q1);
+                const q3Y = yScale.getPixelForValue(b.q3);
+                const medY = yScale.getPixelForValue(b.median);
+                const meanY = yScale.getPixelForValue(b.mean);
+
+                // Alt ve üst bıyıklar
+                ctx.strokeStyle = "#1e293b";
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(x, q1Y);
+                ctx.lineTo(x, lwY);
+                ctx.moveTo(x - capW / 2, lwY);
+                ctx.lineTo(x + capW / 2, lwY);
+                ctx.moveTo(x, q3Y);
+                ctx.lineTo(x, uwY);
+                ctx.moveTo(x - capW / 2, uwY);
+                ctx.lineTo(x + capW / 2, uwY);
+                ctx.stroke();
+
+                // Medyan çizgisi
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(x - boxW / 2 + 1, medY);
+                ctx.lineTo(x + boxW / 2 - 1, medY);
+                ctx.stroke();
+
+                // Ortalama noktası
+                ctx.fillStyle = "#f59e0b";
+                ctx.strokeStyle = "#0f172a";
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(x, meanY, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+            ctx.restore();
+        },
+    };
+    charts["chart-p2-boxplot"] = new Chart(document.getElementById("chart-p2-boxplot"), {
+        type: "bar",
+        data: {
+            labels: bs.map((b) => `Bölge ${b.zone}`),
+            datasets: [{
+                label: "IQR (Q1 – Q3)",
+                data: bs.map((b) => [b.q1, b.q3]),
+                backgroundColor: bs.map((b) => ZONE_COLORS[b.zone]),
+                borderColor: "#1e293b",
+                borderWidth: 1.5,
+                borderSkipped: false,
+                barPercentage: 0.48,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            const b = bs[ctx.dataIndex];
+                            return [
+                                `Max: ${b.max} | Üst Bıyık: ${b.upper_whisker}`,
+                                `Q3 (%75): ${b.q3} | Ortalama: ${b.mean}`,
+                                `Medyan: ${b.median} | Q1 (%25): ${b.q1}`,
+                                `Alt Bıyık: ${b.lower_whisker} | Min: ${b.min}`,
+                                `IQR: ${b.iqr} | Aykırı Değer: ${b.outlier_count}`,
+                            ];
+                        },
+                    },
+                },
+            },
+            scales: {
+                y: {
+                    min: yMin - yPad,
+                    max: yMax + yPad,
+                    title: { display: true, text: feature },
+                },
+            },
+        },
+        plugins: [boxplotPlugin],
+    });
+
     // Sıfır yığılma tablosu
     document.querySelector("#p2-zero-table tbody").innerHTML = d.zero_inflation.map((z) => `
         <tr>

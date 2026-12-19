@@ -365,16 +365,22 @@ target_time = ts_current + pd.Timedelta("24h")
 
                 <div class="kpi-grid" id="p2-feature-kpis"></div>
 
+                <div class="card chart-box">
+                    <h3 id="p2-hist-title">Histogram ve Yoğunluk</h3>
+                    <div class="canvas-wrap"><canvas id="chart-p2-hist"></canvas></div>
+                    <p class="chart-note" id="p2-hist-note"></p>
+                </div>
+
                 <div class="two-col">
-                    <div class="card chart-box">
-                        <h3 id="p2-hist-title">Histogram ve Yoğunluk</h3>
-                        <div class="canvas-wrap"><canvas id="chart-p2-hist"></canvas></div>
-                        <p class="chart-note" id="p2-hist-note"></p>
-                    </div>
                     <div class="card chart-box">
                         <h3 id="p2-box-title">Bölgeler Arası Kutu Özeti (Min / Q1 / Medyan / Q3 / Max)</h3>
                         <div class="canvas-wrap"><canvas id="chart-p2-box"></canvas></div>
                         <p class="chart-note">Tüm uç değerler korunmuştur; eksik değerler hesaplamaya dahil edilmemiştir.</p>
+                    </div>
+                    <div class="card chart-box">
+                        <h3 id="p2-boxplot-title">Her Bölge İçin Boxplot Dağılım Analizi</h3>
+                        <div class="canvas-wrap"><canvas id="chart-p2-boxplot"></canvas></div>
+                        <p class="chart-note">Kutu: Q1–Q3 (IQR), kalın çizgi: Medyan, nokta: Ortalama, bıyıklar: Tukey 1.5×IQR sınırı (Min/Max aralığı).</p>
                     </div>
                 </div>
 
@@ -1660,7 +1666,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
     </main>
 </div>
 
-<script src="/static/js/eda.js?v=20261211e"></script>
+<script src="/static/js/eda.js?v=20261215box"></script>
 <script src="/static/js/ml.js?v=20261214rand"></script>
 </body>
 </html>
