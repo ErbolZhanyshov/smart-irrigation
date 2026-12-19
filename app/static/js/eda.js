@@ -38,6 +38,7 @@ function fmtNum(v, dec = 2) {
 
 /* ---------------- Navigasyon & Phase Seçimi ---------------- */
 function showSection(section, phase = "overview", scrollTarget = null) {
+    document.body.classList.toggle("presentation-active", section === "presentation");
     document.querySelectorAll(".page-section").forEach((el) => el.classList.add("hidden"));
     document.getElementById(`section-${section}`).classList.remove("hidden");
 

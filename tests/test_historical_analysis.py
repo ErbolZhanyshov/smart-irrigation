@@ -49,11 +49,15 @@ def test_api_historical_zones_and_available_dates():
 
 def test_presentation_page_renders_verified_content():
     client = TestClient(app)
-    resp = client.get("/presentation")
-    assert resp.status_code == 200
-    assert "Proje Anlatımı — Akıllı Sulama Sistemi" in resp.text
-    assert "/static/js/presentation.js" in resp.text
-    assert "6.2092" in resp.text and "18.08" in resp.text and "20.79" in resp.text
+    for path in ("/", "/presentation"):
+        resp = client.get(path)
+        assert resp.status_code == 200
+        assert "AKILLI SULAMA SİSTEMİ" in resp.text
+        assert 'data-slide="0"' in resp.text
+        assert 'data-slide="13"' in resp.text
+        assert "pres-slide-cover" in resp.text
+        assert "/static/js/presentation.js" in resp.text
+        assert "6.2092" in resp.text and "18.08" in resp.text and "20.79" in resp.text
 
     r_ds = client.get("/dataset")
     assert r_ds.status_code == 200

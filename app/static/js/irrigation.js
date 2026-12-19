@@ -2,6 +2,8 @@
 const irrigationState = {
     initialized: false,
     crops: [],
+    charts: {},
+    academicChartsLoaded: false,
 };
 
 const IRR_STATUS_LABELS = {
@@ -22,6 +24,10 @@ async function initIrrigationSection() {
         await loadIrrigationCrops();
     }
     refreshMlContextPreview();
+    if (!irrigationState.academicChartsLoaded) {
+        await renderIrrigationAcademicCharts();
+        irrigationState.academicChartsLoaded = true;
+    }
 }
 
 function bindIrrigationEvents() {
@@ -322,4 +328,176 @@ function renderIrrigationResults(data) {
     }
 
     if (resCard) resCard.classList.remove("hidden");
+    renderWaterBalanceChart({
+        etc: data.etc_24h_mm ?? (data.etc_range_mm ? (data.etc_range_mm.min + data.etc_range_mm.max) / 2 : 0),
+        effPrecip: data.estimated_effective_precipitation_mm ?? 0,
+        net: data.preliminary_net_irrigation_mm ?? 0,
+        gross: data.gross_irrigation_mm ?? null,
+        subtitle: `${data.display_name || data.crop} (${data.growth_stage})`,
+    });
+}
+
+function destroyIrrChart(key) {
+    if (irrigationState.charts[key]) {
+        irrigationState.charts[key].destroy();
+        delete irrigationState.charts[key];
+    }
+}
+
+async function renderIrrigationAcademicCharts() {
+    if (typeof Chart === "undefined") return;
+
+    // Grafik C: Crop coefficient comparison from dynamic /api/irrigation/crops
+    const kcCanvas = document.getElementById("chart-irr-kc-compare");
+    if (kcCanvas && irrigationState.crops.length > 0) {
+        const tomato = irrigationState.crops.find((c) => c.key === "tomato");
+        const zucchini = irrigationState.crops.find((c) => c.key === "zucchini");
+        if (tomato && zucchini) {
+            destroyIrrChart("kcCompare");
+            irrigationState.charts.kcCompare = new Chart(kcCanvas, {
+                type: "bar",
+                data: {
+                    labels: ["Başlangıç (Kc ini)", "Orta Dönem (Kc mid)", "Sezon Sonu (Kc end)"],
+                    datasets: [
+                        {
+                            label: "Domates (Sezon sonu: 0.70–0.90 ort. 0.80 gösterimi)",
+                            data: [
+                                tomato.stages.initial.value,
+                                tomato.stages.mid.value,
+                                (tomato.stages.end.min + tomato.stages.end.max) / 2,
+                            ],
+                            backgroundColor: "#16a34a",
+                        },
+                        {
+                            label: "Kabak / Zucchini (Yaban Mersini: null — desteklenmez)",
+                            data: [
+                                zucchini.stages.initial.value,
+                                zucchini.stages.mid.value,
+                                zucchini.stages.end.value,
+                            ],
+                            backgroundColor: "#2563eb",
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 1.4, title: { display: true, text: "Bitki Katsayısı (Kc)" } } },
+                },
+            });
+        }
+    }
+
+    // Grafik A & B: Real historical data (Zone 1, 2025-07-24 to 2025-07-28)
+    try {
+        const hRes = await fetch("/api/historical/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                zone: "zone_1",
+                start_date: "2025-07-24",
+                end_date: "2025-07-28",
+                crop: "tomato",
+                growth_stage: "mid",
+                include_ml: false,
+            }),
+        });
+        if (hRes.ok) {
+            const hd = await hRes.json();
+            const daily = hd.daily || [];
+            const labels = daily.map((r) => `${r.date} (${r.data_status === "unavailable" ? "Yetersiz" : "Geçerli"})`);
+
+            const etoCanvas = document.getElementById("chart-irr-eto-etc");
+            if (etoCanvas) {
+                destroyIrrChart("etoEtc");
+                irrigationState.charts.etoEtc = new Chart(etoCanvas, {
+                    type: "bar",
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: "ET₀ (mm/gün)", data: daily.map((r) => r.et0_mm_day), backgroundColor: "#2563eb" },
+                            { label: "ETc — Domates mid (mm/gün)", data: daily.map((r) => r.etc_mm_day), backgroundColor: "#16a34a" },
+                        ],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, title: { display: true, text: "mm / gün" } } },
+                    },
+                });
+            }
+
+            const meteoCanvas = document.getElementById("chart-irr-meteo");
+            if (meteoCanvas) {
+                try {
+                    const mRes = await fetch("/api/historical/day-weather?zone=zone_1&date=2025-07-24");
+                    if (mRes.ok) {
+                        const md = await mRes.json();
+                        const hrs = md.hourly || [];
+                        destroyIrrChart("meteo");
+                        irrigationState.charts.meteo = new Chart(meteoCanvas, {
+                            type: "line",
+                            data: {
+                                labels: hrs.map((x) => x.hour),
+                                datasets: [
+                                    { label: "Sıcaklık (°C)", data: hrs.map((x) => x.temp_c), borderColor: "#dc2626", tension: 0.25 },
+                                    { label: "Bağıl Nem (%)", data: hrs.map((x) => x.humidity_pct), borderColor: "#2563eb", tension: 0.25 },
+                                    { label: "Radyasyon (W/m² ÷ 10)", data: hrs.map((x) => Number((x.radiation_wm2 / 10).toFixed(2))), borderColor: "#d97706", tension: 0.25 },
+                                    { label: "Rüzgar (km/h)", data: hrs.map((x) => x.wind_kmh), borderColor: "#16a34a", tension: 0.25 },
+                                    { label: "Yağış (mm/sa)", data: hrs.map((x) => x.rain_mm_h), type: "bar", backgroundColor: "#0ea5e9" },
+                                ],
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: { y: { beginAtZero: true, title: { display: true, text: "Ölçüm Değeri (birimler etikette)" } } },
+                            },
+                        });
+                    }
+                } catch (_e) {
+                    // Keep functional if unavailable
+                }
+            }
+        }
+    } catch (_err) {
+        // Keep page functional if fetch fails
+    }
+
+    // Grafik D: Initialized with verified Zone 1 2025-07-24 example (illustrative Ea=0.90)
+    renderWaterBalanceChart({
+        etc: 7.14,
+        effPrecip: 0.0,
+        net: 7.14,
+        gross: 7.93,
+        subtitle: "Bölge 1, 2025-07-24 Örneği (Ea=0.90 illüstratif)",
+    });
+}
+
+function renderWaterBalanceChart({ etc, effPrecip, net, gross, subtitle }) {
+    if (typeof Chart === "undefined") return;
+    const wbCanvas = document.getElementById("chart-irr-water-balance");
+    if (!wbCanvas) return;
+
+    const labels = ["Bitki Tüketimi (ETc)", "Etkili Yağış (Pe)", "Ön Net Sulama"];
+    const values = [etc, effPrecip, net];
+    const colors = ["#d97706", "#0ea5e9", "#2563eb"];
+    if (gross !== null && gross !== undefined) {
+        labels.push("Ön Brüt Sulama (Net/Ea)");
+        values.push(gross);
+        colors.push("#7c3aed");
+    }
+
+    destroyIrrChart("waterBalance");
+    irrigationState.charts.waterBalance = new Chart(wbCanvas, {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [{ label: `Su Dengesi (mm) — ${subtitle}`, data: values, backgroundColor: colors }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, title: { display: true, text: "Su Yüksekliği (mm ≡ L/m²)" } } },
+        },
+    });
 }

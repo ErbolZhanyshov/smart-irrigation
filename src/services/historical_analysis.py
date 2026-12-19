@@ -161,6 +161,48 @@ def get_available_dates(zone_key: str, clean_dir: Path = CLEAN_DIR) -> Dict[str,
     }
 
 
+def get_historical_day_weather(
+    zone_key: str,
+    target_date: str,
+    clean_dir: Path = CLEAN_DIR,
+) -> Dict[str, Any]:
+    """Return hourly-aggregated real historical weather observations for one date."""
+    df = _load_zone_df(zone_key, clean_dir=clean_dir)
+    try:
+        d_obj = date.fromisoformat(target_date)
+    except ValueError as exc:
+        raise ValueError("Geçersiz tarih formatı. YYYY-AA-GG bekleniyor.") from exc
+
+    day_df = df[df["ts"].dt.date == d_obj].copy()
+    if day_df.empty:
+        raise ValueError(f"{zone_key} için {target_date} tarihinde kayıt bulunamadı.")
+
+    day_df["hour"] = day_df["ts"].dt.strftime("%H:00")
+    hourly = (
+        day_df.groupby("hour", sort=True)[
+            ["weather_temp", "weather_humidity", "weather_radiation", "weather_wind_speed", "weather_rain"]
+        ]
+        .mean()
+        .reset_index()
+    )
+    return {
+        "zone_key": zone_key,
+        "date": target_date,
+        "observation_count": int(len(day_df)),
+        "hourly": [
+            {
+                "hour": row["hour"],
+                "temp_c": round(float(row["weather_temp"]), 2),
+                "humidity_pct": round(float(row["weather_humidity"]), 2),
+                "radiation_wm2": round(float(row["weather_radiation"]), 2),
+                "wind_kmh": round(float(row["weather_wind_speed"]), 2),
+                "rain_mm_h": round(float(row["weather_rain"]), 3),
+            }
+            for _, row in hourly.iterrows()
+        ],
+    }
+
+
 def _compute_historical_ml_comparison(
     df_full: pd.DataFrame,
     *,

@@ -15,6 +15,16 @@ def test_irrigation_page_renders_turkish_ui():
     assert "/static/js/irrigation.js" in resp.text
     assert 'id="irr-crop"' in resp.text
     assert 'id="irr-use-ml"' in resp.text
+    assert "Bir Sulama Hesabı Nasıl Yapılır?" in resp.text
+    assert "chart-irr-meteo" in resp.text
+    assert "chart-irr-water-balance" in resp.text
+    assert "6.2092" in resp.text and "7.1406" in resp.text
+
+    r_hw = client.get("/api/historical/day-weather?zone=zone_1&date=2025-07-24")
+    assert r_hw.status_code == 200
+    hw = r_hw.json()
+    assert hw["observation_count"] == 144
+    assert len(hw["hourly"]) == 24
 
 
 def test_api_irrigation_crops_catalog():

@@ -48,6 +48,7 @@ from src.services.weather_forecast import (
 from src.services.historical_analysis import (
     analyze_historical_period,
     get_available_dates,
+    get_historical_day_weather,
     get_historical_zones,
 )
 
@@ -71,8 +72,8 @@ def health_check():
 
 @app.get("/", response_class=HTMLResponse)
 def read_home(request: Request):
-    """Ana sayfa (Proje Özeti ve Hızlı Geçiş)."""
-    return templates.TemplateResponse(request=request, name="index.html", context={"initial_section": "home"})
+    """Ana sayfa: 16:9 Üniversite Proje Sunumu Deneyimi."""
+    return templates.TemplateResponse(request=request, name="index.html", context={"initial_section": "presentation", "initial_phase": "overview"})
 
 
 @app.get("/eda", response_class=HTMLResponse)
@@ -364,6 +365,17 @@ def api_historical_available_dates(zone: str = Query("zone_1")):
         raise HTTPException(status_code=404, detail=str(exc))
 
 
+@app.get("/api/historical/day-weather")
+def api_historical_day_weather(zone: str = Query("zone_1"), date: str = Query("2025-07-24")):
+    """Belirli bir gün için saatlik ortalama gerçek meteoroloji gözlemlerini döndürür."""
+    try:
+        return get_historical_day_weather(zone, date)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
 @app.post("/api/historical/analyze")
 def api_historical_analyze(payload: HistoricalAnalyzeRequest):
     """Seçili bölge ve tarih aralığı için tarihsel ET0, ETc, yağış, nem ve ML analizi çalıştırır."""
@@ -537,6 +549,17 @@ def api_historical_available_dates(zone: str = Query("zone_1")):
     """Seçili bölgedeki kullanılabilir tarihleri ve günlük ET0 uygunluğunu döndürür."""
     try:
         return get_available_dates(zone)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/api/historical/day-weather")
+def api_historical_day_weather(zone: str = Query("zone_1"), date: str = Query("2025-07-24")):
+    """Belirli bir gün için saatlik ortalama gerçek meteoroloji gözlemlerini döndürür."""
+    try:
+        return get_historical_day_weather(zone, date)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except FileNotFoundError as exc:
