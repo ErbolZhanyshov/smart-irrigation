@@ -4,15 +4,16 @@
    ========================================================================== */
 
 :root {
-    --forest: #102d24;
-    --sage: #285640;
-    --mint: #8cc9a6;
-    --cream: #f5f7f3;
+    --forest: #11382a;
+    --navy: #0f2234;
+    --sage: #1e6f4c;
+    --mint: #7dd3a8;
+    --cream: #f4f6f5;
     --card: #ffffff;
-    --ink: #18352b;
-    --muted: #5a7268;
-    --border: #dce5df;
-    --shadow: 0 4px 16px rgba(16, 45, 36, 0.06);
+    --ink: #0f2234;
+    --muted: #52645c;
+    --border: #dce4df;
+    --shadow: 0 2px 12px rgba(15, 34, 52, 0.06);
     --radius: 12px;
 }
 
@@ -1389,4 +1390,129 @@ body {
     display: block;
     color: #334155;
     margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   Hassas Tarım Sunum, Formül, İş Akışı ve Veri Seti Bileşenleri
+   ========================================================================== */
+.hero-card {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--navy) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 28px rgba(15, 34, 52, 0.14);
+}
+
+.card {
+    border: 1px solid var(--border);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 6px 20px rgba(15, 34, 52, 0.08);
+}
+
+.formula-box {
+    background: #f8fafc;
+    border: 1px solid #d5e0db;
+    border-left: 4px solid var(--navy);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-size: 15px;
+}
+
+.formula-var-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.formula-var-item {
+    background: #f4f7f5;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.workflow-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.workflow-step {
+    background: #eef5f1;
+    color: var(--forest);
+    border: 1px solid #c6ddd1;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.workflow-arrow {
+    color: var(--sage);
+    font-weight: 700;
+}
+
+.pres-step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+}
+
+.pres-step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.pres-step-num {
+    background: var(--navy);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.pres-step-header h3 {
+    margin: 0;
+    color: var(--forest);
+    font-size: 18px;
+}
+
+.dataset-zone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.dataset-zone-card {
+    background: #f9fbfa;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--sage);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 240px;
+    }
+}
+
+@media (min-width: 1440px) {
+    .main-content {
+        font-size: 15.5px;
+    }
 }

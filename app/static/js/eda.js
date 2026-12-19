@@ -49,6 +49,14 @@ function showSection(section, phase = "overview", scrollTarget = null) {
         showPhase(phase, scrollTarget);
     } else if (section === "ml") {
         if (typeof showMlPage === "function") showMlPage(phase);
+    } else if (section === "dataset") {
+        if (typeof initDatasetSection === "function") initDatasetSection();
+    } else if (section === "irrigation") {
+        if (typeof initIrrigationSection === "function") initIrrigationSection();
+    } else if (section === "historical") {
+        if (typeof initHistoricalSection === "function") initHistoricalSection();
+    } else if (section === "presentation") {
+        if (typeof initPresentationSection === "function") initPresentationSection();
     } else {
         loadOverviewForHome();
     }

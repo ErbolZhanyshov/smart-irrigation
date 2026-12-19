@@ -29,12 +29,26 @@ from app.services.ml_service import (
     predict_linear_regression,
     predict_simulator,
 )
+from src.irrigation.crop_water_requirement import (
+    CropWaterRequirementError,
+    get_crop_stage_kc,
+    load_crop_coefficients,
+)
+from src.irrigation.irrigation_recommendation import (
+    IrrigationRecommendationError,
+    calculate_irrigation_recommendation,
+)
 from src.services.weather_forecast import (
     DEFAULT_LATITUDE,
     DEFAULT_LONGITUDE,
     DEFAULT_TIMEZONE,
     WeatherForecastError,
     fetch_next_24h_forecast,
+)
+from src.services.historical_analysis import (
+    analyze_historical_period,
+    get_available_dates,
+    get_historical_zones,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -124,6 +138,37 @@ class SimulatorPredictRequest(BaseModel):
     timestamp: str = Field(..., description="ISO date-time string (e.g. 2025-07-15T14:00)")
     zone_id: Optional[int] = Field(None, description="Required when dataset == combined_all_zones")
     inputs: Dict[str, Optional[float]] = Field(default_factory=dict)
+
+
+class IrrigationRecommendRequest(BaseModel):
+    crop: str = Field(..., description="Crop key from crop_coefficients.json (e.g. tomato, zucchini)")
+    growth_stage: str = Field(..., description="One of initial, mid, end")
+    selected_kc: Optional[float] = Field(None, description="Explicit Kc selection when stage uses a range (e.g. tomato.end)")
+    latitude: float = Field(DEFAULT_LATITUDE, ge=-90.0, le=90.0)
+    longitude: float = Field(DEFAULT_LONGITUDE, ge=-180.0, le=180.0)
+    elevation_m: Optional[float] = Field(None, ge=-100.0, le=6000.0)
+    timezone: str = Field(DEFAULT_TIMEZONE)
+    effective_precip_fraction: Optional[float] = Field(None, ge=0.0, le=1.0)
+    irrigation_efficiency: Optional[float] = Field(None, gt=0.0, le=1.0)
+    use_ml_prediction: bool = Field(False, description="True only when user explicitly chooses to include ML soil moisture prediction")
+    predicted_soil_moisture_24h: Optional[float] = Field(None, ge=0.0, le=100.0)
+    current_soil_moisture: Optional[float] = Field(None, ge=0.0, le=100.0)
+    ml_prediction_timestamp: Optional[str] = None
+    ml_algorithm_label: Optional[str] = None
+    ml_zone_id: Optional[int] = None
+    low_moisture_threshold: float = Field(30.0, ge=0.0, le=95.0)
+    high_moisture_threshold: float = Field(70.0, ge=5.0, le=100.0)
+
+
+class HistoricalAnalyzeRequest(BaseModel):
+    zone: str = Field(..., description="One of zone_1, zone_2, zone_4, zone_5")
+    start_date: str = Field(..., description="ISO date YYYY-MM-DD")
+    end_date: str = Field(..., description="ISO date YYYY-MM-DD")
+    crop: str = Field(..., description="Crop key from crop_coefficients.json")
+    growth_stage: str = Field(..., description="initial, mid, or end")
+    selected_kc: Optional[float] = Field(None, description="Explicit Kc selection for range stages")
+    include_ml: bool = Field(True, description="Include leak-free historical 24h ML comparison")
+    algorithm: str = Field("catboost", description="catboost, xgboost, random_forest, decision_tree, svr, or linear_regression")
 
 
 @app.get("/ml", response_class=HTMLResponse)
@@ -267,3 +312,252 @@ def api_weather_forecast(
         raise HTTPException(status_code=400, detail=str(exc))
     except WeatherForecastError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+@app.get("/historical", response_class=HTMLResponse)
+def read_historical(request: Request):
+    """Geçmiş Veri Analizi sayfası."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"initial_section": "historical", "initial_phase": "overview"},
+    )
+
+
+@app.get("/presentation", response_class=HTMLResponse)
+def read_presentation(request: Request):
+    """Proje Anlatımı ve Sunum sayfası."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"initial_section": "presentation", "initial_phase": "overview"},
+    )
+
+
+@app.get("/dataset", response_class=HTMLResponse)
+def read_dataset(request: Request):
+    """Veri Seti ve Aktif Bölgeler sayfası."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"initial_section": "dataset", "initial_phase": "overview"},
+    )
+
+
+@app.get("/api/historical/zones")
+def api_historical_zones():
+    """Tarihsel analiz için desteklenen sulama bölgelerini ve tarih aralıklarını döndürür."""
+    try:
+        return {"zones": get_historical_zones()}
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/api/historical/available-dates")
+def api_historical_available_dates(zone: str = Query("zone_1")):
+    """Seçili bölgedeki kullanılabilir tarihleri ve günlük ET0 uygunluğunu döndürür."""
+    try:
+        return get_available_dates(zone)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/historical/analyze")
+def api_historical_analyze(payload: HistoricalAnalyzeRequest):
+    """Seçili bölge ve tarih aralığı için tarihsel ET0, ETc, yağış, nem ve ML analizi çalıştırır."""
+    try:
+        return analyze_historical_period(
+            zone=payload.zone,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            crop=payload.crop,
+            growth_stage=payload.growth_stage,
+            selected_kc=payload.selected_kc,
+            include_ml=payload.include_ml,
+            algorithm=payload.algorithm,
+        )
+    except (CropWaterRequirementError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/irrigation", response_class=HTMLResponse)
+def read_irrigation(request: Request):
+    """Sulama Önerisi ve Su Dengesi sayfası."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"initial_section": "irrigation", "initial_phase": "overview"},
+    )
+
+
+@app.get("/api/irrigation/crops")
+def api_irrigation_crops():
+    """data/reference/crop_coefficients.json üzerinden ürün ve Kc referans kataloğunu döndürür."""
+    data = load_crop_coefficients()
+    crops_out = []
+    for key, entry in data.get("crops", {}).items():
+        kc_map = entry.get("kc")
+        supported = kc_map is not None and entry.get("status") != "unavailable"
+        stages = {}
+        if supported and isinstance(kc_map, dict):
+            for st_key, st_val in kc_map.items():
+                stages[st_key] = {
+                    "growth_stage": st_val.get("growth_stage", st_key),
+                    "growth_stage_tr": st_val.get("growth_stage_tr", st_key),
+                    "classification": st_val.get("classification"),
+                    "value": st_val.get("value"),
+                    "min": st_val.get("min"),
+                    "max": st_val.get("max"),
+                    "is_range": "min" in st_val and "max" in st_val and st_val.get("value") is None,
+                    "fao_reference": st_val.get("fao_reference"),
+                    "assumptions_and_limitations": st_val.get("assumptions_and_limitations"),
+                }
+        crops_out.append(
+            {
+                "key": key,
+                "display_name": entry.get("display_name", key),
+                "fao_name": entry.get("fao_name"),
+                "botanical_family": entry.get("botanical_family"),
+                "supported": supported,
+                "status": "supported" if supported else entry.get("status", "unavailable"),
+                "note": entry.get("note"),
+                "stages": stages,
+            }
+        )
+    return {"source": data.get("source", {}), "crops": crops_out}
+
+
+@app.post("/api/irrigation/recommend")
+def api_irrigation_recommend(payload: IrrigationRecommendRequest):
+    """24 saatlik hava tahmini, FAO-56 ETc ve isteğe bağlı ML nem tahminiyle ön sulama önerisi üretir."""
+    try:
+        # Validate crop, stage, and Kc selection before calling external weather API
+        get_crop_stage_kc(crop=payload.crop, growth_stage=payload.growth_stage)
+        if payload.use_ml_prediction and payload.predicted_soil_moisture_24h is None:
+            raise IrrigationRecommendationError(
+                "Son ML tahmini kullanılmak istendi ancak predicted_soil_moisture_24h değeri sağlanmadı."
+            )
+
+        forecast = fetch_next_24h_forecast(
+            latitude=payload.latitude,
+            longitude=payload.longitude,
+            elevation_m=payload.elevation_m,
+            timezone_param=payload.timezone,
+            include_comparison=True,
+        )
+
+        rec = calculate_irrigation_recommendation(
+            crop=payload.crop,
+            growth_stage=payload.growth_stage,
+            forecast_payload=forecast,
+            selected_kc=payload.selected_kc,
+            effective_precip_fraction=payload.effective_precip_fraction,
+            irrigation_efficiency=payload.irrigation_efficiency,
+            predicted_soil_moisture_24h=payload.predicted_soil_moisture_24h if payload.use_ml_prediction else None,
+            current_soil_moisture=payload.current_soil_moisture if payload.use_ml_prediction else None,
+            low_moisture_threshold=payload.low_moisture_threshold,
+            high_moisture_threshold=payload.high_moisture_threshold,
+        )
+
+        rec["weather_forecast"] = {
+            "source": forecast.get("source"),
+            "status": forecast.get("status"),
+            "location": forecast.get("location"),
+            "window": forecast.get("window"),
+            "summary_24h": forecast.get("summary_24h"),
+            "et0_method_comparison": forecast.get("et0_method_comparison"),
+            "warnings": forecast.get("warnings", []),
+        }
+        rec["ml_context"] = {
+            "used": bool(payload.use_ml_prediction),
+            "ml_prediction_timestamp": payload.ml_prediction_timestamp if payload.use_ml_prediction else None,
+            "ml_algorithm_label": payload.ml_algorithm_label if payload.use_ml_prediction else None,
+            "ml_zone_id": payload.ml_zone_id if payload.use_ml_prediction else None,
+            "time_context_note": (
+                f"Seçili ML tahmini ({payload.ml_prediction_timestamp or 'zaman belirtilmedi'}) ile "
+                f"canlı Open-Meteo 24 saatlik hava tahmini ({forecast.get('window', {}).get('start_time')} – "
+                f"{forecast.get('window', {}).get('end_time')}) farklı zaman bağlamlarına ait olabilir; "
+                "iki kaynak şeffaf biçimde ayrı değerlendirilir."
+            )
+            if payload.use_ml_prediction
+            else "ML toprak nemi tahmini dahil edilmedi; yalnızca 24 saatlik atmosferik su dengesi hesaplandı.",
+        }
+        return rec
+    except (CropWaterRequirementError, IrrigationRecommendationError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except WeatherForecastError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc))
+
+
+@app.get("/historical", response_class=HTMLResponse)
+def read_historical(request: Request):
+    """Geçmiş Veri Analizi sayfası."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"initial_section": "historical", "initial_phase": "overview"},
+    )
+
+
+@app.get("/presentation", response_class=HTMLResponse)
+def read_presentation(request: Request):
+    """Proje Anlatımı ve Sunum sayfası."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"initial_section": "presentation", "initial_phase": "overview"},
+    )
+
+
+@app.get("/dataset", response_class=HTMLResponse)
+def read_dataset(request: Request):
+    """Veri Seti ve Aktif Bölgeler sayfası."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"initial_section": "dataset", "initial_phase": "overview"},
+    )
+
+
+@app.get("/api/historical/zones")
+def api_historical_zones():
+    """Tarihsel analiz için desteklenen sulama bölgelerini ve tarih aralıklarını döndürür."""
+    try:
+        return {"zones": get_historical_zones()}
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/api/historical/available-dates")
+def api_historical_available_dates(zone: str = Query("zone_1")):
+    """Seçili bölgedeki kullanılabilir tarihleri ve günlük ET0 uygunluğunu döndürür."""
+    try:
+        return get_available_dates(zone)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/historical/analyze")
+def api_historical_analyze(payload: HistoricalAnalyzeRequest):
+    """Seçili bölge ve tarih aralığı için tarihsel ET0, ETc, yağış, nem ve ML analizi çalıştırır."""
+    try:
+        return analyze_historical_period(
+            zone=payload.zone,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            crop=payload.crop,
+            growth_stage=payload.growth_stage,
+            selected_kc=payload.selected_kc,
+            include_ml=payload.include_ml,
+            algorithm=payload.algorithm,
+        )
+    except (CropWaterRequirementError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))

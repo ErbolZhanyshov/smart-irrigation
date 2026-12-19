@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akıllı Sulama Sistemi – Veri Madenciliği &amp; EDA Paneli</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=20261214vert">
+    <title>Akıllı Sulama Sistemi – Hassas Tarım &amp; Veri Madenciliği Platformu</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=20261219redesign">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 <body data-initial-section="{{ initial_section | default('home') }}" data-initial-phase="{{ initial_phase | default('overview') }}">
 
@@ -27,14 +30,18 @@
         </div>
 
         <nav class="sidebar-nav">
-            <div class="nav-group-label">MENÜ</div>
+            <div class="nav-group-label">ANA BÖLÜMLER</div>
             <button class="nav-item active" data-section="home">
                 <span class="nav-icon">🏠</span>
-                <span>Ana Sayfa</span>
+                <span>Genel Bakış</span>
+            </button>
+            <button class="nav-item" data-section="dataset">
+                <span class="nav-icon">🗂️</span>
+                <span>Veri Seti</span>
             </button>
             <button class="nav-item" data-section="eda">
                 <span class="nav-icon">📊</span>
-                <span>EDA (Keşifsel Veri Analizi)</span>
+                <span>Keşifsel Veri Analizi (EDA)</span>
             </button>
 
             <div class="nav-group-label eda-sub-label">EDA AŞAMALARI</div>
@@ -49,7 +56,7 @@
             <div class="nav-group-label eda-sub-label">MACHINE LEARNING</div>
             <button class="nav-item" data-section="ml">
                 <span class="nav-icon">🤖</span>
-                <span>Machine Learning</span>
+                <span>Makine Öğrenmesi</span>
             </button>
             <div class="sidebar-subnav" id="sidebar-ml-subnav">
                 <button class="ml-subnav-item active" data-ml-page="overview">📊 Genel Bakış</button>
@@ -63,6 +70,19 @@
                 <button class="ml-subnav-item" data-ml-page="comparison">⚖️ Yedi Algoritmanın Karşılaştırılması</button>
                 <button class="ml-subnav-item" data-ml-page="predict">🎯 Akıllı Sulama Simülatörü</button>
             </div>
+            <div class="nav-group-label eda-sub-label">SULAMA &amp; SUNUM</div>
+            <button class="nav-item" data-section="irrigation">
+                <span class="nav-icon">💧</span>
+                <span>Akıllı Sulama Sistemi</span>
+            </button>
+            <button class="nav-item" data-section="historical">
+                <span class="nav-icon">📅</span>
+                <span>Geçmiş Veri Analizi</span>
+            </button>
+            <button class="nav-item" data-section="presentation">
+                <span class="nav-icon">🎓</span>
+                <span>Proje Anlatımı</span>
+            </button>
         </nav>
 
         <div class="sidebar-footer">
@@ -142,6 +162,48 @@
                         <h3>Zamansal Analiz</h3>
                         <p>Zaman serisi seyri, saatlik/haftalık eğilimler, sulama/yağış olay tepkisi ve gerçek zamanlı gecikme analizi.</p>
                     </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 18px;">
+                <h2>Sistem Özeti ve Hızlı Geçiş</h2>
+                <div class="sim-transparency-grid" style="margin-top: 10px;">
+                    <div class="sim-transparency-item">
+                        <strong>7 ML Algoritması (24s Nem Tahmini)</strong>
+                        CatBoost (MAE 3.0393%) ve XGBoost (R² 0.9612) önde olmak üzere 7 model ortak doğrulama setinde (n=4.968) değerlendirilmiştir.
+                    </div>
+                    <div class="sim-transparency-item">
+                        <strong>FAO-56 Fiziksel Su Tüketimi</strong>
+                        Penman-Monteith \(ET_0\) ve FAO-56 Tablo 12 \(K_c\) katsayıları ile \(ET_c = K_c \times ET_0\) ön su dengesi hesaplanır.
+                    </div>
+                </div>
+                <div class="pred-actions" style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px;">
+                    <button type="button" class="btn btn-primary" onclick="showSection('dataset')">🗂️ Veri Setini İncele</button>
+                    <button type="button" class="btn btn-primary" onclick="showSection('irrigation')">💧 Akıllı Sulama Sistemi</button>
+                    <button type="button" class="btn btn-primary" onclick="showSection('historical')">📅 Geçmiş Veri Analizi</button>
+                    <button type="button" class="btn" onclick="showSection('presentation')">🎓 Proje Anlatımı (13 Bölüm)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= VERİ SETİ BÖLÜMÜ ======================= -->
+        <section id="section-dataset" class="page-section hidden">
+            <div class="section-header">
+                <h1>Veri Seti ve Aktif Sulama Bölgeleri</h1>
+                <p class="section-desc">Mendeley Data (CC BY 4.0) — Arnesano, Lecce, İtalya (2025) çoklu sektör hassas sulama veri seti özeti.</p>
+            </div>
+            <div class="kpi-grid" id="dataset-kpi-grid"></div>
+            <div class="card" style="margin-top: 18px;">
+                <h3>Aktif Tarım Bölgeleri (Doğal Satır Sayıları ve Tarih Kapsamı)</h3>
+                <div class="dataset-zone-grid" id="dataset-zones-grid"></div>
+            </div>
+            <div class="card" style="margin-top: 18px;">
+                <h3>Değişken Grupları ve Temizleme Kuralları</h3>
+                <div class="sim-transparency-grid" style="margin-top: 10px;">
+                    <div class="sim-transparency-item"><strong>Toprak Sensörleri</strong><code>soil_moisture</code> (0–100 göreceli), <code>soil_temperature_0-7cm</code>, <code>soil_temperature_7-18cm</code>, <code>ec</code>, <code>ph</code>.</div>
+                    <div class="sim-transparency-item"><strong>Meteoroloji (ERA5, 10 dk)</strong><code>weather_temp</code> (°C), <code>weather_humidity</code> (%), <code>weather_radiation</code> (W/m²), <code>weather_wind_speed</code> (km/h, 10 m), <code>weather_pressure</code> (hPa), <code>weather_rain</code> (mm/saat enterpole).</div>
+                    <div class="sim-transparency-item"><strong>Aktüatör &amp; Kalite Bayrakları</strong><code>irrigation_duration_minutes</code>, <code>water_vol_past_4h</code>, <code>ec_flag</code>, <code>ph_flag</code>, <code>soil_moisture_flag</code>, <code>long_missing_period_flag</code>.</div>
+                    <div class="sim-transparency-item"><strong>Bölge 3 Neden Arşivlendi?</strong>Bölge 3 veri setinde kronik sensör kopuklukları ve yetersiz süreklilik nedeniyle modelleme kapsamı dışında bırakılmıştır.</div>
                 </div>
             </div>
         </section>
@@ -1663,10 +1725,409 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
             </div>
         </section>
 
+        <!-- ======================= SULAMA ÖNERİSİ BÖLÜMÜ ======================= -->
+        <section id="section-irrigation" class="page-section hidden">
+            <div class="section-header">
+                <h1>Sulama Önerisi ve Ön Su Dengesi</h1>
+                <p class="section-desc">Open-Meteo 24 saatlik hava tahmini, FAO-56 bitki katsayıları (Kc) ve isteğe bağlı ML toprak nemi tahmini ile şeffaf ön su dengesi hesaplaması.</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 18px;">
+                <h3>1. Ürün, Gelişim Dönemi ve Konum Ayarları</h3>
+                <p class="muted">Katsayılar <code>data/reference/crop_coefficients.json</code> dosyasından dinamik okunur. Katsayısı doğrulanmamış ürünler (ör. Yaban Mersini) bilinçli olarak desteklenmez.</p>
+
+                <form id="irrigation-form" style="margin-top: 14px;">
+                    <div class="pred-grid">
+                        <div class="pred-field">
+                            <label for="irr-crop">Ürün Seçimi</label>
+                            <select id="irr-crop"></select>
+                        </div>
+                        <div class="pred-field">
+                            <label for="irr-stage">Gelişim Dönemi</label>
+                            <select id="irr-stage">
+                                <option value="initial">Başlangıç (Initial — Kc ini)</option>
+                                <option value="mid" selected>Orta Dönem (Mid-season — Kc mid)</option>
+                                <option value="end">Sezon Sonu (End-season — Kc end)</option>
+                            </select>
+                        </div>
+                        <div class="pred-field hidden" id="irr-selected-kc-group">
+                            <label for="irr-selected-kc">Seçili Kc (İsteğe Bağlı — Aralık: <span id="irr-kc-range-label">0.70–0.90</span>)</label>
+                            <input type="number" id="irr-selected-kc" step="0.01" placeholder="Boş bırakılırsa aralık hesaplanır">
+                        </div>
+                        <div class="pred-field">
+                            <label for="irr-lat">Enlem (Varsayılan: Arnesano, Lecce)</label>
+                            <input type="number" id="irr-lat" value="40.335" min="-90" max="90" step="0.001">
+                        </div>
+                        <div class="pred-field">
+                            <label for="irr-lon">Boylam (Varsayılan: Arnesano, Lecce)</label>
+                            <input type="number" id="irr-lon" value="17.997" min="-180" max="180" step="0.001">
+                        </div>
+                        <div class="pred-field">
+                            <label for="irr-eff-precip">Etkili Yağış Katsayısı (İsteğe Bağlı, 0–1)</label>
+                            <input type="number" id="irr-eff-precip" min="0" max="1" step="0.05" placeholder="Doğrulanmış değer yoksa boş bırakın">
+                        </div>
+                        <div class="pred-field">
+                            <label for="irr-efficiency">Sulama Randımanı (İsteğe Bağlı, 0–1]</label>
+                            <input type="number" id="irr-efficiency" min="0.05" max="1" step="0.05" placeholder="Örn. 0.90 (belirtilmezse brüt hesaplanmaz)">
+                        </div>
+                    </div>
+
+                    <div class="callout callout-warn hidden" id="irr-crop-notice" style="margin-top: 12px;"></div>
+
+                    <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+                            <input type="checkbox" id="irr-use-ml">
+                            <span>Son ML Tahminini Kullan (Akıllı Sulama Simülatöründeki son 24s nem tahmini)</span>
+                        </label>
+                        <div id="irr-ml-context-box" class="muted" style="margin-top: 6px; font-size: 13px;">
+                            ML tahmini seçilmedi; yalnızca 24 saatlik atmosferik su dengesi hesaplanacaktır.
+                        </div>
+                    </div>
+
+                    <div class="pred-actions" style="margin-top: 16px;">
+                        <button type="submit" class="btn btn-primary" id="btn-irr-run">24 Saatlik Ön Su Dengesini Hesapla</button>
+                    </div>
+                </form>
+
+                <div class="callout callout-warn hidden" id="irr-error-box" style="margin-top: 12px;"></div>
+            </div>
+
+            <div class="card hidden" id="irr-results-card">
+                <h3>2. Ön Su Dengesi ve Sulama Durumu Sonucu</h3>
+                <div class="sim-status-banner" id="irr-status-banner" style="margin-top: 10px;">-</div>
+                <p id="irr-explanation" style="margin-top: 10px;"></p>
+
+                <div class="kpi-grid" id="irr-kpi-grid" style="margin-top: 14px;"></div>
+
+                <div id="irr-ml-result-box" class="hidden" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+                    <h4>ML Toprak Nemi ve Referans Eşik Değerlendirmesi</h4>
+                    <div id="irr-ml-details" style="margin-top: 6px;"></div>
+                </div>
+
+                <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+                    <h4>Varsayımlar, Eksik Veriler ve Bilimsel Sınırlamalar</h4>
+                    <div class="sim-transparency-grid" id="irr-limitations-grid" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= GEÇMİŞ VERİ ANALİZİ BÖLÜMÜ ======================= -->
+        <section id="section-historical" class="page-section hidden">
+            <div class="section-header">
+                <h1>Geçmiş Veri Analizi</h1>
+                <p class="section-desc">Seçilen sulama bölgesi ve tarih aralığı için temizlenmiş sensör/meteoroloji veri setlerinden günlük FAO-56 ET0, ETc, düzeltilmiş yağış, toprak nemi istatistikleri ve sızıntısız 24 saatlik ML karşılaştırması.</p>
+            </div>
+
+            <div class="card" style="margin-bottom: 18px;">
+                <h3>1. Bölge, Tarih Aralığı ve Ürün Seçimi</h3>
+                <p class="muted">Tüm meteoroloji ve sensör verileri doğrudan seçilen bölgenin temizlenmiş CSV dosyasından okunur; kullanıcı tarafından elle meteoroloji verisi girilmez.</p>
+
+                <form id="historical-form" style="margin-top: 14px;">
+                    <div class="pred-grid">
+                        <div class="pred-field">
+                            <label for="hist-zone">Sulama Bölgesi</label>
+                            <select id="hist-zone"></select>
+                        </div>
+                        <div class="pred-field">
+                            <label for="hist-start-date">Başlangıç Tarihi</label>
+                            <input type="date" id="hist-start-date" required>
+                        </div>
+                        <div class="pred-field">
+                            <label for="hist-end-date">Bitiş Tarihi</label>
+                            <input type="date" id="hist-end-date" required>
+                        </div>
+                        <div class="pred-field">
+                            <label for="hist-crop">Ürün</label>
+                            <select id="hist-crop"></select>
+                        </div>
+                        <div class="pred-field">
+                            <label for="hist-stage">Gelişim Dönemi</label>
+                            <select id="hist-stage">
+                                <option value="initial">Başlangıç (Initial — Kc ini)</option>
+                                <option value="mid" selected>Orta Dönem (Mid-season — Kc mid)</option>
+                                <option value="end">Sezon Sonu (End-season — Kc end)</option>
+                            </select>
+                        </div>
+                        <div class="pred-field hidden" id="hist-selected-kc-group">
+                            <label for="hist-selected-kc">Seçili Kc (İsteğe Bağlı — Aralık: <span id="hist-kc-range-label">0.70–0.90</span>)</label>
+                            <input type="number" id="hist-selected-kc" step="0.01" placeholder="Boş bırakılırsa aralık hesaplanır">
+                        </div>
+                        <div class="pred-field">
+                            <label for="hist-ml-algo">ML Modeli (24s Karşılaştırma)</label>
+                            <select id="hist-ml-algo">
+                                <option value="catboost">CatBoost</option>
+                                <option value="xgboost">XGBoost</option>
+                                <option value="random_forest">Random Forest</option>
+                                <option value="decision_tree">Decision Tree</option>
+                                <option value="svr">SVR</option>
+                                <option value="linear_regression">Linear Regression</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="muted" id="hist-date-availability-info" style="margin-top: 8px; font-size: 13px;"></div>
+                    <div class="sim-status-banner normal hidden" id="hist-range-preview-banner" style="margin-top: 8px;"></div>
+                    <div class="callout callout-warn hidden" id="hist-crop-notice" style="margin-top: 10px;"></div>
+
+                    <div style="margin-top: 12px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+                            <input type="checkbox" id="hist-include-ml" checked>
+                            <span>Seçili tarih aralığı için sızıntısız 24 saatlik ML toprak nemi tahminini hesapla ve gerçekleşen değerle karşılaştır</span>
+                        </label>
+                    </div>
+
+                    <div class="pred-actions" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;">
+                        <button type="submit" class="btn btn-primary" id="btn-hist-run">Geçmiş Verileri Analiz Et</button>
+                        <button type="button" class="btn" id="btn-hist-example-z1">📌 Örnek Seçim: Bölge 1 (24–28 Temmuz 2025, Domates)</button>
+                        <button type="button" class="btn" id="btn-hist-valid-range">✅ Geçerli Tarih Aralığını Seç</button>
+                    </div>
+                </form>
+
+                <div class="callout callout-warn hidden" id="hist-error-box" style="margin-top: 12px;"></div>
+            </div>
+
+            <div class="hidden" id="hist-results-wrap">
+                <div class="kpi-grid" id="hist-kpi-grid"></div>
+
+                <div class="card" id="hist-ml-card" style="margin-top: 18px;">
+                    <h3>ML 24 Saatlik Toprak Nemi Performans Özeti</h3>
+                    <div id="hist-ml-summary" style="margin-top: 8px;"></div>
+                </div>
+
+                <div class="chart-grid" style="margin-top: 18px;">
+                    <div class="card chart-box">
+                        <h3>Günlük ET0 ve ETc (mm/gün)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-hist-eto-etc"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Günlük Düzeltilmiş Yağış (mm/gün)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-hist-rain"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>Günlük Ortalama Toprak Nemi Eğilimi (%)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-hist-sm"></canvas></div>
+                    </div>
+                    <div class="card chart-box">
+                        <h3>ML Tahmini vs. 24 Saat Sonrası Gerçek Nem (%)</h3>
+                        <div class="canvas-wrap"><canvas id="chart-hist-ml"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 18px;">
+                    <h3>Günlük Analiz Tablosu</h3>
+                    <div style="overflow-x: auto; margin-top: 10px;">
+                        <table class="data-table" id="hist-daily-table">
+                            <thead>
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>ET0 (mm)</th>
+                                    <th>Kc</th>
+                                    <th>ETc (mm)</th>
+                                    <th>Yağış (mm)</th>
+                                    <th>Ort. Toprak Nemi (%)</th>
+                                    <th>Veri Durumu</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 18px;">
+                    <h3>Bilimsel Açıklama, Varsayımlar ve Sınırlamalar</h3>
+                    <div class="sim-transparency-grid" id="hist-explanation-grid" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= PROJE ANLATIMI BÖLÜMÜ ======================= -->
+        <section id="section-presentation" class="page-section hidden">
+            <div class="section-header">
+                <h1>Proje Anlatımı — Akıllı Sulama Sistemi</h1>
+                <p class="section-desc">Veri Madenciliği, Makine Öğrenmesi (7 Algoritma) ve FAO-56 Penman-Monteith fiziksel su tüketimi hesaplamalarının bütünleşik sunum rehberi.</p>
+            </div>
+
+            <div class="ml-tabs" style="margin-bottom: 18px;">
+                <button type="button" class="ml-tab pres-tab active" data-pres-tab="overview">1–5. Problem, Veri Seti &amp; EDA</button>
+                <button type="button" class="ml-tab pres-tab" data-pres-tab="ml">6–7. Makine Öğrenmesi (7 Model)</button>
+                <button type="button" class="ml-tab pres-tab" data-pres-tab="irrigation">8–10. ET₀, ETc &amp; Su Dengesi</button>
+                <button type="button" class="ml-tab pres-tab" data-pres-tab="modes">11. Geçmiş &amp; Tahmin Modları</button>
+                <button type="button" class="ml-tab pres-tab" data-pres-tab="examples">12–13. Örnekler, Sınırlamalar &amp; Sonuç</button>
+            </div>
+
+            <!-- TAB 1: 1-5 PROBLEM, AMAÇLAR, VERİ SETİ, ÖN İŞLEME, EDA -->
+            <div class="pres-panel" id="pres-panel-overview">
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 1–2</span><h3>Problem Tanımı ve Proje Amaçları</h3></div>
+                    <p>Geleneksel sulama sistemleri sabit zamanlayıcılara dayandığı için değişen iklim, radyasyon ve bitki gelişim dönemlerini dikkate almaz. Bu proje; <strong>24 saat sonraki toprak nemini makine öğrenmesiyle tahmin etmeyi</strong> ve <strong>FAO-56 Penman-Monteith</strong> fiziksel modeliyle şeffaf bitki su tüketimi (\(ET_c\)) ve ön su dengesi sunmayı amaçlar.</p>
+                    <div class="workflow-stepper">
+                        <span class="workflow-step">Sensör &amp; Hava Verileri</span><span class="workflow-arrow">→</span>
+                        <span class="workflow-step">Veri Temizleme</span><span class="workflow-arrow">→</span>
+                        <span class="workflow-step">EDA</span><span class="workflow-arrow">→</span>
+                        <span class="workflow-step">7 ML Modeli</span><span class="workflow-arrow">→</span>
+                        <span class="workflow-step">24s Nem Tahmini (%)</span><span class="workflow-arrow">→</span>
+                        <span class="workflow-step">FAO-56 ET₀ &amp; ETc</span><span class="workflow-arrow">→</span>
+                        <span class="workflow-step">Sulama Karar Desteği</span>
+                    </div>
+                </div>
+
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 3–5</span><h3>Veri Seti, Ön İşleme ve Keşifsel Veri Analizi (EDA)</h3></div>
+                    <div class="sim-transparency-grid">
+                        <div class="sim-transparency-item"><strong>Veri Kaynağı</strong>Mendeley Data (CC BY 4.0) — Arnesano, Lecce, İtalya (2025). 45.950 temizlenmiş 10 dakikalık gözlem (Bölge 1, 2, 4, 5).</div>
+                        <div class="sim-transparency-item"><strong>Veri Ön İşleme</strong>Fiziksel aralık denetimi (EC, pH, nem), kronik kesintili Bölge 3'ün arşivlenmesi, 24 saatlik kronolojik ambargo boşluğu (sızıntı önleme).</div>
+                        <div class="sim-transparency-item"><strong>EDA Bulguları</strong>Ortak hava bloğunda sıcaklık-nem (\(r = -0.79\)) ve nem-radyasyon (\(r = -0.79\)) negatif korelasyonu; sulama/yağış sonrası nem tepki eğrileri.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: 6-7 MAKİNE ÖĞRENMESİ METODOLOJİSİ VE KARŞILAŞTIRMA -->
+            <div class="pres-panel hidden" id="pres-panel-ml">
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 6</span><h3>Makine Öğrenmesi Metodolojisi ve Değerlendirme Metrikleri</h3></div>
+                    <p>Tüm modellerin ortak hedefi <strong>24 saat sonraki göreceli toprak nemidir</strong> (\(y_i \in [0, 100]\%\)). Doğrulama metrikleri:</p>
+                    <div class="formula-box">
+                        $$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|, \qquad \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}, \qquad R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}$$
+                    </div>
+                    <p class="muted"><strong>Not:</strong> MAE ve RMSE hata metrikleridir (düşük olması iyidir). \(R^2\) açıklanan varyans oranıdır (sınıflandırma doğruluğu değildir). Aşağıdaki sonuçlar test seti değil, <strong>doğrulama seti</strong> sonuçlarıdır.</p>
+                </div>
+
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 7</span><h3>7 Algoritma — Ortak Doğrulama Sonuçları (Birleşik Model, EC Dahil, n = 4.968)</h3></div>
+                    <div style="overflow-x: auto; margin-top: 10px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Algoritma</th><th>Matematiksel Prensip &amp; Projedeki Rolü</th><th>Doğrulama MAE (%)</th><th>Doğrulama RMSE (%)</th><th>Doğrulama R²</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>CatBoost</strong></td><td>Simetrik karar ağaçları (\(\hat{y}=\sum f_k(x)\)); yerel eksik/kategorik işleme ile en düşük MAE.</td><td><strong>3.0393</strong></td><td>4.9878</td><td>0.9595</td></tr>
+                                <tr><td><strong>XGBoost</strong></td><td>İkinci dereceden gradyan artırmalı ağaçlar; en yüksek \(R^2\) ve en düşük RMSE.</td><td>3.1645</td><td><strong>4.8852</strong></td><td><strong>0.9612</strong></td></tr>
+                                <tr><td><strong>Random Forest</strong></td><td>Bootstrap örneklemli çoklu karar ağacı ortalaması; varyansı azaltır.</td><td>3.5283</td><td>6.1323</td><td>0.9388</td></tr>
+                                <tr><td><strong>Decision Tree</strong></td><td>Özyinelemeli eşik bölünmeleri; yorumlanabilir ancak tek başına ekstrapolasyonsuz.</td><td>3.5326</td><td>6.1183</td><td>0.9391</td></tr>
+                                <tr><td><strong>SVR</strong></td><td>RBF çekirdeği ile \(\varepsilon\)-duyarsız bant içinde marjin optimizasyonu.</td><td>3.8648</td><td>6.4716</td><td>0.9318</td></tr>
+                                <tr><td><strong>LSTM</strong></td><td>12/24 ardışık 10 dk penceresini işleyen kapılı tekrarlayan sinir ağı.</td><td>4.9087</td><td>7.2072</td><td>0.9155</td></tr>
+                                <tr><td><strong>Linear Regression</strong></td><td>OLS (\(\hat{y}=\beta_0+\sum \beta_j x_j\)); temel doğrusal kıyaslama referansı.</td><td>5.2733</td><td>8.0407</td><td>0.8948</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card chart-box">
+                    <h3>Doğrulama MAE (%) Karşılaştırması</h3>
+                    <div class="canvas-wrap"><canvas id="chart-pres-ml-mae"></canvas></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: 8-10 ET0, ETc VE SULAMA ÖNERİSİ -->
+            <div class="pres-panel hidden" id="pres-panel-irrigation">
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 8</span><h3>Referans Evapotranspirasyon (\(ET_0\)) — FAO-56 Penman-Monteith</h3></div>
+                    <div class="formula-box">
+                        $$ET_0 = \frac{0.408 \, \Delta \, (R_n - G) + \gamma \, \frac{900}{T + 273} \, u_2 \, (e_s - e_a)}{\Delta + \gamma \, (1 + 0.34 \, u_2)}$$
+                    </div>
+                    <div class="formula-var-list">
+                        <div class="formula-var-item"><strong>\(ET_0\)</strong>: Referans evapotranspirasyon (mm/gün)</div>
+                        <div class="formula-var-item"><strong>\(R_n\)</strong>: Net radyasyon (\(\text{MJ m}^{-2}\text{ gün}^{-1}\))</div>
+                        <div class="formula-var-item"><strong>\(G\)</strong>: Toprak ısı akısı (\(G_{\text{gün}}=0\))</div>
+                        <div class="formula-var-item"><strong>\(T\)</strong>: Günlük ortalama sıcaklık (\((T_{\max}+T_{\min})/2\), °C)</div>
+                        <div class="formula-var-item"><strong>\(u_2\)</strong>: 2 m rüzgar hızı (10 m km/h \(\rightarrow\) m/s \(\rightarrow u_2\))</div>
+                        <div class="formula-var-item"><strong>\(e_s, e_a\)</strong>: Doymuş ve gerçek buhar basıncı (kPa)</div>
+                        <div class="formula-var-item"><strong>\(\Delta\)</strong>: Buhar basıncı eğrisi eğimi (\(\text{kPa }^\circ\text{C}^{-1}\))</div>
+                        <div class="formula-var-item"><strong>\(\gamma\)</strong>: Psikrometrik sabit (\(0.665\times 10^{-3} P\), \(\text{kPa }^\circ\text{C}^{-1}\))</div>
+                    </div>
+                </div>
+
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 9–10</span><h3>Bitki Su Tüketimi (\(ET_c\)) ve Ön Su Dengesi</h3></div>
+                    <div class="formula-box">
+                        $$ET_c = K_c \times ET_0 \qquad (1\text{ mm} = 1\text{ L/m}^2)$$
+                        $$\text{Net Sulama Gereksinimi} = \max(0,\ ET_c - P_e), \qquad \text{Brüt Sulama Gereksinimi} = \frac{\text{Net Sulama Gereksinimi}}{E_a}$$
+                    </div>
+                    <p class="muted"><strong>Önemli:</strong> \(ET_c\) bitki su tüketimidir; otomatik sulama hacmi değildir. \(P_e\) yalnızca \(P=0\) iken veya açık katsayı girildiğinde; brüt sulama ise yalnızca açık \(E_a \in (0,1]\) girildiğinde hesaplanır.</p>
+                    <table class="data-table" style="margin-top: 10px;">
+                        <thead>
+                            <tr><th>Ürün</th><th>Başlangıç (\(K_{c\text{ ini}}\))</th><th>Orta Dönem (\(K_{c\text{ mid}}\))</th><th>Sezon Sonu (\(K_{c\text{ end}}\))</th><th>Durum (FAO-56 Tablo 12)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Domates</strong></td><td>0.60 (<em>Solanaceae</em> grup)</td><td>1.15</td><td>0.70 – 0.90 (aralık)</td><td>Desteklenir</td></tr>
+                            <tr><td><strong>Kabak (Zucchini)</strong></td><td>0.50 (<em>Cucurbitaceae</em> grup)</td><td>0.95</td><td>0.75</td><td>Desteklenir</td></tr>
+                            <tr><td><strong>Yaban Mersini</strong></td><td><code>null</code></td><td><code>null</code></td><td><code>null</code></td><td>Desteklenmez (doğrulanmış \(K_c\) yok)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: 11 GEÇMİŞ VERİ ANALİZİ & CANLI TAHMİN -->
+            <div class="pres-panel hidden" id="pres-panel-modes">
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 11</span><h3>Geçmiş Veri Analizi ve Canlı Hava Tahmini Modları</h3></div>
+                    <div class="sim-transparency-grid">
+                        <div class="sim-transparency-item">
+                            <strong>Geçmiş Veri Analizi İş Akışı</strong>
+                            1) Bölge ve tarih aralığı seçilir. 2) Günlük gözlem yeterliliği (\( \ge 120/144\)) denetlenir. 3) Yeterli günlerde \(ET_0\) ve \(ET_c\) hesaplanır. 4) ERA5 yağışı \(\overline{\text{weather\_rain}}\times 24\) ile düzeltilir. 5) Sızıntısız 24s ML tahmini ile \(ts+24\text{h}\) gerçek nem karşılaştırılır.
+                        </div>
+                        <div class="sim-transparency-item">
+                            <strong>Canlı Tahmin Modu (Open-Meteo)</strong>
+                            Open-Meteo Forecast API üzerinden gelecek 24 saatin saatlik verileri çekilir. API \(ET_0\) toplamı ile yerel FAO-56 ayrı raporlanır; geçmiş sensör verileriyle sessizce karıştırılmaz.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: 12-13 ÖRNEKLER, SINIRLILIKLAR, SONUÇ & KAYNAKLAR -->
+            <div class="pres-panel hidden" id="pres-panel-examples">
+                <div class="sim-transparency-grid">
+                    <div class="pres-step-card">
+                        <div class="pres-step-header"><span class="pres-step-num">ÖRNEK 1</span><h3>Bölge 1 — 2025-07-24 (Tek Gün)</h3></div>
+                        <ul style="padding-left: 18px; line-height: 1.65;">
+                            <li>Gözlem: <code>144 / 144</code> tam gün | \(ET_0 = \mathbf{6.2092\text{ mm/gün}}\)</li>
+                            <li>Ürün: Domates, Orta Dönem (\(K_c = 1.15\))</li>
+                            <li>\(ET_c = 6.2092 \times 1.15 = 7.14058 \approx \mathbf{7.14\text{ mm/gün}} = \mathbf{7.14\text{ L/m}^2}\)</li>
+                            <li><em>Bu değer metrekare başına tahmini bitki su tüketimidir; kesin sulama önerisi değildir.</em></li>
+                        </ul>
+                    </div>
+                    <div class="pres-step-card">
+                        <div class="pres-step-header"><span class="pres-step-num">ÖRNEK 2</span><h3>Bölge 1 — 24–28 Temmuz 2025 (5 Gün)</h3></div>
+                        <ul style="padding-left: 18px; line-height: 1.65;">
+                            <li><strong>3 geçerli gün</strong> (24, 27, 28 Temmuz) + <strong>2 yetersiz gün</strong> (25, 26 Temmuz: 100 ve 109 gözlem).</li>
+                            <li>Toplamlar yalnızca geçerli günlerden hesaplanır:</li>
+                            <li>Toplam \(ET_0 = \mathbf{18.08\text{ mm}}\) | Toplam \(ET_c = \mathbf{20.79\text{ mm}}\) | Yağış \(= \mathbf{0.10\text{ mm}}\).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="pres-step-card">
+                    <div class="pres-step-header"><span class="pres-step-num">BÖLÜM 12–13</span><h3>Sınırlılıklar, Sonuç ve Kaynaklar</h3></div>
+                    <ul style="padding-left: 18px; line-height: 1.65;">
+                        <li><strong>Toprak Sensörü Sınırlaması:</strong> `soil_moisture` (`0–100`) göreceli okumadır; fiziksel tarla kapasitesi, solma noktası ve kök derinliği olmadan kesin sulama litresi hesaplanamaz.</li>
+                        <li><strong>Gelecek Geliştirmeler:</strong> Saha toprak kalibrasyonu, yaban mersini için doğrulanmış \(K_c\) literatür entegrasyonu ve otomatik damla sulama randımanı ölçümü.</li>
+                        <li><strong>Sonuç:</strong> Proje, 7 ML modelinin 24s toprak nemi tahminini FAO-56 fiziksel su tüketimi modeliyle bilimsel dürüstlük içinde birleştiren modüler bir karar destek platformudur.</li>
+                        <li><strong>Ana Referans:</strong> Allen, R. G., Pereira, L. S., Raes, D., &amp; Smith, M. (1998). <em>Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements</em>. FAO Irrigation and Drainage Paper 56. <a href="https://www.fao.org/4/x0490e/x0490e00.htm" target="_blank" rel="noopener">https://www.fao.org/4/x0490e/x0490e00.htm</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
     </main>
 </div>
 
 <script src="/static/js/eda.js?v=20261215box"></script>
 <script src="/static/js/ml.js?v=20261214rand"></script>
+<script src="/static/js/dataset.js?v=20261219"></script>
+<script src="/static/js/irrigation.js?v=20261219"></script>
+<script src="/static/js/historical.js?v=20261219"></script>
+<script src="/static/js/presentation.js?v=20261219"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ],
+            throwOnError: false
+        });
+    }
+});
+</script>
 </body>
 </html>
