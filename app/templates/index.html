@@ -1921,30 +1921,21 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 <div class="irr-hero-band">
                     <span class="ds-hero-kicker">HASSAS TARIM &amp; SU YÖNETİMİ</span>
                     <h1 class="irr-hero-title">AKILLI SULAMA SİSTEMİ</h1>
-                    <p class="irr-hero-sub">Canlı Open-Meteo Hava Tahmini ve Geçmiş Veri Seti Tabanlı İki Bağımsız Sulama Analiz Yöntemi</p>
+                    <p class="irr-hero-sub">Bilimsel Yöntem, Canlı Open-Meteo Hava Tahmini ve Geçmiş Veri Seti Analizi</p>
                     <div class="irr-hub-nav">
-                        <a href="#live-weather-calc" class="irr-hub-pill irr-hub-pill-live" onclick="document.getElementById('live-weather-calc')?.scrollIntoView({behavior:'smooth'}); return false;">🌤️ 01 — Canlı Hava Durumu Hesaplaması</a>
-                        <a href="#irrigation-method-comparison" class="irr-hub-pill irr-hub-pill-cmp" onclick="document.getElementById('irrigation-method-comparison')?.scrollIntoView({behavior:'smooth'}); return false;">⚖️ İki Yöntemin Karşılaştırması</a>
-                        <a href="#historical-data-calc" class="irr-hub-pill irr-hub-pill-hist" onclick="document.getElementById('historical-data-calc')?.scrollIntoView({behavior:'smooth'}); return false;">📅 02 — Geçmiş Veri Hesaplaması</a>
+                        <a href="#irr-scientific-method" class="irr-hub-pill irr-hub-pill-theory" onclick="document.getElementById('irr-scientific-method')?.scrollIntoView({behavior:'smooth'}); return false;">📐 1. Bilimsel Yöntem</a>
+                        <a href="#live-weather-calc" class="irr-hub-pill irr-hub-pill-live" onclick="document.getElementById('live-weather-calc')?.scrollIntoView({behavior:'smooth'}); return false;">🌤️ 2. Canlı Hava Durumu Hesaplaması</a>
+                        <a href="#historical-data-calc" class="irr-hub-pill irr-hub-pill-hist" onclick="document.getElementById('historical-data-calc')?.scrollIntoView({behavior:'smooth'}); return false;">📅 3. Geçmiş Veri Hesaplaması</a>
                     </div>
                 </div>
 
                 <!-- ===================================================================== -->
-                <!-- BÖLÜM 01: CANLI HAVA DURUMUNA GÖRE SULAMA HESAPLAMASI (YEŞİL/TURKUAZ) -->
+                <!-- BÖLÜM 1: BİLİMSEL YÖNTEM (YALNIZCA ANLATIM — HESAPLAYICI YOKTUR)      -->
                 <!-- ===================================================================== -->
-                <div id="live-weather-calc" class="irr-section-banner irr-section-banner-live">
-                    <div class="irr-section-badge irr-badge-live">LIVE WEATHER API</div>
-                    <h2 class="irr-section-heading">01 — CANLI HAVA DURUMUNA GÖRE SULAMA HESAPLAMASI</h2>
-                    <p class="irr-section-sub">Open-Meteo API ile meteorolojik tahminlere dayalı sulama ihtiyacı değerlendirmesi.</p>
-                    <div class="irr-flow-strip irr-flow-strip-live">
-                        <span>Open-Meteo API</span><span class="arrow">→</span>
-                        <span>Meteorolojik Tahminler</span><span class="arrow">→</span>
-                        <span>ET₀ Hesaplaması</span><span class="arrow">→</span>
-                        <span>Kc Seçimi</span><span class="arrow">→</span>
-                        <span>ETc Hesaplaması</span><span class="arrow">→</span>
-                        <span>Etkili Yağış</span><span class="arrow">→</span>
-                        <span>Sulama İhtiyacı</span>
-                    </div>
+                <div id="irr-scientific-method" class="irr-section-banner irr-section-banner-theory">
+                    <div class="irr-section-badge irr-badge-theory">BİLİMSEL TEMEL &amp; METODOLOJİ</div>
+                    <h2 class="irr-section-heading">AKILLI SULAMA SİSTEMİ — BİLİMSEL YÖNTEM</h2>
+                    <p class="irr-section-sub">Meteorolojik gözlemlerden FAO-56 Penman–Monteith ET₀, bitki su tüketimi (ETc) ve ön su dengesine uzanan hesaplama metodolojisi.</p>
                 </div>
 
                 <!-- 2. İŞ AKIŞI VE GİRDİ DEĞİŞKENLERİ -->
@@ -1965,32 +1956,24 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
 
                     <div class="irr-vars-split">
                         <div class="irr-var-panel">
-                            <h3>Meteorolojik Veriler (Ölçülen)</h3>
-                            <table class="ds-feature-table">
-                                <thead><tr><th>Değişken</th><th>Sütun</th><th>Birim</th></tr></thead>
-                                <tbody>
-                                    <tr><td>Sıcaklık</td><td><code>weather_temp</code></td><td>°C</td></tr>
-                                    <tr><td>Bağıl Nem</td><td><code>weather_humidity</code></td><td>%</td></tr>
-                                    <tr><td>Güneş Radyasyonu</td><td><code>weather_radiation</code></td><td>W/m²</td></tr>
-                                    <tr><td>Rüzgâr Hızı (10 m)</td><td><code>weather_wind_speed</code></td><td>km/h</td></tr>
-                                    <tr><td>Atmosferik Basınç</td><td><code>weather_pressure</code></td><td>hPa</td></tr>
-                                    <tr><td>Yağış</td><td><code>weather_rain</code></td><td>mm/saat</td></tr>
-                                </tbody>
-                            </table>
+                            <h3>Meteorolojik Girdiler</h3>
+                            <ul class="irr-compact-var-list">
+                                <li><strong>Sıcaklık:</strong> °C (<code>weather_temp</code>)</li>
+                                <li><strong>Bağıl Nem:</strong> % (<code>weather_humidity</code>)</li>
+                                <li><strong>Güneş Radyasyonu:</strong> W/m² (<code>weather_radiation</code>)</li>
+                                <li><strong>Rüzgâr Hızı:</strong> km/h, 10 m sensör yüksekliği (<code>weather_wind_speed</code>)</li>
+                                <li><strong>Atmosferik Basınç:</strong> hPa (<code>weather_pressure</code>)</li>
+                                <li><strong>Yağış:</strong> mm (<code>weather_rain</code> / tahmin toplamı)</li>
+                            </ul>
                         </div>
                         <div class="irr-var-panel">
-                            <h3>Tarımsal Veriler (Sensör &amp; Kullanıcı Seçimi)</h3>
-                            <table class="ds-feature-table">
-                                <thead><tr><th>Değişken</th><th>Kaynak / Sütun</th><th>Tür / Birim</th></tr></thead>
-                                <tbody>
-                                    <tr><td>Toprak Nemi</td><td><code>soil_moisture</code></td><td>Ölçülen (0–100)</td></tr>
-                                    <tr><td>Toprak Sıcaklığı</td><td><code>soil_temperature_0-7cm</code></td><td>Ölçülen (°C)</td></tr>
-                                    <tr><td>Bitki Türü</td><td>Ürün seçimi</td><td>Kullanıcı seçimi</td></tr>
-                                    <tr><td>Büyüme Dönemi</td><td>Başlangıç / Orta / Son</td><td>Kullanıcı seçimi</td></tr>
-                                    <tr><td>Etkili Yağış Oranı</td><td><code>effective_precip_fraction</code></td><td>Kullanıcı seçimi (0–1)</td></tr>
-                                    <tr><td>Sulama Randımanı</td><td><code>irrigation_efficiency</code></td><td>Kullanıcı seçimi (0–1]</td></tr>
-                                </tbody>
-                            </table>
+                            <h3>Seçilen Tarımsal Parametreler</h3>
+                            <ul class="irr-compact-var-list">
+                                <li><strong>Bitki Türü:</strong> Domates, Kabak (Yaban Mersini Kc yok)</li>
+                                <li><strong>Büyüme Dönemi:</strong> Başlangıç (Kc ini), Orta Dönem (Kc mid), Sezon Sonu (Kc end)</li>
+                                <li><strong>Etkili Yağış Oranı (İsteğe Bağlı):</strong> 0–1 aralığı</li>
+                                <li><strong>Sulama Randımanı (İsteğe Bağlı):</strong> 0–1 aralığı</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -2114,10 +2097,35 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                     </div>
                 </div>
 
-                <!-- 6. ETKİLEŞİMLİ SULAMA HESAPLAYICI (GERÇEK BACKEND) -->
-                <div class="irr-band irr-band-calc">
+                <!-- BİLİMSEL SINIRLILIKLAR VE KAYNAKÇA (BÖLÜM 1 SONU) -->
+                <div class="irr-band-limits">
+                    <div class="ds-sec-head" style="margin-bottom:14px;">
+                        <div class="ds-sec-kicker">BİLİMSEL ŞEFFAFLIK</div>
+                        <h2 class="ds-sec-title">Yöntem ve Sınırlılıklar</h2>
+                    </div>
+                    <ul style="padding-left:20px; line-height:1.7; font-size:15px; margin:0 0 12px;">
+                        <li>Toprak nemi ölçümleri göreceli sensör okumalarıdır (0–100); kalibre edilmiş hacimsel su içeriği değildir.</li>
+                        <li>Ek toprak parametreleri (tarla kapasitesi, solma noktası, kök derinliği) ve sensör kalibrasyonu olmadan kesin kök bölgesi su açığı hesaplanamaz.</li>
+                        <li>Sulama önerileri garantili bir sulama reçetesi değil, ön atmosferik su dengesi tahminleridir.</li>
+                    </ul>
+                    <div style="font-size:13.5px; color:#94a3b8;">
+                        <strong>Kaynak:</strong> Allen, R. G., Pereira, L. S., Raes, D., &amp; Smith, M. (1998). <em>Crop Evapotranspiration — Guidelines for Computing Crop Water Requirements</em>. FAO Irrigation and Drainage Paper 56. <a href="https://www.fao.org/4/x0490e/x0490e00.htm" target="_blank" rel="noopener" style="color:#6ee7b7;">fao.org/4/x0490e/x0490e00.htm</a>
+                    </div>
+                </div>
+
+                <!-- ===================================================================== -->
+                <!-- BÖLÜM 2: CANLI HAVA DURUMUNA GÖRE SULAMA HESAPLAMASI (YEŞİL/TURKUAZ) -->
+                <!-- ===================================================================== -->
+                <div id="live-weather-calc" class="irr-section-banner irr-section-banner-live">
+                    <div class="irr-section-badge irr-badge-live">LIVE WEATHER API</div>
+                    <h2 class="irr-section-heading">01 — CANLI HAVA DURUMUNA GÖRE SULAMA HESAPLAMASI</h2>
+                    <p class="irr-section-sub">Open-Meteo API ile gelecek 24 saatlik meteorolojik tahminlere dayalı ön su dengesi hesaplayıcısı.</p>
+                </div>
+
+                <!-- ETKİLEŞİMLİ CANLI SULAMA HESAPLAYICI (GERÇEK BACKEND) -->
+                <div class="irr-band irr-band-calc irr-band-calc-live">
                     <div class="ds-sec-head">
-                        <div class="ds-sec-kicker">CANLI UYGULAMA</div>
+                        <div class="ds-sec-kicker">OPEN-METEO CANLI HAVA TAHMİNİ</div>
                         <h2 class="ds-sec-title">Etkileşimli Sulama Önerisi Hesaplayıcı</h2>
                     </div>
 
@@ -2192,22 +2200,6 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                             <h4>Varsayımlar, Eksik Veriler ve Bilimsel Sınırlamalar</h4>
                             <div class="sim-transparency-grid" id="irr-limitations-grid" style="margin-top: 10px;"></div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- 7. KOMPAKT SINIRLILIKLAR VE KAYNAKÇA -->
-                <div class="irr-band-limits">
-                    <div class="ds-sec-head" style="margin-bottom:14px;">
-                        <div class="ds-sec-kicker">BİLİMSEL ŞEFFAFLIK</div>
-                        <h2 class="ds-sec-title">Yöntem ve Sınırlılıklar</h2>
-                    </div>
-                    <ul style="padding-left:20px; line-height:1.7; font-size:15px; margin:0 0 12px;">
-                        <li>Toprak nemi ölçümleri göreceli sensör okumalarıdır (0–100); kalibre edilmiş hacimsel su içeriği değildir.</li>
-                        <li>Ek toprak parametreleri (tarla kapasitesi, solma noktası, kök derinliği) ve sensör kalibrasyonu olmadan kesin kök bölgesi su açığı hesaplanamaz.</li>
-                        <li>Sulama önerileri ön su dengesi tahminleridir.</li>
-                    </ul>
-                    <div style="font-size:13.5px; color:#94a3b8;">
-                        <strong>Kaynak:</strong> Allen, R. G., Pereira, L. S., Raes, D., &amp; Smith, M. (1998). <em>Crop Evapotranspiration — Guidelines for Computing Crop Water Requirements</em>. FAO Irrigation and Drainage Paper 56. <a href="https://www.fao.org/4/x0490e/x0490e00.htm" target="_blank" rel="noopener" style="color:#6ee7b7;">fao.org/4/x0490e/x0490e00.htm</a>
                     </div>
                 </div>
 
