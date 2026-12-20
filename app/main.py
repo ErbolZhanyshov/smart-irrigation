@@ -72,8 +72,8 @@ def health_check():
 
 @app.get("/", response_class=HTMLResponse)
 def read_home(request: Request):
-    """Ana sayfa: 16:9 Üniversite Proje Sunumu Deneyimi."""
-    return templates.TemplateResponse(request=request, name="index.html", context={"initial_section": "presentation", "initial_phase": "overview"})
+    """Ana sayfa: Genel Bakış (Sunum Başlangıç Sayfası)."""
+    return templates.TemplateResponse(request=request, name="index.html", context={"initial_section": "home"})
 
 
 @app.get("/eda", response_class=HTMLResponse)
@@ -317,21 +317,21 @@ def api_weather_forecast(
 
 @app.get("/historical", response_class=HTMLResponse)
 def read_historical(request: Request):
-    """Geçmiş Veri Analizi sayfası."""
+    """Akıllı Sulama Sistemi içindeki Geçmiş Veri Analizi bölümüne yönlendirir."""
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"initial_section": "historical", "initial_phase": "overview"},
+        context={"initial_section": "irrigation", "initial_phase": "historical"},
     )
 
 
 @app.get("/presentation", response_class=HTMLResponse)
 def read_presentation(request: Request):
-    """Proje Anlatımı ve Sunum sayfası."""
+    """Birleşik web sitesi ana sayfasına (Genel Bakış) yönlendirir."""
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"initial_section": "presentation", "initial_phase": "overview"},
+        context={"initial_section": "home", "initial_phase": "overview"},
     )
 
 
@@ -507,21 +507,21 @@ def api_irrigation_recommend(payload: IrrigationRecommendRequest):
 
 @app.get("/historical", response_class=HTMLResponse)
 def read_historical(request: Request):
-    """Geçmiş Veri Analizi sayfası."""
+    """Akıllı Sulama Sistemi içindeki Geçmiş Veri Analizi bölümüne yönlendirir."""
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"initial_section": "historical", "initial_phase": "overview"},
+        context={"initial_section": "irrigation", "initial_phase": "historical"},
     )
 
 
 @app.get("/presentation", response_class=HTMLResponse)
 def read_presentation(request: Request):
-    """Proje Anlatımı ve Sunum sayfası."""
+    """Birleşik web sitesi ana sayfasına (Genel Bakış) yönlendirir."""
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"initial_section": "presentation", "initial_phase": "overview"},
+        context={"initial_section": "home", "initial_phase": "overview"},
     )
 
 

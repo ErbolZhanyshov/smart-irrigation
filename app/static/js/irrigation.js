@@ -226,12 +226,23 @@ function fmtIrrVal(val, suffix = "") {
 
 function renderIrrigationResults(data) {
     const resCard = document.getElementById("irr-results-card");
+    const winBanner = document.getElementById("irr-forecast-window-banner");
     const banner = document.getElementById("irr-status-banner");
     const expl = document.getElementById("irr-explanation");
     const kpiGrid = document.getElementById("irr-kpi-grid");
     const mlBox = document.getElementById("irr-ml-result-box");
     const mlDetails = document.getElementById("irr-ml-details");
     const limGrid = document.getElementById("irr-limitations-grid");
+
+    if (winBanner) {
+        const w = data.weather_forecast?.window;
+        if (w && w.start_time && w.end_time) {
+            winBanner.innerHTML = `<strong>Tahmin Zaman Aralığı (24 Saat):</strong> ${w.start_time} → ${w.end_time} <span class="muted">(${w.timezone || "Europe/Rome"})</span>`;
+            winBanner.classList.remove("hidden");
+        } else {
+            winBanner.classList.add("hidden");
+        }
+    }
 
     const statusMeta = IRR_STATUS_LABELS[data.recommendation_status] || {
         text: data.recommendation_status,
@@ -425,38 +436,6 @@ async function renderIrrigationAcademicCharts() {
                         scales: { y: { beginAtZero: true, title: { display: true, text: "mm / gün" } } },
                     },
                 });
-            }
-
-            const meteoCanvas = document.getElementById("chart-irr-meteo");
-            if (meteoCanvas) {
-                try {
-                    const mRes = await fetch("/api/historical/day-weather?zone=zone_1&date=2025-07-24");
-                    if (mRes.ok) {
-                        const md = await mRes.json();
-                        const hrs = md.hourly || [];
-                        destroyIrrChart("meteo");
-                        irrigationState.charts.meteo = new Chart(meteoCanvas, {
-                            type: "line",
-                            data: {
-                                labels: hrs.map((x) => x.hour),
-                                datasets: [
-                                    { label: "Sıcaklık (°C)", data: hrs.map((x) => x.temp_c), borderColor: "#dc2626", tension: 0.25 },
-                                    { label: "Bağıl Nem (%)", data: hrs.map((x) => x.humidity_pct), borderColor: "#2563eb", tension: 0.25 },
-                                    { label: "Radyasyon (W/m² ÷ 10)", data: hrs.map((x) => Number((x.radiation_wm2 / 10).toFixed(2))), borderColor: "#d97706", tension: 0.25 },
-                                    { label: "Rüzgar (km/h)", data: hrs.map((x) => x.wind_kmh), borderColor: "#16a34a", tension: 0.25 },
-                                    { label: "Yağış (mm/sa)", data: hrs.map((x) => x.rain_mm_h), type: "bar", backgroundColor: "#0ea5e9" },
-                                ],
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                scales: { y: { beginAtZero: true, title: { display: true, text: "Ölçüm Değeri (birimler etikette)" } } },
-                            },
-                        });
-                    }
-                } catch (_e) {
-                    // Keep functional if unavailable
-                }
             }
         }
     } catch (_err) {

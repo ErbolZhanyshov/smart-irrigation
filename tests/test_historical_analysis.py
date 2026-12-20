@@ -49,19 +49,35 @@ def test_api_historical_zones_and_available_dates():
 
 def test_presentation_page_renders_verified_content():
     client = TestClient(app)
-    for path in ("/", "/presentation"):
-        resp = client.get(path)
-        assert resp.status_code == 200
-        assert "AKILLI SULAMA SİSTEMİ" in resp.text
-        assert 'data-slide="0"' in resp.text
-        assert 'data-slide="13"' in resp.text
-        assert "pres-slide-cover" in resp.text
-        assert "/static/js/presentation.js" in resp.text
-        assert "6.2092" in resp.text and "18.08" in resp.text and "20.79" in resp.text
+    r_home = client.get("/")
+    assert r_home.status_code == 200
+    assert "AKILLI SULAMA SİSTEMİ" in r_home.text
+    assert "Makine Öğrenmesi ve Meteorolojik Veriler ile Tarımsal Sulama Analizi" in r_home.text
+    assert "home-cover-viewport" in r_home.text
+    assert "desktop-sidebar-toggle" in r_home.text
+    assert 'id="section-presentation"' not in r_home.text
+    assert "presentation.js" not in r_home.text
+    assert "home-kpis" not in r_home.text
+    assert "Hızlı Aşama Geçişi" not in r_home.text
+
+    r_irr = client.get("/irrigation")
+    assert r_irr.status_code == 200
+    assert r_irr.text.index("Sistem Nasıl Çalışır?") < r_irr.text.index("Etkileşimli Sulama Önerisi Hesaplayıcı")
+
+    r_ml_ov = client.get("/ml?page=overview")
+    assert r_ml_ov.status_code == 200
+    assert "MAKİNE ÖĞRENMESİ" in r_ml_ov.text
+    assert "24 Saat Sonraki Toprak Nemi Tahmini" in r_ml_ov.text
+    assert "chart-ml-ov-preview" in r_ml_ov.text
+    assert "mlov-algo-grid" in r_ml_ov.text
 
     r_ds = client.get("/dataset")
     assert r_ds.status_code == 200
-    assert "Veri Seti ve Aktif Sulama Bölgeleri" in r_ds.text
+    assert "VERİ SETİ VE KEŞİFSEL VERİ ANALİZİ" in r_ds.text
+    assert "ds-features-table" in r_ds.text
+    assert "target_sm_24h_point" in r_ds.text
+    assert "chart-ds-zone-obs" in r_ds.text
+    assert "chart-ds-timeline" in r_ds.text
     assert "/static/js/dataset.js" in r_ds.text
 
 

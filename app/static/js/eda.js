@@ -38,50 +38,60 @@ function fmtNum(v, dec = 2) {
 
 /* ---------------- Navigasyon & Phase Seçimi ---------------- */
 function showSection(section, phase = "overview", scrollTarget = null) {
-    document.body.classList.toggle("presentation-active", section === "presentation");
+    const resolvedSection = section === "historical" ? "irrigation" : section;
+    const resolvedPhase = section === "historical" ? "historical" : phase;
+    const targetSectionEl = document.getElementById(`section-${resolvedSection}`);
+    if (!targetSectionEl) return;
+
+    document.body.classList.toggle("home-active", resolvedSection === "home");
     document.querySelectorAll(".page-section").forEach((el) => el.classList.add("hidden"));
-    document.getElementById(`section-${section}`).classList.remove("hidden");
+    targetSectionEl.classList.remove("hidden");
 
     document.querySelectorAll(".nav-item").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.section === section);
+        btn.classList.toggle("active", btn.dataset.section === resolvedSection);
     });
 
-    if (section === "eda") {
-        showPhase(phase, scrollTarget);
-    } else if (section === "ml") {
-        if (typeof showMlPage === "function") showMlPage(phase);
-    } else if (section === "dataset") {
+    if (resolvedSection === "eda") {
+        showPhase(resolvedPhase, scrollTarget);
+    } else if (resolvedSection === "ml") {
+        if (typeof showMlPage === "function") showMlPage(resolvedPhase);
+    } else if (resolvedSection === "dataset") {
         if (typeof initDatasetSection === "function") initDatasetSection();
-    } else if (section === "irrigation") {
+    } else if (resolvedSection === "irrigation") {
         if (typeof initIrrigationSection === "function") initIrrigationSection();
-    } else if (section === "historical") {
         if (typeof initHistoricalSection === "function") initHistoricalSection();
-    } else if (section === "presentation") {
-        if (typeof initPresentationSection === "function") initPresentationSection();
+        if (typeof renderAllMath === "function") {
+            renderAllMath(targetSectionEl);
+        }
+        if (resolvedPhase === "historical") {
+            setTimeout(() => {
+                document.getElementById("historical-data-calc")?.scrollIntoView({ behavior: "smooth" });
+            }, 80);
+        }
     } else {
         loadOverviewForHome();
     }
 
     // Mobilde sidebar'ı kapat
-    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebar")?.classList.remove("open");
 }
 
 function showPhase(phase, scrollTarget = null) {
+    const resolvedPhase = phase === "overview" ? "phase1" : phase;
     document.querySelectorAll(".eda-panel").forEach((el) => el.classList.add("hidden"));
-    const targetPanel = document.getElementById(`eda-panel-${phase}`);
+    const targetPanel = document.getElementById(`eda-panel-${resolvedPhase}`);
     if (targetPanel) targetPanel.classList.remove("hidden");
 
-    document.getElementById("eda-main-title").textContent = PHASE_TITLES[phase] || PHASE_TITLES.overview;
+    document.getElementById("eda-main-title").textContent = PHASE_TITLES[resolvedPhase] || PHASE_TITLES.phase1;
 
     document.querySelectorAll(".phase-tab, .subnav-item").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.phase === phase);
+        btn.classList.toggle("active", btn.dataset.phase === resolvedPhase);
     });
 
-    if (phase === "overview") loadOverview(scrollTarget);
-    else if (phase === "phase1") loadPhase1();
-    else if (phase === "phase2") loadPhase2();
-    else if (phase === "phase3") loadPhase3();
-    else if (phase === "phase4") loadPhase4();
+    if (resolvedPhase === "phase1") loadPhase1();
+    else if (resolvedPhase === "phase2") loadPhase2();
+    else if (resolvedPhase === "phase3") loadPhase3();
+    else if (resolvedPhase === "phase4") loadPhase4();
 }
 
 /* ---------------- Ana Sayfa KPI Yükleme ---------------- */
@@ -91,8 +101,17 @@ async function loadOverviewForHome() {
         cache.overview = await res.json();
     }
     const d = cache.overview;
-    document.getElementById("home-total-rows").textContent = d.dataset_info.total_rows.toLocaleString("tr-TR");
-    document.getElementById("home-total-cols").textContent = d.dataset_info.columns_per_zone;
+    const rowsEl = document.getElementById("home-total-rows");
+    const colsEl = document.getElementById("home-total-cols");
+    if (rowsEl) rowsEl.textContent = d.dataset_info.total_rows.toLocaleString("tr-TR");
+    if (colsEl) colsEl.textContent = d.dataset_info.columns_per_zone;
+}
+
+function syncSidebarToggleLabel() {
+    const btn = document.getElementById("desktop-sidebar-toggle");
+    if (!btn) return;
+    const collapsed = document.body.classList.contains("sidebar-collapsed");
+    btn.textContent = collapsed ? "☰ Menü" : "✕ Menüyü Gizle";
 }
 
 /* ---------------- Genel Bakış ---------------- */
@@ -778,6 +797,19 @@ async function loadPhase4() {
 
 /* ---------------- Olay Dinleyicileri ---------------- */
 document.addEventListener("DOMContentLoaded", () => {
+    const desktopToggle = document.getElementById("desktop-sidebar-toggle");
+    if (sessionStorage.getItem("sidebarCollapsed") === "true") {
+        document.body.classList.add("sidebar-collapsed");
+    }
+    syncSidebarToggleLabel();
+    if (desktopToggle) {
+        desktopToggle.addEventListener("click", () => {
+            const collapsed = document.body.classList.toggle("sidebar-collapsed");
+            sessionStorage.setItem("sidebarCollapsed", collapsed ? "true" : "false");
+            syncSidebarToggleLabel();
+        });
+    }
+
     document.getElementById("sidebar-toggle").addEventListener("click", () => {
         document.getElementById("sidebar").classList.toggle("open");
     });
@@ -794,8 +826,8 @@ document.addEventListener("DOMContentLoaded", () => {
         card.addEventListener("click", () => showSection("eda", card.dataset.launchPhase));
     });
 
-    document.getElementById("btn-go-eda").addEventListener("click", () => showSection("eda", "overview"));
-    document.getElementById("btn-go-quality").addEventListener("click", () => showSection("eda", "overview", "ov-quality-section"));
+    document.getElementById("btn-go-eda")?.addEventListener("click", () => showSection("eda", "overview"));
+    document.getElementById("btn-go-quality")?.addEventListener("click", () => showSection("eda", "overview", "ov-quality-section"));
 
     document.getElementById("p1-zone-filter").addEventListener("change", (e) => renderPhase1Table(Number(e.target.value)));
     document.getElementById("p2-zone-select").addEventListener("change", loadPhase2);

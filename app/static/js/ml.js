@@ -230,58 +230,90 @@ function renderScatterAndTimeseries(scatterId, tsId, d, modelLabel, predColor, s
 /* ---------------- 1. ML Genel Bakış ---------------- */
 async function loadMlOverview() {
     if (mlState.overviewLoaded) return;
-    const objEl = document.getElementById("ml-ov-objective");
     try {
-        const res = await fetch("/api/ml/overview");
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const d = await res.json();
+        const [ovRes, cmpRes] = await Promise.all([
+            fetch("/api/ml/overview"),
+            fetch("/api/ml/comparison"),
+        ]);
+        if (!ovRes.ok) throw new Error(`HTTP ${ovRes.status}`);
+        const d = await ovRes.json();
 
-        objEl.innerHTML = `
-        <div class="info-row"><strong>Proje Amacı</strong><span>${d.project_objective}</span></div>
-        <div class="info-row"><strong>Tahmin Hedefi</strong><span>24 Saat Sonraki Gerçek Toprak Nemi (<code>${d.prediction_target.primary}</code>, ${d.prediction_target.horizon})</span></div>
-        <div class="info-row"><strong>Regresyon Nedir?</strong><span>${d.regression_explanation}</span></div>
-        <div class="info-row"><strong>Linear Regression (OLS)</strong><span>${d.linear_regression_explanation}</span></div>
-        <div class="info-row"><strong>Decision Tree</strong><span>${d.decision_tree_explanation || ""}</span></div>
-        <div class="info-row"><strong>Random Forest</strong><span>${d.random_forest_explanation || ""}</span></div>
-        <div class="info-row"><strong>SVR</strong><span>${d.svr_explanation || ""}</span></div>
-        <div class="info-row"><strong>XGBoost</strong><span>${d.xgboost_explanation || ""}</span></div>
-        <div class="info-row"><strong>CatBoost</strong><span>${d.catboost_explanation || ""}</span></div>
-        <div class="info-row"><strong>LSTM</strong><span>${d.lstm_explanation || ""}</span></div>
-    `;
+        const pillsEl = document.getElementById("ml-ov-hero-pills");
+        if (pillsEl) {
+            pillsEl.innerHTML = `
+                <span class="mlov-hero-pill">🤖 7 Regresyon Algoritması</span>
+                <span class="mlov-hero-pill">📍 ${d.active_zones.length} Aktif Bölge (Bölge ${d.excluded_zone.zone} hariç)</span>
+                <span class="mlov-hero-pill">📊 ${d.split_info.combined_train_rows.toLocaleString("tr-TR")} Eğitim / ${d.split_info.combined_val_rows.toLocaleString("tr-TR")} Doğrulama</span>
+                <span class="mlov-hero-pill">⏱️ 24 Saat Ufku (±10 dk)</span>
+            `;
+        }
 
-        document.getElementById("ml-ov-workflow").innerHTML = d.workflow
-            .map(
-                (w) => `
-        <div class="ml-workflow-step">
-            <span class="step-num">Adım ${w.step}</span>
-            <h4>${w.name}</h4>
-            <p class="muted" style="font-size:13px; margin-top:4px;">${w.description}</p>
-        </div>`
-            )
-            .join("");
+        const targetNoteEl = document.getElementById("ml-ov-target-note");
+        if (targetNoteEl) {
+            targetNoteEl.innerHTML =
+                `<strong>Hedef Değişken: <code>${d.prediction_target.primary}</code> (${d.prediction_target.horizon})</strong> — ` +
+                `Gerçek zaman damgaları üzerinden <code>±10 dakika</code> eşleştirme toleransı ile belirlenir. ` +
+                `<strong>Test Seti Durumu:</strong> ${d.split_info.test_set_status} (${d.split_info.strategy}).`;
+        }
 
-        document.getElementById("ml-ov-test-notice").innerHTML =
-            `<strong>Test Seti Durumu:</strong> ${d.split_info.test_set_status} (${d.split_info.strategy})`;
-
-        document.getElementById("ml-ov-kpis").innerHTML = `
-        <div class="kpi-card kpi-orange"><div class="kpi-value">5</div><div class="kpi-label">Deney Sayısı (Her Model)</div><div class="kpi-sub">4 aktif bölge + 1 birleşik model</div></div>
-        <div class="kpi-card kpi-blue"><div class="kpi-value">${d.split_info.combined_train_rows.toLocaleString("tr-TR")}</div><div class="kpi-label">Birleşik Eğitim Satırı</div><div class="kpi-sub">Kronolojik %70</div></div>
-        <div class="kpi-card kpi-green"><div class="kpi-value">${d.split_info.combined_val_rows.toLocaleString("tr-TR")}</div><div class="kpi-label">Birleşik Doğrulama Satırı</div><div class="kpi-sub">24 saat ambargo sonrası</div></div>
-    `;
-
-        document.getElementById("ml-ov-zones").innerHTML =
-            d.active_zones
-                .map((z) => `<div class="info-row"><strong>Bölge ${z.zone}</strong><span>${z.crop}</span></div>`)
-                .join("") +
-            `<div class="info-row"><strong>Bölge ${d.excluded_zone.zone} (Hariç)</strong><span>${d.excluded_zone.reason}</span></div>`;
-
-        document.getElementById("ml-ov-metrics").innerHTML = d.metrics_guide
-            .map((m) => `<div class="info-row"><strong>${m.metric} (${m.full_name})</strong><span>${m.description}</span></div>`)
-            .join("");
+        if (cmpRes.ok && typeof Chart !== "undefined") {
+            const cmp = await cmpRes.json();
+            const c = cmp.common_combined_with_ec || {};
+            const canvas = document.getElementById("chart-ml-ov-preview");
+            if (canvas) {
+                destroyMlChart("chart-ml-ov-preview");
+                mlCharts["chart-ml-ov-preview"] = new Chart(canvas, {
+                    type: "bar",
+                    data: {
+                        labels: ["CatBoost", "XGBoost", "Random Forest", "Decision Tree", "SVR", "LSTM", "Linear Regression"],
+                        datasets: [
+                            {
+                                label: "Doğrulama MAE (%)",
+                                data: [c.val_mae_cb, c.val_mae_xgb, c.val_mae_rf, c.val_mae_dt, c.val_mae_svr, c.val_mae_lstm, c.val_mae_lr],
+                                backgroundColor: ["#8b5cf6", "#3b82f6", "#22c55e", "#10b981", "#06b6d4", "#ec4899", "#64748b"],
+                                borderRadius: 6,
+                            },
+                            {
+                                label: "Doğrulama RMSE (%)",
+                                data: [c.val_rmse_cb, c.val_rmse_xgb, c.val_rmse_rf, c.val_rmse_dt, c.val_rmse_svr, c.val_rmse_lstm, c.val_rmse_lr],
+                                backgroundColor: "rgba(15, 34, 52, 0.25)",
+                                borderColor: "#0f2234",
+                                borderWidth: 1.5,
+                                borderRadius: 6,
+                            },
+                        ],
+                    },
+                    options: {
+                        indexAxis: "y",
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: "top" },
+                            tooltip: {
+                                callbacks: {
+                                    afterBody: (items) => {
+                                        const idx = items[0]?.dataIndex;
+                                        const r2s = [c.val_r2_cb, c.val_r2_xgb, c.val_r2_rf, c.val_r2_dt, c.val_r2_svr, c.val_r2_lstm, c.val_r2_lr];
+                                        return idx !== undefined ? [`Doğrulama R²: ${r2s[idx]}`] : [];
+                                    },
+                                },
+                            },
+                        },
+                        scales: {
+                            x: { beginAtZero: true, title: { display: true, text: "Hata Oranı (%) — Düşük Daha İyi" } },
+                            y: { grid: { display: false } },
+                        },
+                    },
+                });
+            }
+        }
 
         mlState.overviewLoaded = true;
     } catch (err) {
-        objEl.innerHTML = `<div class="callout callout-warn">ML genel bakış verileri yüklenemedi (${err.message}).</div>`;
+        const targetNoteEl = document.getElementById("ml-ov-target-note");
+        if (targetNoteEl) {
+            targetNoteEl.innerHTML = `<div class="callout callout-warn">ML genel bakış verileri yüklenemedi (${err.message}).</div>`;
+        }
     }
 }
 

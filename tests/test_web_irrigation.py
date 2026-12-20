@@ -11,14 +11,26 @@ def test_irrigation_page_renders_turkish_ui():
     client = TestClient(app)
     resp = client.get("/irrigation")
     assert resp.status_code == 200
-    assert "Sulama Önerisi ve Ön Su Dengesi" in resp.text
+    assert "AKILLI SULAMA SİSTEMİ" in resp.text
+    assert "Sulama Hesaplama Merkezi" not in resp.text
+    assert "01 — CANLI HAVA DURUMUNA GÖRE SULAMA HESAPLAMASI" in resp.text
+    assert "02 — GEÇMİŞ VERİLERE GÖRE SULAMA HESAPLAMASI" in resp.text
+    assert "İki Yöntem, İki Farklı Veri Kaynağı" in resp.text
+    assert "LIVE WEATHER API" in resp.text
+    assert "HISTORICAL DATA ANALYSIS" in resp.text
     assert "/static/js/irrigation.js" in resp.text
+    assert "/static/js/historical.js" in resp.text
     assert 'id="irr-crop"' in resp.text
     assert 'id="irr-use-ml"' in resp.text
-    assert "Bir Sulama Hesabı Nasıl Yapılır?" in resp.text
-    assert "chart-irr-meteo" in resp.text
+    assert 'id="hist-zone"' in resp.text
+    assert 'id="btn-hist-run"' in resp.text
+    assert "REFERANS EVAPOTRANSPİRASYON (ET₀)" in resp.text
+    assert "BİTKİ SU TÜKETİMİ (ETc)" in resp.text
+    assert "Yöntem ve Sınırlılıklar" in resp.text
+    assert "chart-irr-kc-compare" in resp.text
+    assert "chart-irr-eto-etc" in resp.text
     assert "chart-irr-water-balance" in resp.text
-    assert "6.2092" in resp.text and "7.1406" in resp.text
+    assert "6.2092" in resp.text and "7.14" in resp.text
 
     r_hw = client.get("/api/historical/day-weather?zone=zone_1&date=2025-07-24")
     assert r_hw.status_code == 200
