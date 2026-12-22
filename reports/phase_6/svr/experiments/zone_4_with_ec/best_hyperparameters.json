@@ -11,8 +11,8 @@
     "epsilon": 0.5,
     "gamma": "scale"
   },
-  "n_support_vectors": 6180,
-  "support_vector_ratio_pct": 82.08,
-  "best_fit_seconds": 1.495,
-  "tuning_total_seconds": 28.268
+  "n_support_vectors": 6179,
+  "support_vector_ratio_pct": 82.07,
+  "best_fit_seconds": 4.172,
+  "tuning_total_seconds": 59.683
 }

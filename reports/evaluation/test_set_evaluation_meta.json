@@ -1,0 +1,15 @@
+{
+  "evaluated_at_utc": "2026-12-22T21:06:13+00:00",
+  "split": "test.csv (chronological, after the second 24 h embargo)",
+  "protocol": "final saved models only; hyperparameters tuned on the validation split only (MAE for SVR/XGBoost/CatBoost/LSTM, RMSE for Decision Tree/Random Forest, Linear Regression untuned)",
+  "models_evaluated": 50,
+  "algorithms": [
+    "linear_regression",
+    "decision_tree",
+    "random_forest",
+    "svr",
+    "xgboost",
+    "catboost",
+    "lstm"
+  ]
+}

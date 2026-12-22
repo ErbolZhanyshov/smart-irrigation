@@ -42,9 +42,13 @@ Models are evaluated across five experiments: Zone 1, Zone 2, Zone 4, Zone 5, an
 
 **Baseline and test set:** `python -m src.models.evaluation baseline` exports copies of the comparison CSVs under `reports/evaluation/` with the persistence baseline (24-hour-ahead moisture = current moisture). The common-sample table uses only timestamps the LSTM can predict. The *Model Comparison* tab shows persistence and, after one-time evaluation, the saved models' test metrics alongside validation.
 
+**Forecast results:** [The one-time evaluation](reports/evaluation/test_set_evaluation.csv) found that none of the 50 saved forecasts beat persistence on the same test rows. For the combined dataset, CatBoost had the lowest validation MAE among the trained models (3.0466); its test MAE was 5.5878. Persistence scored 2.0533 and 0.5183 respectively. These are 24-hour forecast results, not instantaneous soil-state estimates.
+
 ## 🌿 Anlık Toprak Durumu Modeli (Soil-State Estimation)
 
 A second, independent model family next to the 24-hour forecast. It estimates the soil state **at the same moment** — it does not look into the future.
+
+**Availability:** The prepared data and [Phase 5 EDA](reports/eda_phase_5_report.md) are included. The production soil-state models have not been trained. The tabs show a missing-results message rather than simulated estimates until the training outputs exist.
 
 | | |
 |---|---|
@@ -173,24 +177,25 @@ Open `http://127.0.0.1:8000` in your browser.
 
 ## 🧰 Model Artifacts, Training and Evaluation
 
-Fitted scikit-learn / XGBoost pipelines and the LSTM preprocessor are stored as `*.joblib`, which is git-ignored. The reports, metrics, predictions, CatBoost models (`model.cbm`) and LSTM weights (`model.pt`) are committed. Rebuild the joblib files with:
+The 24-hour forecast includes 40 fitted scikit-learn / XGBoost pipelines, five LSTM preprocessors and their weights (`model.pt`), and five CatBoost models (`model.cbm`). A fresh checkout needs no training for forecast inference. Only load serialized models from trusted sources. If forecast joblib files are missing, rebuild them with:
 
 ```bash
 python -m src.models.restore_artifacts          # refit from committed hyperparameters and verify against committed predictions
 ```
 
-The restore step refits every model with the committed hyperparameters and writes it only if it reproduces the committed validation predictions. Random Forest, SVR and XGBoost refits can differ across platforms and library builds (tree tie-breaking, solver numerics). The last Linux / Python 3.12 restore rebuilt 32 of 45 joblib files and reported 13 as `mismatch_not_written`. The five CatBoost models use native files. To regenerate those three algorithm families and their metrics locally, use `python -m src.models.train_all --only random_forest,svr,xgboost`. Retraining rewrites their original reports; review validation differences before scoring the test set.
+The restore step skips existing files and writes a rebuilt file only if it reproduces the saved validation predictions. Refits can differ across platforms and library builds. Compared with the previous forecast reports, the largest absolute changes in validation MAE were 0.1094 for Random Forest, 0.0097 for SVR and 0.2475 for XGBoost. The comparison tables use the updated validation results.
 
 Training and evaluation commands:
 
 ```bash
 python -m src.models.linear_regression          # one algorithm (also: decision_tree, random_forest, svr, xgboost, catboost, lstm)
-python -m src.models.train_all --list           # all trainers in dependency order (use --only a,b to select)
+python -m src.models.train_all --list           # list trainers in dependency order
+python -m src.models.train_all                  # retrain all forecasts and replace their evaluation
 python -m src.models.evaluation baseline        # persistence baseline -> reports/evaluation/
 python -m src.models.evaluation test            # one-time test-set evaluation (needs all saved models; refuses to run twice, --force only after full retraining)
 ```
 
-Hyperparameters are tuned on the validation split only. Only the evaluation module (`src/models/evaluation.py`) scores models on `test.csv`; the training code never reads it (enforced by `tests/test_evaluation.py`).
+Hyperparameters are tuned on the validation split only. Only the evaluation module (`src/models/evaluation.py`) scores models on `test.csv`. A partial forecast refit (`--only random_forest,svr,xgboost`) refreshes downstream validation comparisons but does not replace the original test scores. Do not use test scores to select models or features.
 
 ## 🧪 Run Tests
 
@@ -198,7 +203,7 @@ Hyperparameters are tuned on the validation split only. Only the evaluation modu
 python -m pytest -q
 ```
 
-The soil-state tests (`tests/test_soil_state_*.py`, `tests/test_eda_phase5.py`, `tests/test_web_soil_state.py`) do not depend on the 24-hour model artifacts and never write into the repository: they prepare data from the cleaned zone files and train tiny models in temporary folders (the notebook tests execute both soil-state notebooks end to end on them). Tests of the 24-hour models load the saved pipelines and reports, so run `python -m src.models.restore_artifacts` first; the tests that need the pipelines that cannot be restored on every platform, or `reports/evaluation/test_set_evaluation.csv` (written by `python -m src.models.evaluation test`), keep failing until those artifacts exist.
+The soil-state tests (`tests/test_soil_state_*.py`, `tests/test_eda_phase5.py`, `tests/test_web_soil_state.py`) do not depend on the 24-hour model artifacts. They use temporary folders and tiny test models, including for notebook execution. The forecast tests load the saved pipelines and reports without repeating the one-time test evaluation.
 
 ## 👨‍💻 Authors
 

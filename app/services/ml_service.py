@@ -51,7 +51,6 @@ ACTIVE_ZONES = (1, 2, 4, 5)
 
 DATASET_LABELS = DATASET_DISPLAY_LABELS
 
-# Joblib pipelines are git-ignored; this command rebuilds them from the committed hyperparameters.
 RESTORE_HINT_TR = "Eksik model dosyalarını yeniden oluşturmak için `python -m src.models.restore_artifacts` komutunu çalıştırın."
 RESTORE_HINT_EN = "Run `python -m src.models.restore_artifacts` to rebuild the missing model files."
 

@@ -1,8 +1,7 @@
-"""Rebuild git-ignored inference artifacts (`*.joblib`) from the committed reports and data.
+"""Rebuild missing forecast inference artifacts (`*.joblib`) from the reports and data.
 
-`*.joblib` files are excluded from git, so a fresh clone has the reports, metrics and the
-committed CatBoost / LSTM weights but not the fitted sklearn pipelines or the LSTM
-preprocessor. Both can be re-derived deterministically, without re-tuning:
+The forecast pipelines and LSTM preprocessors ship with the reports. If a file is
+missing, it can be reconstructed without re-tuning:
 
   * Linear Regression, Decision Tree, Random Forest, SVR, XGBoost: refit the pipeline on
     `train.csv` with the committed `best_hyperparameters.json` and `feature_names.json`.

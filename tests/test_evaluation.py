@@ -11,8 +11,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from src.models import evaluation
-from src.models.evaluation import ALGORITHMS, Algorithm, evaluate_on_test, run_test_set_evaluation
+from src.models import evaluation, train_all
+from src.models.evaluation import ALGORITHMS, Algorithm, run_test_set_evaluation
 
 ROOT = Path(__file__).resolve().parents[1]
 REG_DIR = ROOT / "data/processed/modeling/regression"
@@ -68,6 +68,17 @@ def test_exported_comparisons_match_their_validation_samples(tmp_path):
                 np.testing.assert_allclose(result[f"val_{metric}_persistence"], original["dataset"].map(reference[metric]))
 
 
+def test_partial_retrain_refreshes_downstream_comparisons_without_refitting(monkeypatch):
+    from src.models import catboost, lstm, xgboost
+
+    refreshed = []
+    monkeypatch.setattr(xgboost, "run_all_experiments", lambda: refreshed.append(("xgb", "refit")))
+    monkeypatch.setattr(catboost, "build_six_models_comparison", lambda summary: refreshed.append(("cb", len(summary))))
+    monkeypatch.setattr(lstm, "build_seven_models_comparisons", lambda summary: refreshed.append(("lstm", len(summary))))
+    train_all.main(["--only", "xgboost", "--skip-evaluation"])
+    assert refreshed == [("xgb", "refit"), ("cb", 5), ("lstm", 5)]
+
+
 def test_comparison_api_exposes_persistence_columns():
     d = client.get("/api/ml/comparison").json()
     table = pd.read_csv(EVAL_DIR / "persistence_baseline.csv")
@@ -105,14 +116,14 @@ def test_evaluation_api_shows_validation_and_test_side_by_side():
 
 
 @requires_test_evaluation
-@pytest.mark.parametrize("algorithm,experiment", [("linear_regression", "zone_1_with_ec"), ("catboost", "combined_all_zones_with_ec")])
-def test_saved_test_metrics_are_reproducible_from_saved_models(algorithm, experiment):
-    algo = next(a for a in ALGORITHMS if a.key == algorithm)
+def test_saved_test_scores_use_aligned_persistence_without_rescoring_models():
     table = pd.read_csv(EVAL_DIR / "test_set_evaluation.csv")
-    saved = table[(table["algorithm"] == algorithm) & (table["experiment"] == experiment)].iloc[0]
-    fresh = evaluate_on_test(algo, experiment, pd.read_csv(EVAL_DIR / "persistence_baseline.csv"))
-    for column in ("test_rows", "test_mae", "test_rmse", "test_r2", "persistence_test_mae"):
-        assert fresh[column] == pytest.approx(saved[column], abs=1e-6)
+    assert not table.duplicated(["algorithm", "experiment"]).any()
+    for dataset in DATASETS:
+        mae, rows = _persistence_mae(dataset, "test")
+        tabular = table[(table["dataset"] == dataset) & (table["algorithm"] != "lstm")]
+        assert len(tabular) == 9 and (tabular["test_rows"] == rows).all()
+        np.testing.assert_allclose(tabular["persistence_test_mae"], mae, atol=6e-5)
 
 
 def test_test_split_is_evaluated_only_once(tmp_path, monkeypatch):

@@ -9,7 +9,7 @@ comparison CSV extends the earlier one (the LSTM comparison reads the six-model 
     python -m src.models.train_all --skip-evaluation
 
 Retraining overwrites the committed reports under reports/phase_6 and reports/phase_7. To rebuild only
-the git-ignored joblib files from the committed hyperparameters (no tuning), use
+missing forecast joblib files from the committed hyperparameters (no tuning), use
 `python -m src.models.restore_artifacts` instead.
 
 After a full retrain the one-time test-set evaluation is repeated (`--force` is legitimate here because
@@ -22,6 +22,8 @@ import importlib
 import time
 from typing import Optional, Sequence
 
+import pandas as pd
+
 TRAINERS = (
     ("linear_regression", "src.models.linear_regression"),
     ("decision_tree", "src.models.decision_tree"),
@@ -31,6 +33,22 @@ TRAINERS = (
     ("catboost", "src.models.catboost"),
     ("lstm", "src.models.lstm"),
 )
+
+COMPARISON_BUILDERS = {
+    "decision_tree": "build_lr_vs_dt_comparison",
+    "random_forest": "build_three_models_comparison",
+    "svr": "build_four_models_comparison",
+    "xgboost": "build_five_models_comparison",
+    "catboost": "build_six_models_comparison",
+    "lstm": "build_seven_models_comparisons",
+}
+
+
+def refresh_comparison(key: str) -> None:
+    """Refresh a downstream table from saved metrics without fitting the model again."""
+    module = importlib.import_module(dict(TRAINERS)[key])
+    summary = pd.read_csv(module.OUT_DIR / "metrics_summary.csv")
+    getattr(module, COMPARISON_BUILDERS[key])(summary)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -46,26 +64,32 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     selected = keys if not args.only else [k.strip() for k in args.only.split(",") if k.strip()]
+    if not selected:
+        parser.error("--only must name at least one trainer")
     unknown = sorted(set(selected) - set(keys))
     if unknown:
         parser.error(f"unknown trainer(s): {', '.join(unknown)}; choose from {', '.join(keys)}")
 
+    changed = False
     for key, module_name in TRAINERS:
         if key not in selected:
+            if changed:
+                refresh_comparison(key)
             continue
         print(f"=== {key}: training ===", flush=True)
         started = time.perf_counter()
         importlib.import_module(module_name).run_all_experiments()
+        changed = True
         print(f"=== {key}: done in {time.perf_counter() - started:.0f} s ===", flush=True)
 
     if not args.skip_evaluation:
         from src.models import evaluation
 
-        evaluation.write_persistence_baseline()
         if set(selected) == set(keys):
             evaluation.run_test_set_evaluation(force=True)
         else:
-            print("Partial retrain: after every model is retrained run `python -m src.models.evaluation test --force`.")
+            evaluation.write_persistence_baseline()
+            print("Partial retrain: comparison tables refreshed. No test models were scored.")
     return 0
 
 

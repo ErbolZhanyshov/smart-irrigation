@@ -6,5 +6,7 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 *.joblib
+!reports/phase_6/*/experiments/*/pipeline.joblib
+!reports/phase_7/lstm/experiments/*/preprocessor.joblib
 *.pkl
 catboost_info/

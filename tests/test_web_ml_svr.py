@@ -68,6 +68,6 @@ def test_four_models_comparison_endpoint():
     assert len(d["experiments"]) == 5
     c = d["combined_with_ec"]
     assert c["experiment_label"] == "Birleşik Model — EC Dahil"
-    assert c["val_mae_svr"] == 3.8543
-    assert c["val_rmse_svr"] == 6.4475
-    assert c["val_r2_svr"] == 0.9321
+    summary = pd.read_csv(SVR_ROOT / "metrics_summary.csv").set_index("experiment")
+    for metric in ("val_mae", "val_rmse", "val_r2"):
+        assert c[f"{metric}_svr"] == summary.at["combined_all_zones_with_ec", metric]

@@ -9,14 +9,14 @@
   "n_transformed_features": 49,
   "val_ec_missing_pct": 16.57,
   "best_n_estimators": 200,
-  "best_max_depth": "None",
+  "best_max_depth": 10,
   "best_min_samples_split": 2,
-  "best_min_samples_leaf": 1,
+  "best_min_samples_leaf": 5,
   "best_max_features": "sqrt",
-  "train_mae": 0.7977,
-  "train_rmse": 1.3097,
-  "train_r2": 0.9662,
-  "val_mae": 30.4397,
-  "val_rmse": 36.4234,
-  "val_r2": -1.837
+  "train_mae": 2.1235,
+  "train_rmse": 3.2717,
+  "train_r2": 0.7891,
+  "val_mae": 30.5491,
+  "val_rmse": 36.5442,
+  "val_r2": -1.8559
 }

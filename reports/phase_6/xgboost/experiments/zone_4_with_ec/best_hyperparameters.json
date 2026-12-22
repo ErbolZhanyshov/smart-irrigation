@@ -16,7 +16,7 @@
     "reg_alpha": 0.1,
     "reg_lambda": 1.0
   },
-  "best_fit_seconds": 0.1656,
-  "best_predict_seconds": 0.00153,
-  "tuning_total_seconds": 11.145
+  "best_fit_seconds": 0.491,
+  "best_predict_seconds": 0.02419,
+  "tuning_total_seconds": 107.786
 }

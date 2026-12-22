@@ -10,7 +10,7 @@
   "val_ec_missing_pct": 0.0,
   "best_n_estimators": 200,
   "best_max_depth": 5,
-  "best_min_samples_split": 2,
+  "best_min_samples_split": 10,
   "best_min_samples_leaf": 5,
   "best_max_features": "1.0",
   "train_mae": 2.9091,

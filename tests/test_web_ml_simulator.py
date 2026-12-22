@@ -71,6 +71,8 @@ def test_simulator_predicts_with_all_six_supported_models(algo):
 
 
 def test_simulator_zone_selection_and_what_if_difference():
+    # Zone 4's training quartiles are 78% and 85%; 25% and 55% are both below its minimum.
+    zone_inputs = {**BASE_INPUTS, "soil_moisture": 85.0}
     base = client.post(
         "/api/ml/simulate",
         json={
@@ -79,13 +81,11 @@ def test_simulator_zone_selection_and_what_if_difference():
             "ec_mode": "with_ec",
             "history_mode": "current_only",
             "timestamp": "2025-07-15T14:00",
-            "inputs": BASE_INPUTS,
+            "inputs": zone_inputs,
         },
     )
     assert base.status_code == 200
-    mod_inputs = dict(BASE_INPUTS)
-    mod_inputs["soil_moisture"] = 25.0
-    mod_inputs["weather_temp"] = 36.0
+    mod_inputs = {**zone_inputs, "soil_moisture": 78.0}
     mod = client.post(
         "/api/ml/simulate",
         json={

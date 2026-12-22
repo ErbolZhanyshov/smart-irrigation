@@ -1,0 +1,51 @@
+algorithm,algorithm_label,experiment,dataset,ec_mode,test_rows,val_mae,val_rmse,val_r2,test_mae,test_rmse,test_r2,persistence_val_mae,persistence_val_rmse,persistence_val_r2,persistence_test_mae,persistence_test_rmse,persistence_test_r2
+linear_regression,Linear Regression,combined_all_zones_with_ec,combined_all_zones,with_ec,5309,5.2198,7.9632,0.8965,6.812,9.3935,0.8383,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+linear_regression,Linear Regression,combined_all_zones_without_ec,combined_all_zones,without_ec,5309,5.456,8.1521,0.8915,7.1881,9.5299,0.8336,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+linear_regression,Linear Regression,zone_1_with_ec,zone_1,with_ec,1030,2.9018,3.2716,-21.7546,5.9942,6.2905,-39.0967,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+linear_regression,Linear Regression,zone_1_without_ec,zone_1,without_ec,1030,3.2315,3.616,-26.798,6.6791,7.0146,-48.8594,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+linear_regression,Linear Regression,zone_2_with_ec,zone_2,with_ec,1325,0.7304,0.9441,-2.367,1.55,1.7276,-6.637,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+linear_regression,Linear Regression,zone_2_without_ec,zone_2,without_ec,1325,0.646,0.8971,-2.0399,1.1312,1.3494,-3.6591,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+linear_regression,Linear Regression,zone_4_with_ec,zone_4,with_ec,1472,8.1872,8.5287,-9.6213,5.3918,5.7724,-12.0856,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+linear_regression,Linear Regression,zone_4_without_ec,zone_4,without_ec,1472,9.2624,9.5438,-12.3001,6.6657,6.9839,-18.1546,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+linear_regression,Linear Regression,zone_5_with_ec,zone_5,with_ec,1340,29.6933,35.0338,-1.6247,57.0721,57.1742,-649.1311,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+linear_regression,Linear Regression,zone_5_without_ec,zone_5,without_ec,1340,29.8596,35.275,-1.6609,58.7782,58.8795,-688.4919,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+decision_tree,Decision Tree,combined_all_zones_with_ec,combined_all_zones,with_ec,5309,3.5451,6.1155,0.9389,4.7407,7.1415,0.9065,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+decision_tree,Decision Tree,combined_all_zones_without_ec,combined_all_zones,without_ec,5309,3.6661,6.2224,0.9368,4.7407,7.1415,0.9065,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+decision_tree,Decision Tree,zone_1_with_ec,zone_1,with_ec,1030,0.4957,0.8145,-0.4103,0.8898,1.3254,-0.7799,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+decision_tree,Decision Tree,zone_1_without_ec,zone_1,without_ec,1030,0.4841,0.7995,-0.359,0.8898,1.3254,-0.7799,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+decision_tree,Decision Tree,zone_2_with_ec,zone_2,with_ec,1325,0.1447,0.5483,-0.1355,0.5754,0.8496,-0.8472,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+decision_tree,Decision Tree,zone_2_without_ec,zone_2,without_ec,1325,0.1447,0.5483,-0.1355,0.5754,0.8496,-0.8472,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+decision_tree,Decision Tree,zone_4_with_ec,zone_4,with_ec,1472,14.9816,15.6101,-34.5812,21.4963,21.8195,-185.9672,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+decision_tree,Decision Tree,zone_4_without_ec,zone_4,without_ec,1472,14.9816,15.6101,-34.5812,21.4963,21.8195,-185.9672,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+decision_tree,Decision Tree,zone_5_with_ec,zone_5,with_ec,1340,32.0048,38.4009,-2.1534,62.6974,62.9146,-786.2331,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+decision_tree,Decision Tree,zone_5_without_ec,zone_5,without_ec,1340,31.8488,38.2752,-2.1328,62.6974,62.9146,-786.2331,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+random_forest,Random Forest,combined_all_zones_with_ec,combined_all_zones,with_ec,5309,3.5495,6.1649,0.938,8.0367,9.8903,0.8207,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+random_forest,Random Forest,combined_all_zones_without_ec,combined_all_zones,without_ec,5309,3.665,6.2413,0.9364,8.093,9.9156,0.8198,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+random_forest,Random Forest,zone_1_with_ec,zone_1,with_ec,1030,0.4673,0.7598,-0.2272,0.9229,1.3332,-0.8012,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+random_forest,Random Forest,zone_1_without_ec,zone_1,without_ec,1030,0.4685,0.76,-0.2279,0.9347,1.3391,-0.817,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+random_forest,Random Forest,zone_2_with_ec,zone_2,with_ec,1325,0.2064,0.5564,-0.1693,0.6653,0.8874,-1.0149,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+random_forest,Random Forest,zone_2_without_ec,zone_2,without_ec,1325,0.1537,0.5401,-0.1021,0.602,0.8627,-0.9042,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+random_forest,Random Forest,zone_4_with_ec,zone_4,with_ec,1472,13.4812,13.8259,-26.9126,19.9963,20.1233,-158.0286,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+random_forest,Random Forest,zone_4_without_ec,zone_4,without_ec,1472,13.4822,13.8207,-26.8914,20.197,20.3092,-160.9801,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+random_forest,Random Forest,zone_5_with_ec,zone_5,with_ec,1340,30.5491,36.5442,-1.8559,60.046,60.162,-718.8544,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+random_forest,Random Forest,zone_5_without_ec,zone_5,without_ec,1340,30.141,36.0038,-1.772,59.3816,59.49,-702.8641,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+svr,SVR,combined_all_zones_with_ec,combined_all_zones,with_ec,5309,3.8541,6.4473,0.9321,4.2468,6.075,0.9324,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+svr,SVR,zone_1_with_ec,zone_1,with_ec,1030,0.4073,0.6573,0.0814,0.6635,1.285,-0.6733,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+svr,SVR,zone_2_with_ec,zone_2,with_ec,1325,0.3789,0.6211,-0.4572,0.3501,0.5486,0.2299,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+svr,SVR,zone_4_with_ec,zone_4,with_ec,1472,10.6767,10.8549,-16.2054,10.8504,10.9563,-46.1418,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+svr,SVR,zone_5_with_ec,zone_5,with_ec,1340,27.0579,31.8292,-1.1665,50.4956,50.5709,-507.6303,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+xgboost,XGBoost,combined_all_zones_with_ec,combined_all_zones,with_ec,5309,3.1938,4.9586,0.9599,6.7239,8.8511,0.8564,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+xgboost,XGBoost,zone_1_with_ec,zone_1,with_ec,1030,0.4577,0.7242,-0.1151,1.0084,1.4198,-1.0426,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+xgboost,XGBoost,zone_2_with_ec,zone_2,with_ec,1325,0.2743,0.581,-0.2752,0.6417,0.8536,-0.8644,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+xgboost,XGBoost,zone_4_with_ec,zone_4,with_ec,1472,12.9393,13.3276,-24.9367,19.429,19.574,-149.465,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+xgboost,XGBoost,zone_5_with_ec,zone_5,with_ec,1340,29.6961,35.5938,-1.7092,59.3065,59.4185,-701.1717,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+catboost,CatBoost,combined_all_zones_with_ec,combined_all_zones,with_ec,5309,3.0466,4.9931,0.9593,5.5878,8.5528,0.8659,2.0533,4.2442,0.9706,0.5183,1.1059,0.9978
+catboost,CatBoost,zone_1_with_ec,zone_1,with_ec,1030,0.474,0.7582,-0.222,1.0206,1.4091,-1.0121,0.3003,0.7793,-0.2913,0.2985,1.3498,-0.8463
+catboost,CatBoost,zone_2_with_ec,zone_2,with_ec,1325,0.2251,0.5603,-0.1859,0.5677,0.8052,-0.6588,0.1842,0.7351,-1.0413,0.1351,0.6222,0.0093
+catboost,CatBoost,zone_4_with_ec,zone_4,with_ec,1472,12.4487,12.834,-23.051,18.0583,18.1743,-128.7161,1.228,2.1909,0.2991,0.6087,1.2754,0.3612
+catboost,CatBoost,zone_5_with_ec,zone_5,with_ec,1340,28.5381,34.1504,-1.494,56.3622,56.5676,-635.4074,5.0827,7.2384,0.888,0.9011,1.0875,0.7648
+lstm,LSTM,combined_all_zones_with_ec,combined_all_zones,with_ec,5040,4.9087,7.2072,0.9155,7.7048,10.524,0.7968,2.0265,4.1958,0.9714,0.5096,1.0831,0.9978
+lstm,LSTM,zone_1_with_ec,zone_1,with_ec,1019,0.3468,0.5995,0.2233,0.5957,1.2262,-0.5173,0.3026,0.7829,-0.3247,0.3018,1.3571,-0.8587
+lstm,LSTM,zone_2_with_ec,zone_2,with_ec,1279,0.2166,0.555,-0.1039,0.4879,0.7048,-0.2527,0.1895,0.7519,-1.0262,0.1353,0.6296,0.0003
+lstm,LSTM,zone_4_with_ec,zone_4,with_ec,1461,10.8818,11.0779,-17.8441,15.4531,15.5246,-95.9467,1.1819,2.0684,0.343,0.6078,1.2781,0.3429
+lstm,LSTM,zone_5_with_ec,zone_5,with_ec,1285,30.0155,35.1915,-1.8001,57.867,57.9201,-679.7457,5.0332,7.2129,0.8824,0.8813,1.0695,0.7679

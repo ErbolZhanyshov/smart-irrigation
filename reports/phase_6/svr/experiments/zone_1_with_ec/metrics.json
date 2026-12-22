@@ -14,14 +14,14 @@
   "best_gamma": "scale",
   "n_support_vectors": 4650,
   "support_vector_ratio_pct": 84.93,
-  "best_fit_seconds": 1.104,
-  "tuning_total_seconds": 12.526,
+  "best_fit_seconds": 2.536,
+  "tuning_total_seconds": 28.031,
   "train_mae": 3.2659,
-  "train_mse": 36.0628,
-  "train_rmse": 6.0052,
+  "train_mse": 36.0636,
+  "train_rmse": 6.0053,
   "train_r2": 0.8669,
-  "val_mae": 0.4072,
-  "val_mse": 0.4319,
-  "val_rmse": 0.6572,
-  "val_r2": 0.0817
+  "val_mae": 0.4073,
+  "val_mse": 0.4321,
+  "val_rmse": 0.6573,
+  "val_r2": 0.0814
 }

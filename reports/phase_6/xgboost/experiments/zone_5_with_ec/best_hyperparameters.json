@@ -9,14 +9,14 @@
   "best_hyperparameters": {
     "n_estimators": 200,
     "max_depth": 3,
-    "learning_rate": 0.08,
+    "learning_rate": 0.03,
     "subsample": 1.0,
     "colsample_bytree": 0.8,
-    "min_child_weight": 5,
+    "min_child_weight": 1,
     "reg_alpha": 0.1,
     "reg_lambda": 1.0
   },
-  "best_fit_seconds": 0.1575,
-  "best_predict_seconds": 0.00146,
-  "tuning_total_seconds": 10.916
+  "best_fit_seconds": 0.6205,
+  "best_predict_seconds": 0.01073,
+  "tuning_total_seconds": 55.592
 }

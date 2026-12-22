@@ -13,6 +13,6 @@
   },
   "n_support_vectors": 4650,
   "support_vector_ratio_pct": 84.93,
-  "best_fit_seconds": 1.104,
-  "tuning_total_seconds": 12.526
+  "best_fit_seconds": 2.536,
+  "tuning_total_seconds": 28.031
 }

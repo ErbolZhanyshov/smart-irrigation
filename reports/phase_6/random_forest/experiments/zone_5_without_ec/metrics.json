@@ -13,10 +13,10 @@
   "best_min_samples_split": 10,
   "best_min_samples_leaf": 1,
   "best_max_features": "sqrt",
-  "train_mae": 1.3095,
-  "train_rmse": 2.1277,
-  "train_r2": 0.9108,
-  "val_mae": 30.1305,
-  "val_rmse": 35.991,
-  "val_r2": -1.77
+  "train_mae": 1.3091,
+  "train_rmse": 2.13,
+  "train_r2": 0.9106,
+  "val_mae": 30.141,
+  "val_rmse": 36.0038,
+  "val_r2": -1.772
 }
