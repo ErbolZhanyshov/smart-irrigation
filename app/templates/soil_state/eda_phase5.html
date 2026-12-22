@@ -1,0 +1,90 @@
+{# EDA Aşama 5: Anlık Toprak Durumu modeli için keşifsel veri analizi (çıktılar: reports/eda/phase_5/). #}
+<div id="eda-panel-phase5" class="eda-panel hidden">
+    <div class="phase-meta-grid">
+        <div class="meta-card"><strong>Analizin Amacı:</strong> Anlık toprak durumu modelinin dört girdisini (hava sıcaklığı, bağıl nem, yağış,
+            sulama süresi), bunlardan türetilen geçmiş özellikleri ve beş çıktıyı (toprak nemi, iki derinlikte sıcaklık, EC, pH)
+            modelleme ve özellik seçiminden <em>önce</em> tanımak.</div>
+        <div class="meta-card"><strong>Kullanılan Yöntem:</strong> Betimsel istatistik, eksik veri, sıfır şişkinliği, Pearson/Spearman/karşılıklı bilgi,
+            gecikmeli tepki, pencere uzunluğu eğrileri, VIF ve bölge farkları. Karar verilen analizler yalnızca her hedefin eğitim bölümünü kullanır.</div>
+    </div>
+
+    <div id="ss-eda-status"></div>
+
+    <div id="ss-eda-body" class="hidden">
+        <div class="card">
+            <h3>Sonuçlar ve Kararlar</h3>
+            <ul class="bullet-list" id="ss-eda-conclusions"></ul>
+            <p class="ss-note" id="ss-eda-report"></p>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>Geçmiş Pencereleri: Mevcut ve Önerilen</h3>
+                <div id="ss-eda-windows"></div>
+            </div>
+            <div class="card">
+                <h3>Eksik Veri (hedef başına, bölge bazında)</h3>
+                <div class="table-wrap" id="ss-eda-missing"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Betimsel İstatistikler</h3>
+            <div class="filter-bar-inner">
+                <div class="filter-group">
+                    <label for="ss-eda-zone">Bölge:</label>
+                    <select id="ss-eda-zone"></select>
+                </div>
+            </div>
+            <div class="table-wrap" id="ss-eda-descriptive"></div>
+        </div>
+
+        <div class="card">
+            <h3>Sıfır Şişkinliği (yağış ve sulama)</h3>
+            <div class="table-wrap" id="ss-eda-zero"></div>
+        </div>
+
+        <div class="card chart-box">
+            <h3>Özellik–Hedef İlişkileri (eğitim bölümü)</h3>
+            <div class="filter-bar-inner">
+                <div class="filter-group">
+                    <label for="ss-eda-target">Hedef:</label>
+                    <select id="ss-eda-target"></select>
+                </div>
+                <div class="filter-group">
+                    <label for="ss-eda-dataset">Veri kümesi:</label>
+                    <select id="ss-eda-dataset"></select>
+                </div>
+            </div>
+            <div class="canvas-wrap canvas-wrap-lg"><canvas id="ss-eda-assoc-chart"></canvas></div>
+            <div class="table-wrap" id="ss-eda-assoc-table"></div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>Sıcaklık Gecikmesi (en iyi gecikme)</h3>
+                <div class="table-wrap" id="ss-eda-lag"></div>
+            </div>
+            <div class="card">
+                <h3>Olay Sonrası Tepki (sulama / yağış)</h3>
+                <div class="table-wrap" id="ss-eda-events"></div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>Pencere Uzunluğu Önerileri</h3>
+                <div class="table-wrap" id="ss-eda-window-table"></div>
+            </div>
+            <div class="card">
+                <h3>Özellik Artıklığı (VIF, birleşik eğitim verisi)</h3>
+                <div class="table-wrap" id="ss-eda-vif"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Şekiller</h3>
+            <div class="ss-fig-grid" id="ss-eda-figures"></div>
+        </div>
+    </div>
+</div>

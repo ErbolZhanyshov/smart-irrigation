@@ -1,8 +1,8 @@
 # Keşifsel Veri Analizi (EDA) Aşama 2: Dağılım Analizi Raporu (Distribution Analysis)
 
 **Analiz edilen veri setleri:** `data/processed/cleaned/zone_{1,2,4,5}_cleaned.csv` (salt okunur; Bölge 3 hariç tutulmuş ve arşivlenmiştir).  
-**Notebook:** [02_distribution_analysis.ipynb](file:///Users/bozui/smart-irrigation/notebooks/02_distribution_analysis.ipynb)  
-**Tablolar (`reports/eda/phase_2/`):** [distribution_statistics.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_2/distribution_statistics.csv), [skewness_summary.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_2/skewness_summary.csv), [kurtosis_summary.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_2/kurtosis_summary.csv)  
+**Notebook:** [02_distribution_analysis.ipynb](../notebooks/02_distribution_analysis.ipynb)\
+**Tablolar (`reports/eda/phase_2/`):** [distribution_statistics.csv](eda/phase_2/distribution_statistics.csv), [skewness_summary.csv](eda/phase_2/skewness_summary.csv), [kurtosis_summary.csv](eda/phase_2/kurtosis_summary.csv)\
 **Grafikler (`reports/figures/eda/phase_2/`):** `hist_kde_zone_{1,2,4,5}.png`, `kde_comparison_by_feature.png`, `boxplots_by_feature.png`, `zero_inflated_distributions.png`
 
 *(Not: Basıklık (Kurtosis), Fisher fazlalık basıklığı olarak raporlanmıştır; Normal dağılım = 0,0. Eksik değerler değişken bazında hariç tutulmuş, sıfır olarak alınmamıştır.)*

@@ -1,0 +1,555 @@
+{
+  "train_fraction": 0.7,
+  "embargo_hours": 24,
+  "min_split_rows": 300,
+  "targets": {
+    "soil_moisture": "soil_moisture",
+    "soil_temp_0_7cm": "soil_temperature_0-7cm",
+    "soil_temp_7_18cm": "soil_temperature_7-18cm",
+    "ec": "ec",
+    "ph": "ph"
+  },
+  "feature_columns": {
+    "zone": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_1h",
+      "rain_sum_past_6h",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "humidity_roll_mean_24h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain"
+    ],
+    "combined_all_zones": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_1h",
+      "rain_sum_past_6h",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "humidity_roll_mean_24h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain",
+      "zone_id"
+    ]
+  },
+  "datasets": {
+    "zone_1": {
+      "soil_moisture": {
+        "train_end": "2025-08-15T22:00:00",
+        "val_floor": "2025-08-16T22:00:00",
+        "val_end": "2025-08-25T20:30:00",
+        "test_floor": "2025-08-26T20:30:00",
+        "valid_rows": 9531,
+        "train_rows": 6671,
+        "val_rows": 1286,
+        "test_rows": 1286,
+        "train_start": "2025-02-28T15:00:00",
+        "val_start": "2025-08-16T22:10:00",
+        "test_start": "2025-08-26T20:40:00",
+        "test_end": "2025-09-04T18:50:00",
+        "train_mean": 37.88384,
+        "train_mean_by_zone": {
+          "1": 37.88384
+        },
+        "status": "ok"
+      },
+      "soil_temp_0_7cm": {
+        "train_end": "2025-08-15T22:00:00",
+        "val_floor": "2025-08-16T22:00:00",
+        "val_end": "2025-08-25T20:30:00",
+        "test_floor": "2025-08-26T20:30:00",
+        "valid_rows": 9531,
+        "train_rows": 6671,
+        "val_rows": 1286,
+        "test_rows": 1286,
+        "train_start": "2025-02-28T15:00:00",
+        "val_start": "2025-08-16T22:10:00",
+        "test_start": "2025-08-26T20:40:00",
+        "test_end": "2025-09-04T18:50:00",
+        "train_mean": 29.723975,
+        "train_mean_by_zone": {
+          "1": 29.723975
+        },
+        "status": "ok"
+      },
+      "soil_temp_7_18cm": {
+        "train_end": "2025-08-15T22:00:00",
+        "val_floor": "2025-08-16T22:00:00",
+        "val_end": "2025-08-25T20:30:00",
+        "test_floor": "2025-08-26T20:30:00",
+        "valid_rows": 9531,
+        "train_rows": 6671,
+        "val_rows": 1286,
+        "test_rows": 1286,
+        "train_start": "2025-02-28T15:00:00",
+        "val_start": "2025-08-16T22:10:00",
+        "test_start": "2025-08-26T20:40:00",
+        "test_end": "2025-09-04T18:50:00",
+        "train_mean": 27.282672,
+        "train_mean_by_zone": {
+          "1": 27.282672
+        },
+        "status": "ok"
+      },
+      "ec": {
+        "train_end": "2025-08-15T22:00:00",
+        "val_floor": "2025-08-16T22:00:00",
+        "val_end": "2025-08-25T20:30:00",
+        "test_floor": "2025-08-26T20:30:00",
+        "valid_rows": 9531,
+        "train_rows": 6671,
+        "val_rows": 1286,
+        "test_rows": 1286,
+        "train_start": "2025-02-28T15:00:00",
+        "val_start": "2025-08-16T22:10:00",
+        "test_start": "2025-08-26T20:40:00",
+        "test_end": "2025-09-04T18:50:00",
+        "train_mean": 280.616186,
+        "train_mean_by_zone": {
+          "1": 280.616186
+        },
+        "status": "ok"
+      },
+      "ph": {
+        "train_end": "2025-08-15T22:00:00",
+        "val_floor": "2025-08-16T22:00:00",
+        "val_end": "2025-08-25T20:30:00",
+        "test_floor": "2025-08-26T20:30:00",
+        "valid_rows": 9531,
+        "train_rows": 6671,
+        "val_rows": 1286,
+        "test_rows": 1286,
+        "train_start": "2025-02-28T15:00:00",
+        "val_start": "2025-08-16T22:10:00",
+        "test_start": "2025-08-26T20:40:00",
+        "test_end": "2025-09-04T18:50:00",
+        "train_mean": 6.430534,
+        "train_mean_by_zone": {
+          "1": 6.430534
+        },
+        "status": "ok"
+      }
+    },
+    "zone_2": {
+      "soil_moisture": {
+        "train_end": "2025-08-28T22:30:00",
+        "val_floor": "2025-08-29T22:30:00",
+        "val_end": "2025-09-10T20:50:00",
+        "test_floor": "2025-09-11T20:50:00",
+        "valid_rows": 11929,
+        "train_rows": 8350,
+        "val_rows": 1645,
+        "test_rows": 1661,
+        "train_start": "2025-02-28T14:20:00",
+        "val_start": "2025-08-29T22:40:00",
+        "test_start": "2025-09-11T21:00:00",
+        "test_end": "2025-09-23T10:10:00",
+        "train_mean": 29.660329,
+        "train_mean_by_zone": {
+          "2": 29.660329
+        },
+        "status": "ok"
+      },
+      "soil_temp_0_7cm": {
+        "train_end": "2025-08-28T22:30:00",
+        "val_floor": "2025-08-29T22:30:00",
+        "val_end": "2025-09-10T20:50:00",
+        "test_floor": "2025-09-11T20:50:00",
+        "valid_rows": 11929,
+        "train_rows": 8350,
+        "val_rows": 1645,
+        "test_rows": 1661,
+        "train_start": "2025-02-28T14:20:00",
+        "val_start": "2025-08-29T22:40:00",
+        "test_start": "2025-09-11T21:00:00",
+        "test_end": "2025-09-23T10:10:00",
+        "train_mean": 26.10127,
+        "train_mean_by_zone": {
+          "2": 26.10127
+        },
+        "status": "ok"
+      },
+      "soil_temp_7_18cm": {
+        "train_end": "2025-08-28T22:30:00",
+        "val_floor": "2025-08-29T22:30:00",
+        "val_end": "2025-09-10T20:50:00",
+        "test_floor": "2025-09-11T20:50:00",
+        "valid_rows": 11929,
+        "train_rows": 8350,
+        "val_rows": 1645,
+        "test_rows": 1661,
+        "train_start": "2025-02-28T14:20:00",
+        "val_start": "2025-08-29T22:40:00",
+        "test_start": "2025-09-11T21:00:00",
+        "test_end": "2025-09-23T10:10:00",
+        "train_mean": 24.943234,
+        "train_mean_by_zone": {
+          "2": 24.943234
+        },
+        "status": "ok"
+      },
+      "ec": {
+        "train_end": "2025-08-09T10:00:00",
+        "val_floor": "2025-08-10T10:00:00",
+        "val_end": "2025-08-18T04:20:00",
+        "test_floor": "2025-08-19T04:20:00",
+        "valid_rows": 8002,
+        "train_rows": 5601,
+        "val_rows": 1056,
+        "test_rows": 1057,
+        "train_start": "2025-02-28T14:20:00",
+        "val_start": "2025-08-10T10:10:00",
+        "test_start": "2025-08-19T04:30:00",
+        "test_end": "2025-08-30T00:30:00",
+        "train_mean": 178.286497,
+        "train_mean_by_zone": {
+          "2": 178.286497
+        },
+        "status": "ok"
+      },
+      "ph": {
+        "train_end": "2025-08-28T22:30:00",
+        "val_floor": "2025-08-29T22:30:00",
+        "val_end": "2025-09-10T20:50:00",
+        "test_floor": "2025-09-11T20:50:00",
+        "valid_rows": 11929,
+        "train_rows": 8350,
+        "val_rows": 1645,
+        "test_rows": 1661,
+        "train_start": "2025-02-28T14:20:00",
+        "val_start": "2025-08-29T22:40:00",
+        "test_start": "2025-09-11T21:00:00",
+        "test_end": "2025-09-23T10:10:00",
+        "train_mean": 6.343504,
+        "train_mean_by_zone": {
+          "2": 6.343504
+        },
+        "status": "ok"
+      }
+    },
+    "zone_4": {
+      "soil_moisture": {
+        "train_end": "2025-08-27T23:30:00",
+        "val_floor": "2025-08-28T23:30:00",
+        "val_end": "2025-09-10T04:50:00",
+        "test_floor": "2025-09-11T04:50:00",
+        "valid_rows": 12676,
+        "train_rows": 8873,
+        "val_rows": 1757,
+        "test_rows": 1764,
+        "train_start": "2025-03-01T07:10:00",
+        "val_start": "2025-08-28T23:40:00",
+        "test_start": "2025-09-11T06:40:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 82.474957,
+        "train_mean_by_zone": {
+          "4": 82.474957
+        },
+        "status": "ok"
+      },
+      "soil_temp_0_7cm": {
+        "train_end": "2025-08-27T23:30:00",
+        "val_floor": "2025-08-28T23:30:00",
+        "val_end": "2025-09-10T04:50:00",
+        "test_floor": "2025-09-11T04:50:00",
+        "valid_rows": 12676,
+        "train_rows": 8873,
+        "val_rows": 1757,
+        "test_rows": 1764,
+        "train_start": "2025-03-01T07:10:00",
+        "val_start": "2025-08-28T23:40:00",
+        "test_start": "2025-09-11T06:40:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 28.410755,
+        "train_mean_by_zone": {
+          "4": 28.410755
+        },
+        "status": "ok"
+      },
+      "soil_temp_7_18cm": {
+        "train_end": "2025-08-27T23:30:00",
+        "val_floor": "2025-08-28T23:30:00",
+        "val_end": "2025-09-10T04:50:00",
+        "test_floor": "2025-09-11T04:50:00",
+        "valid_rows": 12676,
+        "train_rows": 8873,
+        "val_rows": 1757,
+        "test_rows": 1764,
+        "train_start": "2025-03-01T07:10:00",
+        "val_start": "2025-08-28T23:40:00",
+        "test_start": "2025-09-11T06:40:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 26.708255,
+        "train_mean_by_zone": {
+          "4": 26.708255
+        },
+        "status": "ok"
+      },
+      "ec": {
+        "train_end": "2025-08-27T23:30:00",
+        "val_floor": "2025-08-28T23:30:00",
+        "val_end": "2025-09-10T04:50:00",
+        "test_floor": "2025-09-11T04:50:00",
+        "valid_rows": 12676,
+        "train_rows": 8873,
+        "val_rows": 1757,
+        "test_rows": 1764,
+        "train_start": "2025-03-01T07:10:00",
+        "val_start": "2025-08-28T23:40:00",
+        "test_start": "2025-09-11T06:40:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 286.22643,
+        "train_mean_by_zone": {
+          "4": 286.22643
+        },
+        "status": "ok"
+      },
+      "ph": {
+        "train_end": "2025-08-27T23:30:00",
+        "val_floor": "2025-08-28T23:30:00",
+        "val_end": "2025-09-10T04:50:00",
+        "test_floor": "2025-09-11T04:50:00",
+        "valid_rows": 12676,
+        "train_rows": 8873,
+        "val_rows": 1757,
+        "test_rows": 1764,
+        "train_start": "2025-03-01T07:10:00",
+        "val_start": "2025-08-28T23:40:00",
+        "test_start": "2025-09-11T06:40:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 6.612132,
+        "train_mean_by_zone": {
+          "4": 6.612132
+        },
+        "status": "ok"
+      }
+    },
+    "zone_5": {
+      "soil_moisture": {
+        "train_end": "2025-08-24T22:30:00",
+        "val_floor": "2025-08-25T22:30:00",
+        "val_end": "2025-09-07T04:30:00",
+        "test_floor": "2025-09-08T04:30:00",
+        "valid_rows": 11373,
+        "train_rows": 7961,
+        "val_rows": 1572,
+        "test_rows": 1572,
+        "train_start": "2025-02-28T13:40:00",
+        "val_start": "2025-08-25T22:40:00",
+        "test_start": "2025-09-08T04:40:00",
+        "test_end": "2025-09-19T14:40:00",
+        "train_mean": 69.695763,
+        "train_mean_by_zone": {
+          "5": 69.695763
+        },
+        "status": "ok"
+      },
+      "soil_temp_0_7cm": {
+        "train_end": "2025-08-27T03:00:00",
+        "val_floor": "2025-08-28T03:00:00",
+        "val_end": "2025-09-09T13:30:00",
+        "test_floor": "2025-09-10T13:30:00",
+        "valid_rows": 11814,
+        "train_rows": 8269,
+        "val_rows": 1639,
+        "test_rows": 1640,
+        "train_start": "2025-02-11T09:20:00",
+        "val_start": "2025-08-28T03:10:00",
+        "test_start": "2025-09-10T13:40:00",
+        "test_end": "2025-09-22T20:00:00",
+        "train_mean": 25.640815,
+        "train_mean_by_zone": {
+          "5": 25.640815
+        },
+        "status": "ok"
+      },
+      "soil_temp_7_18cm": {
+        "train_end": "2025-08-27T03:00:00",
+        "val_floor": "2025-08-28T03:00:00",
+        "val_end": "2025-09-09T13:30:00",
+        "test_floor": "2025-09-10T13:30:00",
+        "valid_rows": 11814,
+        "train_rows": 8269,
+        "val_rows": 1639,
+        "test_rows": 1640,
+        "train_start": "2025-02-11T09:20:00",
+        "val_start": "2025-08-28T03:10:00",
+        "test_start": "2025-09-10T13:40:00",
+        "test_end": "2025-09-22T20:00:00",
+        "train_mean": 24.448342,
+        "train_mean_by_zone": {
+          "5": 24.448342
+        },
+        "status": "ok"
+      },
+      "ec": {
+        "train_end": "2025-08-14T04:30:00",
+        "val_floor": "2025-08-15T04:30:00",
+        "val_end": "2025-08-25T11:40:00",
+        "test_floor": "2025-08-26T11:40:00",
+        "valid_rows": 9457,
+        "train_rows": 6619,
+        "val_rows": 1282,
+        "test_rows": 1302,
+        "train_start": "2025-02-28T13:40:00",
+        "val_start": "2025-08-15T04:40:00",
+        "test_start": "2025-08-26T11:50:00",
+        "test_end": "2025-09-05T19:00:00",
+        "train_mean": 280.054033,
+        "train_mean_by_zone": {
+          "5": 280.054033
+        },
+        "status": "ok"
+      },
+      "ph": {
+        "train_end": "2025-08-27T04:40:00",
+        "val_floor": "2025-08-28T04:40:00",
+        "val_end": "2025-09-09T14:20:00",
+        "test_floor": "2025-09-10T14:20:00",
+        "valid_rows": 11781,
+        "train_rows": 8246,
+        "val_rows": 1634,
+        "test_rows": 1635,
+        "train_start": "2025-02-28T13:40:00",
+        "val_start": "2025-08-28T04:50:00",
+        "test_start": "2025-09-10T14:30:00",
+        "test_end": "2025-09-22T20:00:00",
+        "train_mean": 5.040071,
+        "train_mean_by_zone": {
+          "5": 5.040071
+        },
+        "status": "ok"
+      }
+    },
+    "combined_all_zones": {
+      "soil_moisture": {
+        "train_end": "2025-08-24T10:00:00",
+        "val_floor": "2025-08-25T10:00:00",
+        "val_end": "2025-09-06T08:30:00",
+        "test_floor": "2025-09-07T08:30:00",
+        "valid_rows": 45509,
+        "train_rows": 31858,
+        "val_rows": 6370,
+        "test_rows": 6300,
+        "train_start": "2025-02-28T13:40:00",
+        "val_start": "2025-08-25T10:10:00",
+        "test_start": "2025-09-07T08:40:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 55.129986,
+        "train_mean_by_zone": {
+          "1": 35.146072,
+          "2": 30.755844,
+          "4": 82.65327,
+          "5": 69.712664
+        },
+        "status": "ok"
+      },
+      "soil_temp_0_7cm": {
+        "train_end": "2025-08-24T22:10:00",
+        "val_floor": "2025-08-25T22:10:00",
+        "val_end": "2025-09-07T03:50:00",
+        "test_floor": "2025-09-08T03:50:00",
+        "valid_rows": 45950,
+        "train_rows": 32165,
+        "val_rows": 6436,
+        "test_rows": 6362,
+        "train_start": "2025-02-11T09:20:00",
+        "val_start": "2025-08-25T22:20:00",
+        "test_start": "2025-09-08T04:00:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 27.405229,
+        "train_mean_by_zone": {
+          "1": 29.512747,
+          "2": 25.970092,
+          "4": 28.452499,
+          "5": 25.594029
+        },
+        "status": "ok"
+      },
+      "soil_temp_7_18cm": {
+        "train_end": "2025-08-24T22:10:00",
+        "val_floor": "2025-08-25T22:10:00",
+        "val_end": "2025-09-07T03:50:00",
+        "test_floor": "2025-09-08T03:50:00",
+        "valid_rows": 45950,
+        "train_rows": 32165,
+        "val_rows": 6436,
+        "test_rows": 6362,
+        "train_start": "2025-02-11T09:20:00",
+        "val_start": "2025-08-25T22:20:00",
+        "test_start": "2025-09-08T04:00:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 25.825229,
+        "train_mean_by_zone": {
+          "1": 27.442999,
+          "2": 24.763197,
+          "4": 26.677652,
+          "5": 24.345165
+        },
+        "status": "ok"
+      },
+      "ec": {
+        "train_end": "2025-08-17T01:20:00",
+        "val_floor": "2025-08-18T01:20:00",
+        "val_end": "2025-08-28T13:50:00",
+        "test_floor": "2025-08-29T13:50:00",
+        "valid_rows": 39666,
+        "train_rows": 27766,
+        "val_rows": 5515,
+        "test_rows": 5396,
+        "train_start": "2025-02-28T13:40:00",
+        "val_start": "2025-08-18T01:30:00",
+        "test_start": "2025-08-29T14:00:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 246.501704,
+        "train_mean_by_zone": {
+          "1": 277.327371,
+          "2": 154.405403,
+          "4": 269.875118,
+          "5": 279.425544
+        },
+        "status": "ok"
+      },
+      "ph": {
+        "train_end": "2025-08-24T22:40:00",
+        "val_floor": "2025-08-25T22:40:00",
+        "val_end": "2025-09-07T04:10:00",
+        "test_floor": "2025-09-08T04:10:00",
+        "valid_rows": 45917,
+        "train_rows": 32144,
+        "val_rows": 6430,
+        "test_rows": 6356,
+        "train_start": "2025-02-28T13:40:00",
+        "val_start": "2025-08-25T22:50:00",
+        "test_start": "2025-09-08T04:20:00",
+        "test_end": "2025-09-23T14:40:00",
+        "train_mean": 6.09033,
+        "train_mean_by_zone": {
+          "1": 6.327483,
+          "2": 6.36766,
+          "4": 6.596943,
+          "5": 5.044896
+        },
+        "status": "ok"
+      }
+    }
+  }
+}

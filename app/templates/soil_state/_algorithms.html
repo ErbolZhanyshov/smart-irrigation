@@ -1,0 +1,16 @@
+{# Anlık Toprak Durumu modeli: ortak liste (sayfa anahtarı, API anahtarı, etiket, simge). #}
+{% set algorithms = [
+    ("linear-regression", "linear_regression", "Linear Regression", "📈"),
+    ("decision-tree", "decision_tree", "Decision Tree", "🌳"),
+    ("random-forest", "random_forest", "Random Forest", "🌲"),
+    ("svr", "svr", "SVR", "📐"),
+    ("xgboost", "xgboost", "XGBoost", "🚀"),
+    ("catboost", "catboost", "CatBoost", "🐱"),
+] %}
+{% set targets = [
+    ("soil_moisture", "Toprak Nemi (%)"),
+    ("soil_temp_0_7cm", "Toprak Sıcaklığı 0-7 cm (°C)"),
+    ("soil_temp_7_18cm", "Toprak Sıcaklığı 7-18 cm (°C)"),
+    ("ec", "EC"),
+    ("ph", "pH"),
+] %}

@@ -1,6 +1,6 @@
 # Eksik Değer ve Aykırı Değer Analizi (Missing Values and Outlier Analysis)
 
-Bu çalışma yalnızca analiz amaçlıdır; hiçbir veri seti değiştirilmemiş, doldurulmamış veya filtrelenmemiştir. Girdi: `data/processed/zone_{1,2,4,5}_cleaned.csv` (+ `_targets.csv`). Ham ve işlenmiş dosyaların MD5 sağlama toplamları işlem öncesi ve sonrasında değişmemiştir. Kod: [analyze_data_quality.py](file:///Users/bozui/smart-irrigation/src/data/analyze_data_quality.py).
+Bu çalışma yalnızca analiz amaçlıdır; hiçbir veri seti değiştirilmemiş, doldurulmamış veya filtrelenmemiştir. Girdi: `data/processed/zone_{1,2,4,5}_cleaned.csv` (+ `_targets.csv`). Ham ve işlenmiş dosyaların MD5 sağlama toplamları işlem öncesi ve sonrasında değişmemiştir. Kod: [analyze_data_quality.py](../src/data/analyze_data_quality.py).
 
 **Çıktılar**
 - CSV: `reports/data_quality_summary.csv`, `missing_values_summary.csv`, `missing_runs.csv`, `missing_by_month.csv`, `outlier_summary.csv`, `sensor_checks_summary.csv`, `timestamp_gap_summary.csv`, `target_missing_summary.csv`, `data_quality_extra.json`

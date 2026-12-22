@@ -5,11 +5,11 @@
 **Target:** `target_sm_24h_point` (volumetric soil moisture 24 hours ahead, %)  
 **Evaluation Split:** Validation only (`val.csv`); `test.csv` remains completely untouched.  
 **Scripts & Notebook:**
-- [decision_tree.py](file:///Users/bozui/smart-irrigation/src/models/decision_tree.py)
-- [06_2_decision_tree.ipynb](file:///Users/bozui/smart-irrigation/notebooks/06_2_decision_tree.ipynb)
-- [test_phase6_decision_tree.py](file:///Users/bozui/smart-irrigation/tests/test_phase6_decision_tree.py)
-- [metrics_summary.csv](file:///Users/bozui/smart-irrigation/reports/phase_6/decision_tree/metrics_summary.csv)
-- [linear_vs_decision_tree_comparison.csv](file:///Users/bozui/smart-irrigation/reports/phase_6/decision_tree/linear_vs_decision_tree_comparison.csv)
+- [decision_tree.py](../../../src/models/decision_tree.py)
+- [06_2_decision_tree.ipynb](../../../notebooks/06_2_decision_tree.ipynb)
+- [test_phase6_decision_tree.py](../../../tests/test_phase6_decision_tree.py)
+- [metrics_summary.csv](metrics_summary.csv)
+- [linear_vs_decision_tree_comparison.csv](linear_vs_decision_tree_comparison.csv)
 
 ---
 

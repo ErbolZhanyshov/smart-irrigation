@@ -6,7 +6,10 @@ Reads actual cleaned 10-minute historical records from:
 Reuses:
     - `src/irrigation/eto_calculator.py` (FAO-56 Penman-Monteith daily ET0)
     - `src/irrigation/crop_water_requirement.py` (ETc = ET0 * Kc from JSON)
-    - `app/services/ml_service.py` (`predict_simulator` without future leakage)
+
+The optional ML comparison uses a snapshot predictor that the caller injects
+(`predictor=`), so this module never imports from the `app/` layer. The web
+application passes `app.services.ml_service.predict_simulator`.
 
 IMPORTANT:
     - `weather_rain` represents hourly ERA5 rainfall (mm/h) interpolated onto
@@ -20,12 +23,11 @@ from __future__ import annotations
 from datetime import date
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
 
-from app.services.ml_service import predict_simulator
 from src.irrigation.crop_water_requirement import (
     DEFAULT_KC_JSON_PATH,
     calculate_etc,
@@ -35,6 +37,10 @@ from src.irrigation.eto_calculator import calculate_daily_eto_from_10min
 
 ROOT = Path(__file__).resolve().parents[2]
 CLEAN_DIR = ROOT / "data" / "processed" / "cleaned"
+
+# Keyword-only callable with the signature of `ml_service.predict_simulator`
+# (algorithm, dataset, ec_mode, history_mode, timestamp_str, inputs) -> dict.
+SnapshotPredictor = Callable[..., Dict[str, Any]]
 
 SITE_LATITUDE_DEG = 40.335
 SITE_ELEVATION_M = 33.0
@@ -210,6 +216,7 @@ def _compute_historical_ml_comparison(
     start_d: date,
     end_d: date,
     algorithm: str,
+    predictor: SnapshotPredictor,
 ) -> Dict[str, Any]:
     """Run leak-free historical 24h ML predictions (12:00 snapshot per day) and compare with ts+24h."""
     df_indexed = df_full.set_index("ts").sort_index()
@@ -248,7 +255,7 @@ def _compute_historical_ml_comparison(
 
         inputs = {col: float(snap[col]) for col in ML_INSTANTANEOUS_COLS}
         try:
-            pred_res = predict_simulator(
+            pred_res = predictor(
                 algorithm=algorithm,
                 dataset=zone_key,
                 ec_mode="with_ec",
@@ -335,10 +342,15 @@ def analyze_historical_period(
     selected_kc: Optional[float] = None,
     include_ml: bool = True,
     algorithm: str = "catboost",
+    predictor: Optional[SnapshotPredictor] = None,
     clean_dir: Path = CLEAN_DIR,
     kc_json_path: Path = DEFAULT_KC_JSON_PATH,
 ) -> Dict[str, Any]:
-    """Run historical daily ET0, ETc, rainfall, soil moisture, and optional ML analysis."""
+    """Run historical daily ET0, ETc, rainfall, soil moisture, and optional ML analysis.
+
+    The ML comparison needs `predictor` (see `SnapshotPredictor`); without one it is
+    reported as unavailable instead of importing an application-layer model service.
+    """
     # Validate crop & stage first (rejects blueberry or unknown crop/stage)
     kc_meta = get_crop_stage_kc(crop=crop, growth_stage=growth_stage, json_path=kc_json_path)
 
@@ -487,23 +499,27 @@ def analyze_historical_period(
         else None
     )
 
-    ml_summary = (
-        _compute_historical_ml_comparison(
+    if include_ml and predictor is not None:
+        ml_summary = _compute_historical_ml_comparison(
             df_full,
             zone_key=zone,
             start_d=start_d,
             end_d=end_d,
             algorithm=algorithm,
+            predictor=predictor,
         )
-        if include_ml
-        else {
+    else:
+        ml_summary = {
             "available": False,
             "algorithm": algorithm,
             "prediction_count": 0,
-            "reason": "Kullanıcı tarafından ML tahmini devre dışı bırakıldı.",
+            "reason": (
+                "Kullanıcı tarafından ML tahmini devre dışı bırakıldı."
+                if not include_ml
+                else "ML tahmin sağlayıcısı (predictor) bu çağrıda tanımlanmadığından karşılaştırma yapılamadı."
+            ),
             "series": [],
         }
-    )
 
     return {
         "zone": HISTORICAL_ZONES[zone],

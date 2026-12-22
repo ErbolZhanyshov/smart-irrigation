@@ -4,8 +4,8 @@
 **Girdi:** `data/processed/zone_{1,2,4,5}_cleaned.csv` (değiştirilmeden korunmuştur).  
 **Çıktı:** `data/processed/cleaned/zone_{1,2,4,5}_cleaned.csv`.  
 **Ham veriler:** `data/raw/` MD5 sağlama toplamları ile değişmediği doğrulanmıştır. Bölge 3 arşivde tutulmaya devam etmektedir (`data/archive/excluded_zone_3/`).  
-**Betik:** [clean_processed_datasets.py](file:///Users/bozui/smart-irrigation/src/preprocessing/clean_processed_datasets.py)  
-**Denetim Günlüğü (Audit Log):** [data_cleaning_log.csv](file:///Users/bozui/smart-irrigation/reports/data_cleaning_log.csv) (`6.832` toplam kayıt).  
+**Betik:** [clean_processed_datasets.py](../src/preprocessing/clean_processed_datasets.py)\
+**Denetim Günlüğü (Audit Log):** [data_cleaning_log.csv](data_cleaning_log.csv) (`6.832` toplam kayıt).\
 **Grafikler:** `reports/figures/data_cleaning/` (`zone5_ph_before_after.png`, `missing_counts_before_after.png`, `quality_flags_breakdown.png`).
 
 ---

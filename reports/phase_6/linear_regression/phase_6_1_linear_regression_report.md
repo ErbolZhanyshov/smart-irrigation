@@ -5,10 +5,10 @@
 **Target:** `target_sm_24h_point` (volumetric soil moisture 24 hours ahead, %)  
 **Evaluation Split:** Validation only (`val.csv`); `test.csv` remains completely untouched.  
 **Script & Notebook:**
-- [linear_regression.py](file:///Users/bozui/smart-irrigation/src/models/linear_regression.py)
-- [06_1_linear_regression.ipynb](file:///Users/bozui/smart-irrigation/notebooks/06_1_linear_regression.ipynb)
-- [test_phase6_linear_regression.py](file:///Users/bozui/smart-irrigation/tests/test_phase6_linear_regression.py)
-- [metrics_summary.csv](file:///Users/bozui/smart-irrigation/reports/phase_6/linear_regression/metrics_summary.csv)
+- [linear_regression.py](../../../src/models/linear_regression.py)
+- [06_1_linear_regression.ipynb](../../../notebooks/06_1_linear_regression.ipynb)
+- [test_phase6_linear_regression.py](../../../tests/test_phase6_linear_regression.py)
+- [metrics_summary.csv](metrics_summary.csv)
 
 ---
 
@@ -22,7 +22,7 @@ Training estimates the intercept $\beta_0$ and coefficients $\beta_1, \dots, \be
 
 ## 2. Features, Missing Values, and Scaling
 
-- **Features used:** Exact Phase 5 feature sets from [feature_lists.json](file:///Users/bozui/smart-irrigation/data/processed/modeling/feature_lists.json):
+- **Features used:** Exact Phase 5 feature sets from [feature_lists.json](../../../data/processed/modeling/feature_lists.json):
   - Per-zone: **49 features** (`with_ec`) or **48 features** (`without_ec`).
   - Combined (`combined_all_zones`): **50 input features** (`with_ec`, including `zone_id`) or **49 input features** (`without_ec`, including `zone_id`).
 - **Missing value handling (training-only):** `SimpleImputer(strategy="median")` is fitted strictly on `train.csv` for numerical features, and the fitted medians are applied to `val.csv`. Median imputation was chosen for robustness against skewed/zero-inflated distributions (`weather_rain`, `irrigation_duration_minutes`, `hours_since_last_irrigation`).

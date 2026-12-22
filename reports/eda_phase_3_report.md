@@ -1,8 +1,8 @@
 # Keşifsel Veri Analizi (EDA) Aşama 3: Korelasyon Analizi Raporu (Correlation Analysis)
 
 **Analiz edilen veri setleri:** `data/processed/cleaned/zone_{1,2,4,5}_cleaned.csv` (salt okunur; Bölge 3 hariç tutulmuş ve arşivlenmiştir).  
-**Notebook:** [03_correlation_analysis.ipynb](file:///Users/bozui/smart-irrigation/notebooks/03_correlation_analysis.ipynb)  
-**Tablolar (`reports/eda/phase_3/`):** [pearson_correlations_by_zone.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_3/pearson_correlations_by_zone.csv), [spearman_correlations_by_zone.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_3/spearman_correlations_by_zone.csv), [soil_moisture_correlations.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_3/soil_moisture_correlations.csv), [correlation_sample_counts.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_3/correlation_sample_counts.csv)  
+**Notebook:** [03_correlation_analysis.ipynb](../notebooks/03_correlation_analysis.ipynb)\
+**Tablolar (`reports/eda/phase_3/`):** [pearson_correlations_by_zone.csv](eda/phase_3/pearson_correlations_by_zone.csv), [spearman_correlations_by_zone.csv](eda/phase_3/spearman_correlations_by_zone.csv), [soil_moisture_correlations.csv](eda/phase_3/soil_moisture_correlations.csv), [correlation_sample_counts.csv](eda/phase_3/correlation_sample_counts.csv)
 **Grafikler (`reports/figures/eda/phase_3/`):** `pearson_heatmap_zone_{1,2,4,5}.png`, `spearman_heatmap_zone_{1,2,4,5}.png`, `soil_moisture_correlation_comparison.png`, `strongest_correlations_summary.png`
 
 *Kapsam notu:* Yalnızca eş zamanlı (contemporaneous) korelasyonlar hesaplanmıştır (gecikmeli değişken, gelecek hedefi veya kalite bayrağı yoktur). `water_vol_past_4h`, `irrigation_duration_minutes` değişkeninin 4 saatlik gecikmeli toplamı olduğu için hariç tutulmuştur. İkili tam gözlemler (pairwise complete) kullanılmıştır.

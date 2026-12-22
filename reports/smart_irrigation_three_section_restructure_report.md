@@ -14,8 +14,8 @@
 
 ## 2. Değiştirilen Dosyalar
 
-- [app/templates/index.html](file:///Users/bozui/smart-irrigation/app/templates/index.html)
-- [app/static/css/style.css](file:///Users/bozui/smart-irrigation/app/static/css/style.css)
+- [app/templates/index.html](../app/templates/index.html)
+- [app/static/css/style.css](../app/static/css/style.css)
 
 ## 3. Doğrulama Sonuçları
 

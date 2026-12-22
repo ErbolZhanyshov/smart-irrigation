@@ -1,0 +1,17 @@
+{# Makine Öğrenmesi bölümü: model sekmeleri (24 saatlik nem tahmini | anlık toprak durumu) ve Anlık Toprak Durumu sekme çubuğu. #}
+{% from "soil_state/_algorithms.html" import algorithms %}
+<div class="ss-model-bar" role="tablist" aria-label="Model seçimi">
+    <span class="ss-model-label">Model</span>
+    <button type="button" class="ss-model-btn active" data-ml-model="forecast">24 Saatlik Nem Tahmini</button>
+    <button type="button" class="ss-model-btn" data-ml-model="soil-state">Anlık Toprak Durumu Tahmini</button>
+</div>
+<div id="ss-tabbar" class="ss-tabbar hidden">
+    <div class="phase-tabs" role="tablist" aria-label="Anlık Toprak Durumu Modeli Sayfaları">
+        <button class="ml-tab" data-ml-page="ss-overview">Genel Bakış</button>
+        {% for page, key, label, icon in algorithms %}
+        <button class="ml-tab" data-ml-page="ss-{{ page }}">{{ label }}</button>
+        {% endfor %}
+        <button class="ml-tab" data-ml-page="ss-comparison">Altı Algoritma Karşılaştırması</button>
+        <button class="ml-tab" data-ml-page="ss-predict">Toprak Durumu Simülatörü</button>
+    </div>
+</div>

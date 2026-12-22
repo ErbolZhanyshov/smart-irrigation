@@ -1,0 +1,11 @@
+dataset,variable,rows,zero_share_pct,positive_rows,days_observed,days_with_event_pct,positive_mean,positive_median,positive_p95,positive_max
+zone_1,weather_rain,9531,91.69,792,179,33.52,0.4338,0.1,1.4826,19.5325
+zone_1,irrigation_duration_minutes,9531,96.36,347,179,28.49,8.6801,10.0,10.0,10.0
+zone_2,weather_rain,11929,90.27,1161,185,37.3,0.4703,0.1225,1.95,19.5325
+zone_2,irrigation_duration_minutes,11929,94.89,610,185,38.92,8.6262,10.0,10.0,10.0
+zone_4,weather_rain,12676,92.41,962,202,32.18,0.4283,0.115,1.7273,19.5325
+zone_4,irrigation_duration_minutes,12676,91.64,1060,202,57.43,8.6443,10.0,10.0,10.0
+zone_5,weather_rain,11814,89.62,1226,195,35.38,0.4565,0.1408,1.7556,19.2208
+zone_5,irrigation_duration_minutes,11814,98.07,228,195,40.51,7.0482,7.0,10.0,10.0
+combined_all_zones,weather_rain,45950,90.99,4141,212,37.74,0.4495,0.1183,1.75,19.5325
+combined_all_zones,irrigation_duration_minutes,45950,95.11,2245,212,72.17,8.4829,10.0,10.0,10.0

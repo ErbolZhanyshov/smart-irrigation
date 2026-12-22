@@ -1,0 +1,19 @@
+feature,group,description
+weather_temp,anlık girdi,Anlık hava sıcaklığı (°C)
+weather_humidity,anlık girdi,Anlık bağıl nem (%)
+weather_rain,anlık girdi,Anlık yağış (ham birim)
+irrigation_duration_minutes,anlık girdi,Anlık sulama süresi (dk / 10 dk kayıt)
+rain_sum_past_1h,geçmiş (girdilerden türetilmiş),Geçmiş 1h toplam yağış
+rain_sum_past_6h,geçmiş (girdilerden türetilmiş),Geçmiş 6h toplam yağış
+rain_sum_past_24h,geçmiş (girdilerden türetilmiş),Geçmiş 24h toplam yağış
+irr_min_past_1h,geçmiş (girdilerden türetilmiş),Geçmiş 1h toplam sulama süresi (dk)
+irr_min_past_4h,geçmiş (girdilerden türetilmiş),Geçmiş 4h toplam sulama süresi (dk)
+irr_min_past_8h,geçmiş (girdilerden türetilmiş),Geçmiş 8h toplam sulama süresi (dk)
+irr_min_past_24h,geçmiş (girdilerden türetilmiş),Geçmiş 24h toplam sulama süresi (dk)
+temp_roll_mean_3h,geçmiş (girdilerden türetilmiş),Geçmiş 3h ortalama hava sıcaklığı
+temp_roll_mean_24h,geçmiş (girdilerden türetilmiş),Geçmiş 24h ortalama hava sıcaklığı
+humidity_roll_mean_3h,geçmiş (girdilerden türetilmiş),Geçmiş 3h ortalama bağıl nem
+humidity_roll_mean_24h,geçmiş (girdilerden türetilmiş),Geçmiş 24h ortalama bağıl nem
+hours_since_last_irrigation,geçmiş (girdilerden türetilmiş),Son sulamadan bu yana geçen saat
+hours_since_last_rain,geçmiş (girdilerden türetilmiş),Son yağıştan bu yana geçen saat
+zone_id,bölge,Bölge numarası (yalnızca birleşik deneyde)

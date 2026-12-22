@@ -28,6 +28,11 @@ const mlState = {
 };
 
 function showMlPage(page = "overview") {
+    // Anlık Toprak Durumu modeli (soil_state.js) kendi sayfalarını yönetir; mevcut 24 saatlik model sayfaları değişmez.
+    if (typeof isSoilStatePage === "function" && isSoilStatePage(page)) {
+        showSoilStatePage(page);
+        return;
+    }
     const valid = ["overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "catboost", "lstm", "comparison", "predict"];
     const target = valid.includes(page) ? page : "overview";
 
@@ -40,6 +45,7 @@ function showMlPage(page = "overview") {
     document.querySelectorAll(".ml-tab, .ml-subnav-item").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.mlPage === target);
     });
+    if (typeof ssSyncModelSwitcher === "function") ssSyncModelSwitcher("forecast", target);
 
     if (target === "overview") loadMlOverview();
     else if (target === "linear-regression") loadLrDashboard();
@@ -1120,6 +1126,10 @@ async function loadComparisonDashboard() {
         const commRows = onlyEcIncluded(d.common_experiments || []);
         const origRows = onlyEcIncluded(d.experiments || []);
         const c = d.common_combined_with_ec || d.combined_with_ec;
+        const persist = (row, metric) => (row && row[`val_${metric}_persistence`] !== undefined ? [row[`val_${metric}_persistence`]] : []);
+        const persistLabel = persist(c, "mae").length ? ["Persistence"] : [];
+        const fmtPersist = (v) => (v === undefined ? "–" : v.toFixed(4));
+        const persistR2Pill = (v) => (v === undefined ? "–" : `<span class="r2-pill ${v >= 0 ? "pos" : "neg"}">${v.toFixed(4)}</span>`);
 
         document.getElementById("ml-comp-kpis").innerHTML = `
             <div class="kpi-card kpi-blue"><div class="kpi-value">${c ? c.val_r2_lr.toFixed(4) : "-"}</div><div class="kpi-label">Linear Regression</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lr.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lr.toFixed(4) + "%" : "-"}</div></div>
@@ -1129,6 +1139,7 @@ async function loadComparisonDashboard() {
             <div class="kpi-card kpi-orange"><div class="kpi-value">${c ? c.val_r2_xgb.toFixed(4) : "-"}</div><div class="kpi-label">XGBoost (En Yüksek R²)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_xgb.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_xgb.toFixed(4) + "%" : "-"}</div></div>
             <div class="kpi-card kpi-red"><div class="kpi-value">${c ? c.val_r2_cb.toFixed(4) : "-"}</div><div class="kpi-label">CatBoost (En Düşük MAE)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_cb.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_cb.toFixed(4) + "%" : "-"}</div></div>
             <div class="kpi-card"><div class="kpi-value">${c ? c.val_r2_lstm.toFixed(4) : "-"}</div><div class="kpi-label">LSTM (Derin Öğrenme)</div><div class="kpi-sub">MAE: ${c ? c.val_mae_lstm.toFixed(4) + "%" : "-"} • RMSE: ${c ? c.val_rmse_lstm.toFixed(4) + "%" : "-"}</div></div>
+            ${persist(c, "r2").length ? `<div class="kpi-card"><div class="kpi-value">${c.val_r2_persistence.toFixed(4)}</div><div class="kpi-label">Persistence (Taban Çizgisi)</div><div class="kpi-sub">MAE: ${c.val_mae_persistence.toFixed(4)}% • RMSE: ${c.val_rmse_persistence.toFixed(4)}%</div></div>` : ""}
         `;
 
         if (c) {
@@ -1136,10 +1147,10 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-mae"] = new Chart(document.getElementById("chart-comp-combined-mae"), {
                 type: "bar",
                 data: {
-                    labels: ["LR", "DT", "RF", "SVR", "XGBoost", "CatBoost", "LSTM"],
+                    labels: ["LR", "DT", "RF", "SVR", "XGBoost", "CatBoost", "LSTM"].concat(persistLabel),
                     datasets: [
-                        { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf, c.val_mae_svr, c.val_mae_xgb, c.val_mae_cb, c.val_mae_lstm], backgroundColor: "#1d4ed8", borderRadius: 6 },
-                        { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf, c.val_rmse_svr, c.val_rmse_xgb, c.val_rmse_cb, c.val_rmse_lstm], backgroundColor: "#4338ca", borderRadius: 6 },
+                        { label: "Doğrulama MAE (%)", data: [c.val_mae_lr, c.val_mae_dt, c.val_mae_rf, c.val_mae_svr, c.val_mae_xgb, c.val_mae_cb, c.val_mae_lstm].concat(persist(c, "mae")), backgroundColor: "#1d4ed8", borderRadius: 6 },
+                        { label: "Doğrulama RMSE (%)", data: [c.val_rmse_lr, c.val_rmse_dt, c.val_rmse_rf, c.val_rmse_svr, c.val_rmse_xgb, c.val_rmse_cb, c.val_rmse_lstm].concat(persist(c, "rmse")), backgroundColor: "#4338ca", borderRadius: 6 },
                     ],
                 },
                 options: {
@@ -1157,9 +1168,9 @@ async function loadComparisonDashboard() {
             charts["chart-comp-combined-rmse"] = new Chart(document.getElementById("chart-comp-combined-rmse"), {
                 type: "bar",
                 data: {
-                    labels: ["LR", "DT", "RF", "SVR", "XGBoost", "CatBoost", "LSTM"],
+                    labels: ["LR", "DT", "RF", "SVR", "XGBoost", "CatBoost", "LSTM"].concat(persistLabel),
                     datasets: [
-                        { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf, c.val_r2_svr, c.val_r2_xgb, c.val_r2_cb, c.val_r2_lstm], backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce", "#0f766e", "#b45309", "#be123c", "#4338ca"], borderRadius: 6 },
+                        { label: "Doğrulama R²", data: [c.val_r2_lr, c.val_r2_dt, c.val_r2_rf, c.val_r2_svr, c.val_r2_xgb, c.val_r2_cb, c.val_r2_lstm].concat(persist(c, "r2")), backgroundColor: ["#1d4ed8", "#15803d", "#7e22ce", "#0f766e", "#b45309", "#be123c", "#4338ca", "#94a3b8"], borderRadius: 6 },
                     ],
                 },
                 options: {
@@ -1187,6 +1198,9 @@ async function loadComparisonDashboard() {
                     { label: "XGBoost (6.5)", data: commRows.map((r) => r.val_rmse_xgb), backgroundColor: "#b45309", borderRadius: 4 },
                     { label: "CatBoost (6.6)", data: commRows.map((r) => r.val_rmse_cb), backgroundColor: "#be123c", borderRadius: 4 },
                     { label: "LSTM (7)", data: commRows.map((r) => r.val_rmse_lstm), backgroundColor: "#4338ca", borderRadius: 4 },
+                    ...(commRows.length && commRows.every((r) => r.val_rmse_persistence !== undefined)
+                        ? [{ label: "Persistence (taban çizgisi)", data: commRows.map((r) => r.val_rmse_persistence), backgroundColor: "#94a3b8", borderRadius: 4 }]
+                        : []),
                 ],
             },
             options: {
@@ -1213,6 +1227,7 @@ async function loadComparisonDashboard() {
                 <td>${r.val_mae_xgb.toFixed(4)}</td>
                 <td>${r.val_mae_cb.toFixed(4)}</td>
                 <td><strong>${r.val_mae_lstm.toFixed(4)}</strong></td>
+                <td>${fmtPersist(r.val_mae_persistence)}</td>
                 <td>${r.val_rmse_lr.toFixed(4)}</td>
                 <td>${r.val_rmse_dt.toFixed(4)}</td>
                 <td>${r.val_rmse_rf.toFixed(4)}</td>
@@ -1220,6 +1235,7 @@ async function loadComparisonDashboard() {
                 <td>${r.val_rmse_xgb.toFixed(4)}</td>
                 <td>${r.val_rmse_cb.toFixed(4)}</td>
                 <td><strong>${r.val_rmse_lstm.toFixed(4)}</strong></td>
+                <td>${fmtPersist(r.val_rmse_persistence)}</td>
                 <td><span class="r2-pill ${r.val_r2_lr >= 0 ? "pos" : "neg"}">${r.val_r2_lr.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_dt >= 0 ? "pos" : "neg"}">${r.val_r2_dt.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_rf >= 0 ? "pos" : "neg"}">${r.val_r2_rf.toFixed(4)}</span></td>
@@ -1227,6 +1243,7 @@ async function loadComparisonDashboard() {
                 <td><span class="r2-pill ${r.val_r2_xgb >= 0 ? "pos" : "neg"}">${r.val_r2_xgb.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_cb >= 0 ? "pos" : "neg"}">${r.val_r2_cb.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_lstm >= 0 ? "pos" : "neg"}">${r.val_r2_lstm.toFixed(4)}</span></td>
+                <td>${persistR2Pill(r.val_r2_persistence)}</td>
             </tr>`
             )
             .join("");
@@ -1244,6 +1261,7 @@ async function loadComparisonDashboard() {
                 <td>${r.val_mae_xgb.toFixed(4)}</td>
                 <td>${r.val_mae_cb.toFixed(4)}</td>
                 <td><strong>${r.val_mae_lstm.toFixed(4)}</strong></td>
+                <td>${fmtPersist(r.val_mae_persistence)}</td>
                 <td><span class="r2-pill ${r.val_r2_lr >= 0 ? "pos" : "neg"}">${r.val_r2_lr.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_dt >= 0 ? "pos" : "neg"}">${r.val_r2_dt.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_rf >= 0 ? "pos" : "neg"}">${r.val_r2_rf.toFixed(4)}</span></td>
@@ -1251,12 +1269,106 @@ async function loadComparisonDashboard() {
                 <td><span class="r2-pill ${r.val_r2_xgb >= 0 ? "pos" : "neg"}">${r.val_r2_xgb.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_cb >= 0 ? "pos" : "neg"}">${r.val_r2_cb.toFixed(4)}</span></td>
                 <td><span class="r2-pill ${r.val_r2_lstm >= 0 ? "pos" : "neg"}">${r.val_r2_lstm.toFixed(4)}</span></td>
+                <td>${persistR2Pill(r.val_r2_persistence)}</td>
             </tr>`
             )
             .join("");
+
+        await loadEvaluationSection();
     } catch (err) {
         document.querySelector("#ml-comp-table tbody").innerHTML =
-            `<tr><td colspan="23"><div class="callout callout-warn">Karşılaştırma verileri yüklenemedi (${err.message}).</div></td></tr>`;
+            `<tr><td colspan="26"><div class="callout callout-warn">Karşılaştırma verileri yüklenemedi (${err.message}).</div></td></tr>`;
+    }
+}
+
+/* ---------------- 9b. Doğrulama / Test Sonuçları ve Persistence (Bölüm C) ---------------- */
+const EVAL_ALGO_ORDER = ["linear_regression", "decision_tree", "random_forest", "svr", "xgboost", "catboost", "lstm"];
+const EVAL_ALGO_SHORT = { linear_regression: "LR", decision_tree: "DT", random_forest: "RF", svr: "SVR", xgboost: "XGBoost", catboost: "CatBoost", lstm: "LSTM" };
+const EVAL_DATASET_ORDER = ["zone_1", "zone_2", "zone_4", "zone_5", "combined_all_zones"];
+
+async function loadEvaluationSection() {
+    const kpiEl = document.getElementById("ml-eval-kpis");
+    const tbody = document.querySelector("#ml-eval-table tbody");
+    if (!kpiEl || !tbody) return;
+    try {
+        const res = await fetch("/api/ml/evaluation");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        if (!d.available) {
+            kpiEl.innerHTML = "";
+            tbody.innerHTML = `<tr><td colspan="9"><div class="callout callout-info">${d.message}</div></td></tr>`;
+            return;
+        }
+
+        const rows = onlyEcIncluded(d.models).sort(
+            (a, b) =>
+                EVAL_DATASET_ORDER.indexOf(a.dataset) - EVAL_DATASET_ORDER.indexOf(b.dataset) ||
+                EVAL_ALGO_ORDER.indexOf(a.algorithm) - EVAL_ALGO_ORDER.indexOf(b.algorithm)
+        );
+        const combined = rows.filter((r) => r.dataset === "combined_all_zones");
+        const persistRef = (split) => d.persistence.find((p) => p.dataset === "combined_all_zones" && p.split === split && p.sample === "full");
+        const pVal = persistRef("val");
+        const pTest = persistRef("test");
+
+        if (combined.length && pVal && pTest) {
+            const best = combined.reduce((a, b) => (b.val_mae < a.val_mae ? b : a));
+            const beatsVal = combined.filter((r) => r.beats_persistence_val).length;
+            const beatsTest = combined.filter((r) => r.beats_persistence_test).length;
+            kpiEl.innerHTML = `
+                <div class="kpi-card"><div class="kpi-value">${pVal.mae.toFixed(4)}</div><div class="kpi-label">Persistence — Doğrulama MAE (Birleşik)</div><div class="kpi-sub">Test MAE: ${pTest.mae.toFixed(4)}% • Test R²: ${pTest.r2.toFixed(4)}</div></div>
+                <div class="kpi-card kpi-red"><div class="kpi-value">${best.val_mae.toFixed(4)}</div><div class="kpi-label">En Düşük Doğrulama MAE: ${best.algorithm_label}</div><div class="kpi-sub">Test MAE: ${best.test_mae.toFixed(4)}% • Test R²: ${best.test_r2.toFixed(4)}</div></div>
+                <div class="kpi-card kpi-green"><div class="kpi-value">${beatsTest} / ${combined.length}</div><div class="kpi-label">Test MAE'de Persistence'ı Geçen Model</div><div class="kpi-sub">Doğrulamada: ${beatsVal} / ${combined.length} (Birleşik Model)</div></div>
+            `;
+
+            destroyChart("chart-eval-val-test");
+            charts["chart-eval-val-test"] = new Chart(document.getElementById("chart-eval-val-test"), {
+                type: "bar",
+                data: {
+                    labels: combined.map((r) => EVAL_ALGO_SHORT[r.algorithm]).concat(["Persistence"]),
+                    datasets: [
+                        { label: "Doğrulama MAE (%)", data: combined.map((r) => r.val_mae).concat([pVal.mae]), backgroundColor: "#1d4ed8", borderRadius: 6 },
+                        { label: "Test MAE (%)", data: combined.map((r) => r.test_mae).concat([pTest.mae]), backgroundColor: "#be123c", borderRadius: 6 },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { size: 13.5, weight: "bold" } } } },
+                    scales: {
+                        x: { ticks: { font: { size: 12, weight: "bold" } } },
+                        y: { title: { display: true, text: "MAE (% Toprak Nemi)", font: { size: 14, weight: "bold" } }, ticks: { font: { size: 12.5 } } },
+                    },
+                },
+            });
+            const periodNote =
+                pTest.mae < pVal.mae
+                    ? ` Persistence hatası doğrulamadan teste düştüğü için (24 saatlik ortalama nem değişimi testte daha küçük) doğrulama ve test MAE değerleri doğrudan kıyaslanmamalı; her kümede modeli Persistence ile karşılaştırmak daha anlamlıdır.`
+                    : "";
+            document.getElementById("ml-eval-explain").textContent =
+                `Birleşik Modelde Persistence'ın doğrulama MAE'si ${pVal.mae.toFixed(4)}%, test MAE'si ${pTest.mae.toFixed(4)}%'dir. ` +
+                `Persistence'ı geçen model sayısı: doğrulamada ${beatsVal}/${combined.length}, testte ${beatsTest}/${combined.length}.` +
+                periodNote;
+        }
+
+        tbody.innerHTML = rows
+            .map((r) => {
+                const ratio = r.persistence_test_mae > 0 ? r.test_mae / r.persistence_test_mae : null;
+                return `
+            <tr>
+                <td><strong>${r.dataset_label}</strong></td>
+                <td>${r.algorithm_label}</td>
+                <td>${r.val_mae.toFixed(4)}</td>
+                <td><strong>${r.test_mae.toFixed(4)}</strong></td>
+                <td>${r.persistence_val_mae.toFixed(4)}</td>
+                <td>${r.persistence_test_mae.toFixed(4)}</td>
+                <td><span class="r2-pill ${r.val_r2 >= 0 ? "pos" : "neg"}">${r.val_r2.toFixed(4)}</span></td>
+                <td><span class="r2-pill ${r.test_r2 >= 0 ? "pos" : "neg"}">${r.test_r2.toFixed(4)}</span></td>
+                <td>${ratio === null ? "–" : `<span class="r2-pill ${ratio < 1 ? "pos" : "neg"}">${ratio.toFixed(2)}×</span>`}</td>
+            </tr>`;
+            })
+            .join("");
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9"><div class="callout callout-warn">Test değerlendirmesi yüklenemedi (${err.message}).</div></td></tr>`;
     }
 }
 

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Akıllı Sulama Sistemi – Hassas Tarım &amp; Veri Madenciliği Platformu</title>
     <link rel="stylesheet" href="/static/css/style.css?v=20261220hub">
+    <link rel="stylesheet" href="/static/css/soil_state.css?v=20261223ss">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -53,6 +54,7 @@
                     <button class="subnav-item" data-phase="phase2">Phase 2 – Dağılım Analizi</button>
                     <button class="subnav-item" data-phase="phase3">Phase 3 – Korelasyon Analizi</button>
                     <button class="subnav-item" data-phase="phase4">Phase 4 – Zamansal Analiz</button>
+                    <button class="subnav-item" data-phase="phase5">Phase 5 – Toprak Durumu Modeli EDA</button>
                 </div>
 
                 <div class="nav-group-label eda-sub-label">MACHINE LEARNING</div>
@@ -61,6 +63,7 @@
                     <span>Makine Öğrenmesi</span>
                 </button>
                 <div class="sidebar-subnav" id="sidebar-ml-subnav">
+                    {% include "soil_state/sidebar_ml.html" %}
                     <button class="ml-subnav-item active" data-ml-page="overview">📊 Genel Bakış</button>
                     <button class="ml-subnav-item" data-ml-page="linear-regression">📈 Linear Regression</button>
                     <button class="ml-subnav-item" data-ml-page="decision-tree">🌳 Decision Tree</button>
@@ -243,6 +246,7 @@
                         <button class="phase-tab" data-phase="phase2">Phase 2 – Dağılım</button>
                         <button class="phase-tab" data-phase="phase3">Phase 3 – Korelasyon</button>
                         <button class="phase-tab" data-phase="phase4">Phase 4 – Zamansal</button>
+                        <button class="phase-tab" data-phase="phase5">Phase 5 – Toprak Durumu</button>
                     </div>
                 </div>
 
@@ -578,10 +582,13 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                         <div class="callout callout-success" id="p4-zone-interpretation"></div>
                     </div>
                 </div>
+
+                {% include "soil_state/eda_phase5.html" %}
             </section>
 
             <!-- MACHINE LEARNING BÖLÜMÜ (FAZ 6.1 LR & FAZ 6.2 KARAR AĞACI) -->
             <section id="section-ml" class="page-section hidden">
+                {% include "soil_state/ml_switcher.html" %}
                 <div class="eda-header">
                     <div class="phase-tabs" role="tablist" aria-label="Makine Öğrenmesi Sayfaları">
                         <button class="ml-tab active" data-ml-page="overview">Genel Bakış</button>
@@ -1602,6 +1609,14 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                             Seti</strong> tablosu ayrı ayrı sunulmaktadır.
                     </div>
 
+                    <div class="callout callout-info" style="margin-bottom: 16px;">
+                        <strong>Persistence Taban Çizgisi:</strong> Tablolardaki <em>Persist.</em> sütunları ve
+                        grafiklerdeki gri çubuk, hiçbir model eğitmeden “24 saat sonraki nem = şimdiki nem” kuralının
+                        hatasını gösterir. Bir model bu çizgiyi geçemiyorsa, 24 saatlik değişimi mevcut değeri
+                        kopyalamaktan daha iyi öğrenememiş demektir. Test kümesi sonuçları aşağıdaki
+                        <strong>C</strong> bölümündedir.
+                    </div>
+
                     <div class="kpi-grid" id="ml-comp-kpis"></div>
 
                     <div class="two-col">
@@ -1642,6 +1657,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                         <th>XGB MAE</th>
                                         <th>CB MAE</th>
                                         <th>LSTM MAE</th>
+                                        <th>Persist. MAE</th>
                                         <th>LR RMSE</th>
                                         <th>DT RMSE</th>
                                         <th>RF RMSE</th>
@@ -1649,6 +1665,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                         <th>XGB RMSE</th>
                                         <th>CB RMSE</th>
                                         <th>LSTM RMSE</th>
+                                        <th>Persist. RMSE</th>
                                         <th>LR R²</th>
                                         <th>DT R²</th>
                                         <th>RF R²</th>
@@ -1656,6 +1673,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                         <th>XGB R²</th>
                                         <th>CB R²</th>
                                         <th>LSTM R²</th>
+                                        <th>Persist. R²</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -1679,6 +1697,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                         <th>XGB MAE</th>
                                         <th>CB MAE</th>
                                         <th>LSTM MAE</th>
+                                        <th>Persist. MAE</th>
                                         <th>LR R²</th>
                                         <th>DT R²</th>
                                         <th>RF R²</th>
@@ -1686,6 +1705,40 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                                         <th>XGB R²</th>
                                         <th>CB R²</th>
                                         <th>LSTM R²</th>
+                                        <th>Persist. R²</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>C. Doğrulama ve Test Sonuçları — Persistence Taban Çizgisi ile</h2>
+                        <p class="chart-explain" style="margin-bottom: 12px;">Model seçimi ve hiperparametre ayarı
+                            yalnızca <strong>doğrulama</strong> kümesinde yapılmıştır. <strong>Test</strong> kümesi,
+                            kaydedilmiş nihai modellerin her biri için yalnızca bir kez değerlendirilir
+                            (<code>python -m src.models.evaluation test</code>). Persistence, “24 saat sonraki nem =
+                            şimdiki nem” kuralıdır ve hiçbir eğitim gerektirmez.</p>
+                        <div class="kpi-grid" id="ml-eval-kpis"></div>
+                        <div class="card chart-box">
+                            <h3>Birleşik Model — Doğrulama ve Test MAE (Persistence ile)</h3>
+                            <div class="canvas-wrap"><canvas id="chart-eval-val-test"></canvas></div>
+                            <p class="chart-explain" id="ml-eval-explain"></p>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table" id="ml-eval-table">
+                                <thead>
+                                    <tr>
+                                        <th>Bölge / Model</th>
+                                        <th>Algoritma</th>
+                                        <th>Doğrulama MAE</th>
+                                        <th>Test MAE</th>
+                                        <th>Persist. Doğrulama MAE</th>
+                                        <th>Persist. Test MAE</th>
+                                        <th>Doğrulama R²</th>
+                                        <th>Test R²</th>
+                                        <th>Test MAE / Persist.</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -1912,6 +1965,8 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                         </div>
                     </div>
                 </div>
+
+                {% include "soil_state/ml_panels.html" %}
             </section>
 
             <!-- ======================= AKILLI SULAMA SİSTEMİ (BİRLEŞİK SUNUM) ======================= -->
@@ -2268,6 +2323,7 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
                 </div>
 
                 <div class="irr-hist-body">
+                    {% include "soil_state/historical_panel.html" %}
                     <div class="irr-verified-banner irr-verified-hist" style="margin-top:0; margin-bottom:20px;">
                         <div>
                             <div style="font-size:12px; color:#c4b5fd; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Doğrulanmış Geçmiş Analiz Örneği • Geçmiş Veri Analizi</div>
@@ -2412,11 +2468,15 @@ spearman_mat = df[FEATURES].corr(method="spearman")</code></pre>
             </main>
     </div>
 
-    <script src="/static/js/eda.js?v=20261220hub"></script>
-    <script src="/static/js/ml.js?v=20261220mlov"></script>
+    <script src="/static/js/eda.js?v=20261223ss"></script>
+    <script src="/static/js/ml.js?v=20261223ss"></script>
     <script src="/static/js/dataset.js?v=20261220pres"></script>
     <script src="/static/js/irrigation.js?v=20261220hub"></script>
     <script src="/static/js/historical.js?v=20261220hub"></script>
+    <script src="/static/js/soil_state.js?v=20261223ss"></script>
+    <script src="/static/js/soil_state_simulator.js?v=20261223ss"></script>
+    <script src="/static/js/soil_state_historical.js?v=20261223ss"></script>
+    <script src="/static/js/soil_state_eda.js?v=20261223ss"></script>
     <script>
         function renderAllMath(root) {
             if (typeof renderMathInElement !== "function") return;

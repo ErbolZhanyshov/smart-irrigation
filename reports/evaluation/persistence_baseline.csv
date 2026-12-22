@@ -1,0 +1,16 @@
+dataset,split,sample,rows,mae,rmse,r2
+zone_1,val,full,1029,0.3003,0.7793,-0.2913
+zone_1,val,lstm_common,1018,0.3026,0.7829,-0.3247
+zone_1,test,full,1030,0.2985,1.3498,-0.8463
+zone_2,val,full,1325,0.1842,0.7351,-1.0413
+zone_2,val,lstm_common,1256,0.1895,0.7519,-1.0262
+zone_2,test,full,1325,0.1351,0.6222,0.0093
+zone_4,val,full,1469,1.228,2.1909,0.2991
+zone_4,val,lstm_common,1440,1.1819,2.0684,0.343
+zone_4,test,full,1472,0.6087,1.2754,0.3612
+zone_5,val,full,1340,5.0827,7.2384,0.888
+zone_5,val,lstm_common,1277,5.0332,7.2129,0.8824
+zone_5,test,full,1340,0.9011,1.0875,0.7648
+combined_all_zones,val,full,5167,2.0533,4.2442,0.9706
+combined_all_zones,val,lstm_common,4968,2.0265,4.1958,0.9714
+combined_all_zones,test,full,5309,0.5183,1.1059,0.9978

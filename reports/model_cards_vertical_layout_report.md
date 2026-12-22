@@ -4,10 +4,10 @@
 Tüm makine öğrenmesi model sayfalarındaki bölge/deney sonuç kartları ile Yedi Algoritmanın Karşılaştırılması sayfasındaki algoritma özet kartları, hesaplamalar, metrikler, API yanıtları veya grafikler değiştirilmeden **tek sütunlu dikey yerleşime** (tam genişlik, alt alta) geçirildi.
 
 ### Değiştirilen Dosyalar
-1. **[app/static/css/style.css](file:///Users/bozui/smart-irrigation/app/static/css/style.css):**
+1. **[app/static/css/style.css](../app/static/css/style.css):**
    - `.zone-cards-grid` sınıfı `grid-template-columns: repeat(2, minmax(0, 1fr))` yerine `grid-template-columns: 1fr` olarak güncellendi. Bu değişiklik tüm yedi algoritma sayfasına (`Linear Regression`, `Decision Tree`, `Random Forest`, `SVR`, `XGBoost`, `CatBoost`, `LSTM`) tek merkezden uygulandı; `.zone-card-combined` vurgu stili korundu.
    - `#ml-comp-kpis` için `grid-template-columns: 1fr` kuralı eklendi; Yedi Algoritmanın Karşılaştırılması sayfasındaki 7 özet kartının alt alta tam genişlikte sıralanması sağlandı.
-2. **[app/templates/index.html](file:///Users/bozui/smart-irrigation/app/templates/index.html):**
+2. **[app/templates/index.html](../app/templates/index.html):**
    - Tarayıcı önbelleğinin güncel CSS'i alması için `style.css?v=20261214vert` önbellek sürümü güncellendi.
 
 ## 2. Doğrulama ve Test Sonuçları

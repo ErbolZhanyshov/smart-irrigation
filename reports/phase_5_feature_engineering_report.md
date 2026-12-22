@@ -6,16 +6,16 @@
 **Scope:** Strictly data preparation and feature engineering. No machine learning models or K-Means clustering were trained or evaluated.  
 **Inputs (Read-Only):** `data/processed/cleaned/zone_{1,2,4,5}_cleaned.csv` and `data/processed/zone_{1,2,4,5}_targets.csv`  
 **Scripts & Notebook:**
-- [feature_engineering.py](file:///Users/bozui/smart-irrigation/src/data/feature_engineering.py)
-- [prepare_modeling_data.py](file:///Users/bozui/smart-irrigation/src/data/prepare_modeling_data.py)
-- [05_feature_engineering.ipynb](file:///Users/bozui/smart-irrigation/notebooks/05_feature_engineering.ipynb)
-- [test_phase5_modeling_data.py](file:///Users/bozui/smart-irrigation/tests/test_phase5_modeling_data.py)
+- [feature_engineering.py](../src/data/feature_engineering.py)
+- [prepare_modeling_data.py](../src/data/prepare_modeling_data.py)
+- [05_feature_engineering.ipynb](../notebooks/05_feature_engineering.ipynb)
+- [test_phase5_modeling_data.py](../tests/test_phase5_modeling_data.py)
 
 ---
 
 ## 1. Selected Features and Rationale
 
-From the 26 columns in `cleaned/zone_{z}_cleaned.csv` and newly engineered backward-looking features, **48 per-zone regression features** (49 with `zone_id` for combined multi-zone datasets) and **18 clustering features** (17 without `ec`) were selected. See [feature_description_table.csv](file:///Users/bozui/smart-irrigation/reports/phase_5/feature_description_table.csv) for the complete 65-row catalog.
+From the 26 columns in `cleaned/zone_{z}_cleaned.csv` and newly engineered backward-looking features, **48 per-zone regression features** (49 with `zone_id` for combined multi-zone datasets) and **18 clustering features** (17 without `ec`) were selected. See [feature_description_table.csv](phase_5/feature_description_table.csv) for the complete 65-row catalog.
 
 | Group | Selected Features | Rationale |
 |---|---|---|

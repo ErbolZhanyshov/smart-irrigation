@@ -26,7 +26,7 @@ def test_ml_pages_render():
     for page in ["overview", "linear-regression", "predict"]:
         r = client.get(f"/ml?page={page}")
         assert r.status_code == 200
-        assert "Machine Learning" in r.text
+        assert "Makine Öğrenmesi" in r.text
         assert "AKILLI" in r.text
 
 

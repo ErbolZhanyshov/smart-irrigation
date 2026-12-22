@@ -12,6 +12,7 @@ const PHASE_TITLES = {
     phase2: "Phase 2 – Dağılım Analizi",
     phase3: "Phase 3 – Korelasyon Analizi",
     phase4: "Phase 4 – Zamansal Analiz",
+    phase5: "Aşama 5 – Toprak Durumu Modeli EDA",
 };
 
 const P4_INTERPRETATIONS = {
@@ -92,6 +93,7 @@ function showPhase(phase, scrollTarget = null) {
     else if (resolvedPhase === "phase2") loadPhase2();
     else if (resolvedPhase === "phase3") loadPhase3();
     else if (resolvedPhase === "phase4") loadPhase4();
+    else if (resolvedPhase === "phase5" && typeof loadPhase5 === "function") loadPhase5();
 }
 
 /* ---------------- Ana Sayfa KPI Yükleme ---------------- */

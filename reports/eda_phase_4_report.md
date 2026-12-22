@@ -1,8 +1,8 @@
 # Keşifsel Veri Analizi (EDA) Aşama 4: Zamansal Analiz Raporu (Temporal Analysis)
 
 **Analiz edilen veri setleri:** `data/processed/cleaned/zone_{1,2,4,5}_cleaned.csv` (salt okunur; Bölge 3 hariç tutulmuş ve arşivlenmiştir).  
-**Betik:** [eda_phase_4.py](file:///Users/bozui/smart-irrigation/src/data/eda_phase_4.py)  
-**Notebook:** [04_temporal_analysis.ipynb](file:///Users/bozui/smart-irrigation/notebooks/04_temporal_analysis.ipynb)  
+**Betik:** [eda_phase_4.py](../src/data/eda_phase_4.py)\
+**Notebook:** [04_temporal_analysis.ipynb](../notebooks/04_temporal_analysis.ipynb)\
 **Tablolar (`reports/eda/phase_4/`):** `daily_hourly_profile.csv`, `weekly_trends.csv`, `irrigation_event_response.csv`, `rain_event_response.csv`, `lag_correlations.csv`  
 **Grafikler (`reports/figures/eda/phase_4/`):** `01_soil_moisture_timeseries_by_zone.png` – `06_lag_correlations.png`
 

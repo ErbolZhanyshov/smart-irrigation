@@ -1,0 +1,68 @@
+{# Geçmiş Veri Analizi: model sekmeleri ve Anlık Toprak Durumu tahmin/gözlem karşılaştırması. #}
+{% from "soil_state/_algorithms.html" import algorithms, targets %}
+<div class="ss-model-bar" data-hist-model-keep role="tablist" aria-label="Geçmiş analiz modeli">
+    <span class="ss-model-label">Model</span>
+    <button type="button" class="ss-model-btn active" data-hist-model="forecast">24 Saatlik Nem Tahmini</button>
+    <button type="button" class="ss-model-btn" data-hist-model="soil-state">Anlık Toprak Durumu Tahmini</button>
+</div>
+
+<div id="hist-soil-state-panel" class="hidden" data-hist-model-keep>
+    <div class="card irr-hist-card" style="margin-bottom: 18px;">
+        <h3>Anlık Toprak Durumu: Tahmin ve Gözlem Karşılaştırması</h3>
+        <p class="muted">Seçilen bölge ve gündeki kayıtlı hava ve sulama verisinden toprak nemi, iki derinlikte toprak sıcaklığı, EC ve pH
+            tahmin edilir ve sensörün gözlediği değerlerle karşılaştırılır. Her gün, modelin eğitim, doğrulama veya test döneminde
+            olup olmadığıyla etiketlenir; eğitim günlerindeki uyum iyimserdir.</p>
+        <div class="pred-grid" style="margin-top: 12px;">
+            <div class="pred-field">
+                <label for="ss-hist-algorithm">Regresyon Algoritması</label>
+                <select id="ss-hist-algorithm">
+                    {% for page, key, label, icon in algorithms %}
+                    <option value="{{ key }}"{% if key == "catboost" %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="pred-field">
+                <label for="ss-hist-scope">Model Kapsamı</label>
+                <select id="ss-hist-scope">
+                    <option value="zone">Bölgeye özel model</option>
+                    <option value="combined">Birleşik model (tüm bölgeler)</option>
+                </select>
+            </div>
+            <div class="pred-field">
+                <label for="ss-hist-zone">Sulama Bölgesi</label>
+                <select id="ss-hist-zone">
+                    <option value="1">Bölge 1</option>
+                    <option value="2">Bölge 2</option>
+                    <option value="4">Bölge 4</option>
+                    <option value="5">Bölge 5</option>
+                </select>
+            </div>
+            <div class="pred-field">
+                <label for="ss-hist-date">Tarih</label>
+                <input type="date" id="ss-hist-date">
+            </div>
+        </div>
+        <div class="pred-actions" style="margin-top: 12px;">
+            <button type="button" class="btn btn-primary" id="ss-hist-run">Tahmini ve Gözlemi Karşılaştır</button>
+        </div>
+        <p class="ss-note" id="ss-hist-range"></p>
+        <div id="ss-hist-status"></div>
+    </div>
+
+    <div id="ss-hist-results" class="hidden">
+        <div class="card">
+            <h3>Günün Özeti</h3>
+            <div class="table-wrap" id="ss-hist-summary"></div>
+            <p class="ss-note" id="ss-hist-note"></p>
+        </div>
+        <div class="ss-hist-grid">
+            {% for key, label in targets %}
+            <div class="card chart-box">
+                <h3>{{ label }}</h3>
+                <div id="ss-hist-meta-{{ key }}" class="ss-note" style="margin: 0 0 6px;"></div>
+                <div class="canvas-wrap"><canvas id="ss-hist-chart-{{ key }}"></canvas></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

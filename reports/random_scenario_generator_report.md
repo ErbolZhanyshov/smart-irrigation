@@ -15,11 +15,11 @@ Akıllı Sulama Simülatörü (`/ml?page=predict`) sayfasına, kullanıcının t
 - Önceki üç hızlı senaryo butonu (`Normal Koşullar`, `Kuraklık Senaryosu`, `Yağışlı Koşullar`), seçili algoritma koruması, sonuç panosu ve What-if simülatörü eksiksiz korunmuştur.
 
 ## 2. Değiştirilen ve Eklenen Dosyalar
-- [app/services/ml_service.py](file:///Users/bozui/smart-irrigation/app/services/ml_service.py) (`_load_scenario_pools`, `generate_random_scenario`)
-- [app/main.py](file:///Users/bozui/smart-irrigation/app/main.py) (`GET /api/ml/simulator/random-scenario`)
-- [app/templates/index.html](file:///Users/bozui/smart-irrigation/app/templates/index.html) (`#btn-random-scenario`, `#sim-random-info`, `ml.js?v=20261214rand`)
-- [app/static/js/ml.js](file:///Users/bozui/smart-irrigation/app/static/js/ml.js) (`generateAndApplyRandomScenario`)
-- [tests/test_web_ml_simulator.py](file:///Users/bozui/smart-irrigation/tests/test_web_ml_simulator.py) (`test_random_scenario_generator_consecutive_variation_plausibility_and_inference`)
+- [app/services/ml_service.py](../app/services/ml_service.py) (`_load_scenario_pools`, `generate_random_scenario`)
+- [app/main.py](../app/main.py) (`GET /api/ml/simulator/random-scenario`)
+- [app/templates/index.html](../app/templates/index.html) (`#btn-random-scenario`, `#sim-random-info`, `ml.js?v=20261214rand`)
+- [app/static/js/ml.js](../app/static/js/ml.js) (`generateAndApplyRandomScenario`)
+- [tests/test_web_ml_simulator.py](../tests/test_web_ml_simulator.py) (`test_random_scenario_generator_consecutive_variation_plausibility_and_inference`)
 
 ## 3. Test ve Doğrulama Sonuçları
 - **Sözdizimi Kontrolü:** `node --check app/static/js/ml.js` hatasız geçti.

@@ -1,0 +1,12 @@
+{# Kenar çubuğu: ML alt menüsü için model anahtarı ve Anlık Toprak Durumu sayfaları. #}
+{% from "soil_state/_algorithms.html" import algorithms %}
+<div class="ss-sidebar-switch" role="tablist" aria-label="Model seçimi">
+    <button type="button" class="ss-model-btn active" data-ml-model="forecast">⏱️ 24 Saatlik Nem Tahmini</button>
+    <button type="button" class="ss-model-btn" data-ml-model="soil-state">🌱 Anlık Toprak Durumu</button>
+</div>
+<button class="ml-subnav-item hidden" data-ml-page="ss-overview">📊 Genel Bakış</button>
+{% for page, key, label, icon in algorithms %}
+<button class="ml-subnav-item hidden" data-ml-page="ss-{{ page }}">{{ icon }} {{ label }}</button>
+{% endfor %}
+<button class="ml-subnav-item hidden" data-ml-page="ss-comparison">⚖️ Altı Algoritmanın Karşılaştırılması</button>
+<button class="ml-subnav-item hidden" data-ml-page="ss-predict">🎯 Toprak Durumu Simülatörü</button>

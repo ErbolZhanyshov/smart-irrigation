@@ -30,12 +30,12 @@ Projede ayrı sayfalarda yer alan **Canlı Hava Durumuna Göre Sulama Hesaplamas
 
 ## 4. Değiştirilen Dosyalar
 
-- [app/templates/index.html](file:///Users/bozui/smart-irrigation/app/templates/index.html)
-- [app/static/css/style.css](file:///Users/bozui/smart-irrigation/app/static/css/style.css)
-- [app/static/js/eda.js](file:///Users/bozui/smart-irrigation/app/static/js/eda.js)
-- [app/static/js/irrigation.js](file:///Users/bozui/smart-irrigation/app/static/js/irrigation.js)
-- [app/main.py](file:///Users/bozui/smart-irrigation/app/main.py)
-- [tests/test_web_irrigation.py](file:///Users/bozui/smart-irrigation/tests/test_web_irrigation.py)
+- [app/templates/index.html](../app/templates/index.html)
+- [app/static/css/style.css](../app/static/css/style.css)
+- [app/static/js/eda.js](../app/static/js/eda.js)
+- [app/static/js/irrigation.js](../app/static/js/irrigation.js)
+- [app/main.py](../app/main.py)
+- [tests/test_web_irrigation.py](../tests/test_web_irrigation.py)
 
 ## 5. Doğrulama Sonuçları
 

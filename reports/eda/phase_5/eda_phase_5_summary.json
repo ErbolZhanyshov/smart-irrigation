@@ -1,0 +1,478 @@
+{
+  "zones": [
+    1,
+    2,
+    4,
+    5
+  ],
+  "targets": {
+    "soil_moisture": {
+      "label": "Toprak Nemi (%)",
+      "short_label": "Toprak Nemi"
+    },
+    "soil_temp_0_7cm": {
+      "label": "Toprak Sıcaklığı 0-7 cm (°C)",
+      "short_label": "Sıcaklık 0-7 cm"
+    },
+    "soil_temp_7_18cm": {
+      "label": "Toprak Sıcaklığı 7-18 cm (°C)",
+      "short_label": "Sıcaklık 7-18 cm"
+    },
+    "ec": {
+      "label": "EC",
+      "short_label": "EC"
+    },
+    "ph": {
+      "label": "pH",
+      "short_label": "pH"
+    }
+  },
+  "candidate_features": [
+    "weather_temp",
+    "weather_humidity",
+    "weather_rain",
+    "irrigation_duration_minutes",
+    "rain_sum_past_1h",
+    "rain_sum_past_3h",
+    "rain_sum_past_6h",
+    "rain_sum_past_12h",
+    "rain_sum_past_24h",
+    "rain_sum_past_48h",
+    "rain_sum_past_72h",
+    "rain_sum_past_168h",
+    "irr_min_past_1h",
+    "irr_min_past_2h",
+    "irr_min_past_4h",
+    "irr_min_past_8h",
+    "irr_min_past_12h",
+    "irr_min_past_24h",
+    "irr_min_past_48h",
+    "irr_min_past_72h",
+    "irr_min_past_168h",
+    "temp_roll_mean_1h",
+    "temp_roll_mean_3h",
+    "temp_roll_mean_6h",
+    "temp_roll_mean_12h",
+    "temp_roll_mean_24h",
+    "temp_roll_mean_48h",
+    "temp_roll_mean_72h",
+    "humidity_roll_mean_1h",
+    "humidity_roll_mean_3h",
+    "humidity_roll_mean_6h",
+    "humidity_roll_mean_12h",
+    "humidity_roll_mean_24h",
+    "humidity_roll_mean_48h",
+    "humidity_roll_mean_72h",
+    "hours_since_last_irrigation",
+    "hours_since_last_rain"
+  ],
+  "planned_features": [
+    "weather_temp",
+    "weather_humidity",
+    "weather_rain",
+    "irrigation_duration_minutes",
+    "rain_sum_past_1h",
+    "rain_sum_past_6h",
+    "rain_sum_past_24h",
+    "irr_min_past_1h",
+    "irr_min_past_4h",
+    "irr_min_past_8h",
+    "irr_min_past_24h",
+    "temp_roll_mean_3h",
+    "temp_roll_mean_24h",
+    "humidity_roll_mean_3h",
+    "humidity_roll_mean_24h",
+    "hours_since_last_irrigation",
+    "hours_since_last_rain"
+  ],
+  "files": {
+    "descriptive": "descriptive_stats.csv",
+    "missingness": "target_missingness.csv",
+    "missingness_by_month": "target_missingness_by_month.csv",
+    "zero_inflation": "zero_inflation.csv",
+    "associations": "feature_target_associations.csv",
+    "window_curves": "window_curves.csv",
+    "window_recommendations": "window_recommendations.csv",
+    "seasonal_proxy": "seasonal_proxy.csv",
+    "temperature_lag": "temperature_lag_correlations.csv",
+    "temperature_best_lag": "temperature_best_lag.csv",
+    "event_response": "event_response.csv",
+    "event_summary": "event_response_summary.csv",
+    "vif": "redundancy_vif.csv",
+    "correlation_matrix": "redundancy_correlation_matrix.csv",
+    "zone_differences": "zone_differences.csv",
+    "shared_signal": "shared_signal_check.csv"
+  },
+  "figures": [
+    "01_target_availability.png",
+    "02_target_distributions_by_zone.png",
+    "03_zero_inflation.png",
+    "04_association_heatmap_combined.png",
+    "05_association_heatmaps_by_zone.png",
+    "06_window_association_curves.png",
+    "07_lag_response.png",
+    "08_redundancy.png",
+    "09_zone_differences.png"
+  ],
+  "mi_rows": 8000,
+  "conclusions": {
+    "targets": {
+      "soil_moisture": {
+        "label": "Toprak Nemi (%)",
+        "mean_best_abs_spearman_by_zone": 0.618,
+        "strength": "güçlü",
+        "combined_best_feature": "irr_min_past_24h",
+        "combined_best_abs_spearman": 0.7438,
+        "combined_best_mutual_info": 0.592,
+        "zone_best_features": {
+          "1": "hours_since_last_irrigation",
+          "2": "hours_since_last_irrigation",
+          "4": "irr_min_past_8h",
+          "5": "temp_roll_mean_24h"
+        }
+      },
+      "soil_temp_0_7cm": {
+        "label": "Toprak Sıcaklığı 0-7 cm (°C)",
+        "mean_best_abs_spearman_by_zone": 0.9729,
+        "strength": "güçlü",
+        "combined_best_feature": "temp_roll_mean_3h",
+        "combined_best_abs_spearman": 0.9735,
+        "combined_best_mutual_info": 1.7931,
+        "zone_best_features": {
+          "1": "temp_roll_mean_3h",
+          "2": "temp_roll_mean_3h",
+          "4": "temp_roll_mean_3h",
+          "5": "temp_roll_mean_3h"
+        }
+      },
+      "soil_temp_7_18cm": {
+        "label": "Toprak Sıcaklığı 7-18 cm (°C)",
+        "mean_best_abs_spearman_by_zone": 0.7037,
+        "strength": "güçlü",
+        "combined_best_feature": "temp_roll_mean_24h",
+        "combined_best_abs_spearman": 0.686,
+        "combined_best_mutual_info": 1.2913,
+        "zone_best_features": {
+          "1": "temp_roll_mean_24h",
+          "2": "temp_roll_mean_24h",
+          "4": "temp_roll_mean_24h",
+          "5": "temp_roll_mean_24h"
+        }
+      },
+      "ec": {
+        "label": "EC",
+        "mean_best_abs_spearman_by_zone": 0.653,
+        "strength": "güçlü",
+        "combined_best_feature": "hours_since_last_irrigation",
+        "combined_best_abs_spearman": 0.5536,
+        "combined_best_mutual_info": 1.1918,
+        "zone_best_features": {
+          "1": "hours_since_last_irrigation",
+          "2": "hours_since_last_irrigation",
+          "4": "humidity_roll_mean_24h",
+          "5": "humidity_roll_mean_3h"
+        }
+      },
+      "ph": {
+        "label": "pH",
+        "mean_best_abs_spearman_by_zone": 0.5501,
+        "strength": "güçlü",
+        "combined_best_feature": "irr_min_past_24h",
+        "combined_best_abs_spearman": 0.4789,
+        "combined_best_mutual_info": 0.6231,
+        "zone_best_features": {
+          "1": "hours_since_last_irrigation",
+          "2": "hours_since_last_irrigation",
+          "4": "irr_min_past_4h",
+          "5": "irr_min_past_8h"
+        }
+      }
+    },
+    "justified_window_changes": [
+      {
+        "family": "rain_sum_past",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.1848,
+        "best_extra_window_h": 72,
+        "best_extra_abs_spearman": 0.3111,
+        "gain": 0.1263,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.3557
+      },
+      {
+        "family": "rain_sum_past",
+        "target": "soil_temp_7_18cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.1966,
+        "best_extra_window_h": 168,
+        "best_extra_abs_spearman": 0.7004,
+        "gain": 0.5038,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.581
+      },
+      {
+        "family": "rain_sum_past",
+        "target": "ec",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.053,
+        "best_extra_window_h": 168,
+        "best_extra_abs_spearman": 0.1953,
+        "gain": 0.1423,
+        "zones_better": 3,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.581
+      },
+      {
+        "family": "irr_min_past",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 4,
+        "best_planned_abs_spearman": 0.205,
+        "best_extra_window_h": 8,
+        "best_extra_abs_spearman": 0.3163,
+        "gain": 0.1113,
+        "zones_better": 3,
+        "justified": true,
+        "recommended": true,
+        "best_extra_abs_corr_with_time": 0.3668
+      },
+      {
+        "family": "temp_roll_mean",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.4021,
+        "best_extra_window_h": 3,
+        "best_extra_abs_spearman": 0.9735,
+        "gain": 0.5714,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": true,
+        "best_extra_abs_corr_with_time": 0.2847
+      },
+      {
+        "family": "humidity_roll_mean",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.3312,
+        "best_extra_window_h": 3,
+        "best_extra_abs_spearman": 0.8429,
+        "gain": 0.5117,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": true,
+        "best_extra_abs_corr_with_time": 0.2912
+      },
+      {
+        "family": "humidity_roll_mean",
+        "target": "soil_temp_7_18cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.6502,
+        "best_extra_window_h": 72,
+        "best_extra_abs_spearman": 0.7267,
+        "gain": 0.0765,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.6899
+      }
+    ],
+    "recommended_window_changes": [
+      {
+        "family": "irr_min_past",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 4,
+        "best_planned_abs_spearman": 0.205,
+        "best_extra_window_h": 8,
+        "best_extra_abs_spearman": 0.3163,
+        "gain": 0.1113,
+        "zones_better": 3,
+        "justified": true,
+        "recommended": true,
+        "best_extra_abs_corr_with_time": 0.3668
+      },
+      {
+        "family": "temp_roll_mean",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.4021,
+        "best_extra_window_h": 3,
+        "best_extra_abs_spearman": 0.9735,
+        "gain": 0.5714,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": true,
+        "best_extra_abs_corr_with_time": 0.2847
+      },
+      {
+        "family": "humidity_roll_mean",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.3312,
+        "best_extra_window_h": 3,
+        "best_extra_abs_spearman": 0.8429,
+        "gain": 0.5117,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": true,
+        "best_extra_abs_corr_with_time": 0.2912
+      }
+    ],
+    "rejected_long_window_changes": [
+      {
+        "family": "rain_sum_past",
+        "target": "soil_temp_0_7cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.1848,
+        "best_extra_window_h": 72,
+        "best_extra_abs_spearman": 0.3111,
+        "gain": 0.1263,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.3557
+      },
+      {
+        "family": "rain_sum_past",
+        "target": "soil_temp_7_18cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.1966,
+        "best_extra_window_h": 168,
+        "best_extra_abs_spearman": 0.7004,
+        "gain": 0.5038,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.581
+      },
+      {
+        "family": "rain_sum_past",
+        "target": "ec",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.053,
+        "best_extra_window_h": 168,
+        "best_extra_abs_spearman": 0.1953,
+        "gain": 0.1423,
+        "zones_better": 3,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.581
+      },
+      {
+        "family": "humidity_roll_mean",
+        "target": "soil_temp_7_18cm",
+        "best_planned_window_h": 24,
+        "best_planned_abs_spearman": 0.6502,
+        "best_extra_window_h": 72,
+        "best_extra_abs_spearman": 0.7267,
+        "gain": 0.0765,
+        "zones_better": 4,
+        "justified": true,
+        "recommended": false,
+        "best_extra_abs_corr_with_time": 0.6899
+      }
+    ],
+    "recommended_history_windows": {
+      "rain_sum_hours": [
+        1,
+        6,
+        24
+      ],
+      "irrigation_sum_hours": [
+        1,
+        4,
+        8,
+        24
+      ],
+      "weather_mean_hours": [
+        3,
+        24
+      ]
+    },
+    "current_history_windows": {
+      "rain_sum_hours": [
+        1,
+        6,
+        24
+      ],
+      "irrigation_sum_hours": [
+        1,
+        4,
+        8,
+        24
+      ],
+      "weather_mean_hours": [
+        3,
+        24
+      ]
+    },
+    "zone_eta_squared": {
+      "soil_moisture": 0.5846,
+      "soil_temp_0_7cm": 0.029,
+      "soil_temp_7_18cm": 0.0279,
+      "ec": 0.191,
+      "ph": 0.6059
+    },
+    "min_identical_share_across_zones": {
+      "ec": 0.0,
+      "irrigation_duration_minutes": 0.9002,
+      "ph": 0.0008,
+      "soil_moisture": 0.0,
+      "soil_temp_0_7cm": 1.0,
+      "soil_temp_7_18cm": 1.0,
+      "weather_humidity": 1.0,
+      "weather_rain": 1.0,
+      "weather_temp": 1.0
+    },
+    "temperature_lag": {
+      "soil_temp_0_7cm": {
+        "median_best_lag_hours": 1.0,
+        "r_at_best_lag": 0.973025,
+        "r_at_lag_0": 0.9541
+      },
+      "soil_temp_7_18cm": {
+        "median_best_lag_hours": 0.0,
+        "r_at_best_lag": 0.77375,
+        "r_at_lag_0": 0.765225
+      }
+    },
+    "moisture_event_response": {
+      "sulama": {
+        "median_peak_offset_min": 45.0,
+        "median_half_life_min": 420.0,
+        "zones_with_half_life": 4,
+        "zones_with_positive_peak": 3,
+        "zones": 4
+      },
+      "yağış": {
+        "median_peak_offset_min": 480.0,
+        "median_half_life_min": 900.0,
+        "zones_with_half_life": 4,
+        "zones_with_positive_peak": 1,
+        "zones": 4
+      }
+    },
+    "thresholds": {
+      "strong_abs_spearman": 0.5,
+      "moderate_abs_spearman": 0.3,
+      "window_gain": 0.05,
+      "max_recommended_window_h": 24
+    },
+    "conclusions_tr": [
+      "Beklenen güçlü hedefler: Toprak Nemi (%), Toprak Sıcaklığı 0-7 cm (°C), Toprak Sıcaklığı 7-18 cm (°C), EC, pH.",
+      "Bölge, hedef varyansının büyük bölümünü açıklıyor (η² ≥ 0,30): Toprak Nemi, pH. Birleşik deneyde zone_id özelliği bu yüzden gereklidir.",
+      "Bölgeler arasında aynı zaman damgasında değerleri özdeş olan (tek ortak istasyon/sensör) değişkenler: Sıcaklık 0-7 cm, Sıcaklık 7-18 cm, Bağıl nem, Yağış, Hava sıcaklığı. Bu hedefler için bölge deneyleri aynı sinyali farklı örtüşme aralıklarıyla öğrenir; birleşik deneyde aynı zaman damgası dört kez tekrarlanır.",
+      "Sıcaklık 0-7 cm: hava sıcaklığına en iyi yanıt ≈ 1 saat gecikmeyle (r=0.97; anlık r=0.95).",
+      "Sıcaklık 7-18 cm: hava sıcaklığına en iyi yanıt ≈ 0 saat gecikmeyle (r=0.77; anlık r=0.77).",
+      "Sulama sonrası nem tepkisi: medyan tepe ≈ 45 dk, yarı ömür ≈ 420 dk; nem artışı 3/4 bölgede gözlendi.",
+      "Yağış sonrası nem tepkisi: medyan tepe ≈ 480 dk, yarı ömür ≈ 900 dk; nem artışı 1/4 bölgede gözlendi; tepki bölgeler arasında tutarsız, bu girdinin nem için tek başına katkısı zayıf beklenir.",
+      "İlk plana göre gerekçelendirilen ek pencereler (≤ 24 saat): Sulama süresi toplamı için 8 saat (Sıcaklık 0-7 cm); Hava sıcaklığı ortalaması için 3 saat (Sıcaklık 0-7 cm); Bağıl nem ortalaması için 3 saat (Sıcaklık 0-7 cm).",
+      "Gerekçe kuralını sağlasa da önerilmeyen uzun pencereler (mevsim vekili riski): Yağış toplamı 72 saat (Sıcaklık 0-7 cm, mevsimle mutlak ρ=0.36); Yağış toplamı 168 saat (Sıcaklık 7-18 cm, mevsimle mutlak ρ=0.58); Yağış toplamı 168 saat (EC, mevsimle mutlak ρ=0.58); Bağıl nem ortalaması 72 saat (Sıcaklık 7-18 cm, mevsimle mutlak ρ=0.69).",
+      "Önerilen pencereler: yağış [1, 6, 24] saat, sulama [1, 4, 8, 24] saat, ortalamalar [3, 24] saat."
+    ]
+  }
+}

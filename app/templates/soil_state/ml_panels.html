@@ -1,0 +1,253 @@
+{# Makine Öğrenmesi bölümü: Anlık Toprak Durumu Tahmini sayfaları (genel bakış, algoritma panelleri, karşılaştırma, simülatör). #}
+{% from "soil_state/_algorithms.html" import algorithms %}
+
+<!-- SS 1: GENEL BAKIŞ -->
+<div id="ml-panel-ss-overview" class="ml-panel hidden">
+    <div class="algo-hero">
+        <div>
+            <h2>Anlık Toprak Durumu Tahmini</h2>
+            <p class="algo-sub">Gelecek değil, şimdiki toprak durumu: nem, 0-7 cm / 7-18 cm sıcaklık, EC ve pH</p>
+        </div>
+        <span class="val-pill">Özellik seçimi • doğrulama MAE ≤ 1,01 × tam küme</span>
+    </div>
+
+    <div id="ss-ov-status"></div>
+    <div class="kpi-grid" id="ss-ov-kpis"></div>
+
+    <div class="two-col">
+        <div class="card">
+            <h3>Girdiler</h3>
+            <p class="muted" id="ss-ov-desc"></p>
+            <div id="ss-ov-inputs"></div>
+        </div>
+        <div class="card">
+            <h3>Çıktılar (5 toprak durumu değişkeni)</h3>
+            <div id="ss-ov-targets"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Değerlendirme Protokolü</h3>
+        <ul class="bullet-list" id="ss-ov-protocol"></ul>
+    </div>
+
+    <div class="card">
+        <h3>En İyi Algoritma (Hedef × Deney)</h3>
+        <p class="muted">Seçim doğrulama MAE'sine göre yapılır; “Taban” bölge başına eğitim ortalamasıdır. Tabanı geçemeyen modeller işaretlenir.</p>
+        <div class="table-wrap" id="ss-ov-best"></div>
+    </div>
+
+    <div class="card">
+        <h3>Kronolojik Veri Bölmeleri (hedef başına geçerli satırlar)</h3>
+        <div class="table-wrap" id="ss-ov-splits"></div>
+    </div>
+</div>
+
+<!-- SS 2-7: ALGORİTMA PANELLERİ -->
+{% for page, key, label, icon in algorithms %}
+<div id="ml-panel-ss-{{ page }}" class="ml-panel hidden" data-ss-algorithm="{{ key }}">
+    <div class="algo-hero">
+        <div>
+            <h2>{{ label }}</h2>
+            <p class="algo-sub">Anlık Toprak Durumu Tahmini — tam ve azaltılmış özellik kümesi</p>
+        </div>
+        <span class="val-pill" data-ss-coverage>Yükleniyor…</span>
+    </div>
+
+    <div data-ss-status></div>
+
+    <div data-ss-body class="hidden">
+        <div class="card">
+            <h2>Deney × Hedef Özeti</h2>
+            <p class="muted">Ayrıntıyı açmak için bir satıra tıklayın. MAE doğrulama kümesindedir; “Taban” bölge başına eğitim ortalamasıdır.</p>
+            <div class="table-wrap" data-ss-summary></div>
+        </div>
+
+        <div class="card filter-section">
+            <h2>İncelenecek Model</h2>
+            <div class="filter-bar-inner">
+                <div class="filter-group">
+                    <label>Deney (Bölge / Birleşik):</label>
+                    <select data-ss-experiment></select>
+                </div>
+                <div class="filter-group">
+                    <label>Çıktı (Hedef):</label>
+                    <select data-ss-target></select>
+                </div>
+            </div>
+        </div>
+
+        <div data-ss-detail-status></div>
+
+        <div data-ss-detail class="hidden">
+            <div class="kpi-grid" data-ss-kpis></div>
+
+            <div class="card">
+                <h2>Özellik Seçimi</h2>
+                <div data-ss-features></div>
+            </div>
+
+            <div class="two-col">
+                <div class="card chart-box">
+                    <h3>Permütasyon Önemi (doğrulama)</h3>
+                    <div class="canvas-wrap canvas-wrap-lg"><canvas id="ss-imp-{{ key }}"></canvas></div>
+                    <p class="chart-note">Bir özelliğin değerleri karıştırıldığında doğrulama MAE'sinin artışı. Yeşil: seçilen, gri: çıkarılan özellik.</p>
+                </div>
+                <div class="card chart-box">
+                    <h3>Geriye Doğru Eleme Eğrisi</h3>
+                    <div class="canvas-wrap canvas-wrap-lg"><canvas id="ss-elim-{{ key }}"></canvas></div>
+                    <p class="chart-note">En az önemli özellikten başlanır; MAE sınırı (1,01 × tam küme) aşıldığında eleme durur. Kırmızı nokta: reddedilen çıkarma.</p>
+                </div>
+            </div>
+
+            <div class="card chart-box">
+                <div class="filter-bar-inner">
+                    <h3>Doğrulama Dönemi: Gözlenen ve Tahmin</h3>
+                    <div class="filter-group" data-ss-zone-group>
+                        <label>Bölge:</label>
+                        <select data-ss-zone></select>
+                    </div>
+                </div>
+                <div class="canvas-wrap canvas-wrap-lg"><canvas id="ss-series-{{ key }}"></canvas></div>
+            </div>
+
+            <div class="two-col">
+                <div class="card chart-box">
+                    <h3>Saçılım: Gözlenen ve Tahmin (doğrulama)</h3>
+                    <div class="canvas-wrap canvas-wrap-lg"><canvas id="ss-scatter-{{ key }}"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3>Hiperparametre Araması (en iyi 8)</h3>
+                    <p class="ss-note" data-ss-hyper></p>
+                    <div class="table-wrap" data-ss-tuning></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- SS 8: KARŞILAŞTIRMA -->
+<div id="ml-panel-ss-comparison" class="ml-panel hidden">
+    <div class="algo-hero">
+        <div>
+            <h2>Altı Algoritmanın Karşılaştırılması</h2>
+            <p class="algo-sub">Anlık Toprak Durumu Tahmini — hedef ve deney bazında doğrulama sonuçları</p>
+        </div>
+        <span class="val-pill">Azaltılmış (seçilmiş) özellik kümesi</span>
+    </div>
+
+    <div id="ss-cmp-status"></div>
+
+    <div id="ss-cmp-body" class="hidden">
+        <div class="kpi-grid" id="ss-cmp-kpis"></div>
+
+        <div class="card filter-section">
+            <h2>Çıktı Seçimi</h2>
+            <div class="filter-bar-inner">
+                <div class="filter-group">
+                    <label for="ss-cmp-target">Çıktı (Hedef):</label>
+                    <select id="ss-cmp-target"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Doğrulama MAE: Algoritma × Deney</h2>
+            <p class="muted">Parantez içinde seçilen/tüm özellik sayısı. Yeşil: satırın en iyisi; kırmızı: bölge ortalaması tabanını geçemeyen model.</p>
+            <div class="table-wrap" id="ss-cmp-table"></div>
+        </div>
+
+        <div class="card chart-box">
+            <h3>Doğrulama MAE ve Taban</h3>
+            <div class="canvas-wrap canvas-wrap-lg"><canvas id="ss-cmp-chart"></canvas></div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>Seçilen Özelliklerin Kullanım Oranı</h3>
+                <p class="muted" id="ss-cmp-feat-note"></p>
+                <div id="ss-cmp-features"></div>
+            </div>
+            <div class="card">
+                <h3>Özellik Azaltma Özeti (tüm hedefler)</h3>
+                <div class="table-wrap" id="ss-cmp-reduction"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Doğrulama ve Test (doğrulamada seçilen en iyi model)</h2>
+            <div id="ss-cmp-test"></div>
+        </div>
+    </div>
+</div>
+
+<!-- SS 9: SİMÜLATÖR -->
+<div id="ml-panel-ss-predict" class="ml-panel hidden">
+    <div class="algo-hero">
+        <div>
+            <h2>Toprak Durumu Simülatörü</h2>
+            <p class="algo-sub">Hava, yağış ve sulama bilgisinden şimdiki toprak durumunu tahmin edin</p>
+        </div>
+        <span class="val-pill">Gerçek Model Çıkarımı</span>
+    </div>
+
+    <div class="card">
+        <h3>A. Model Seçimi</h3>
+        <div class="ml-model-selector">
+            <div class="filter-group">
+                <label for="ss-sim-algorithm">Regresyon Algoritması:</label>
+                <select id="ss-sim-algorithm"></select>
+            </div>
+            <div class="filter-group">
+                <label for="ss-sim-experiment">Model / Bölge:</label>
+                <select id="ss-sim-experiment"></select>
+            </div>
+            <div class="filter-group hidden" id="ss-sim-zone-group">
+                <label for="ss-sim-zone">Bölge (Birleşik Model İçin):</label>
+                <select id="ss-sim-zone">
+                    <option value="1">Bölge 1</option>
+                    <option value="2">Bölge 2</option>
+                    <option value="4">Bölge 4</option>
+                    <option value="5">Bölge 5</option>
+                </select>
+            </div>
+        </div>
+        <div id="ss-sim-status"></div>
+        <div id="ss-sim-targets"></div>
+    </div>
+
+    <div class="card">
+        <h3>B. Gösterim Senaryosu (gerçek bir geçmiş an)</h3>
+        <p class="muted">Formu veri setindeki gerçek bir andan doldurun; o andaki gözlenen toprak durumu tahminle karşılaştırılır.
+            Girdileri elle de değiştirebilirsiniz. <strong>Değerler kayıtlı geçmiş ölçümlerdir; canlı sensör verisi değildir.</strong></p>
+        <div class="ss-inline-form">
+            <button type="button" class="btn btn-primary" id="ss-btn-random">🎲 Rastgele Senaryo Oluştur</button>
+            <div class="pred-field">
+                <label for="ss-sim-moment">Geçmiş an seç</label>
+                <input type="datetime-local" id="ss-sim-moment">
+            </div>
+            <button type="button" class="btn" id="ss-btn-moment">Bu anı getir</button>
+        </div>
+        <div class="callout callout-info hidden" id="ss-sim-scenario" style="margin-top: 12px;"></div>
+    </div>
+
+    <form id="ss-sim-form" novalidate>
+        <div class="card">
+            <h3>C. Girdiler</h3>
+            <p class="muted">Yalnızca özellik seçiminden sonra modelin hâlâ kullandığı girdiler gösterilir. Boş bırakılan değer, algoritmanın eksik değer işleyişine bırakılır.</p>
+            <div class="pred-grid" id="ss-sim-fields"></div>
+            <div class="pred-actions" style="margin-top: 14px;">
+                <button type="submit" class="btn btn-primary" id="ss-btn-predict">Toprak Durumunu Tahmin Et</button>
+                <button type="button" class="btn" id="ss-btn-clear">Temizle</button>
+            </div>
+            <div class="callout ss-missing hidden" id="ss-sim-error"></div>
+        </div>
+    </form>
+
+    <div class="card hidden" id="ss-sim-result-card">
+        <h3>Tahmin Edilen Toprak Durumu</h3>
+        <div class="ss-est-grid" id="ss-sim-estimates"></div>
+        <ul class="bullet-list" id="ss-sim-warnings" style="margin-top: 14px;"></ul>
+    </div>
+</div>

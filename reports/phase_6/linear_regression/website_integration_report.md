@@ -6,26 +6,26 @@
 
 ## 1. Website & Navigation Changes
 
-- **Sidebar Navigation ([index.html](file:///Users/bozui/smart-irrigation/app/templates/index.html)):**
+- **Sidebar Navigation ([index.html](../../../app/templates/index.html)):**
   - Added a **Machine Learning** section with three sub-pages:
     1. **Overview** (`/ml?page=overview`)
     2. **Linear Regression** (`/ml?page=linear-regression`)
     3. **Manual Prediction** (`/ml?page=predict`)
   - Only the selected section/panel is visible at a time; existing **Home** (`/`) and **EDA** (`/eda`) sections remain unchanged.
 - **Styling & Client Logic:**
-  - [style.css](file:///Users/bozui/smart-irrigation/app/static/css/style.css) — added styles for the ML workflow grid, sub-navigation, manual prediction form groups, and result card.
-  - [eda.js](file:///Users/bozui/smart-irrigation/app/static/js/eda.js) — added a 2-line `ml` section hook in `showSection`.
-  - [ml.js](file:///Users/bozui/smart-irrigation/app/static/js/ml.js) — implements ML Overview, filtered Linear Regression Dashboard (MAE/RMSE/R² bars, Actual vs Predicted scatter, Time-Series, Top 15 Coefficients), and the dynamic Manual Prediction form.
+  - [style.css](../../../app/static/css/style.css) — added styles for the ML workflow grid, sub-navigation, manual prediction form groups, and result card.
+  - [eda.js](../../../app/static/js/eda.js) — added a 2-line `ml` section hook in `showSection`.
+  - [ml.js](../../../app/static/js/ml.js) — implements ML Overview, filtered Linear Regression Dashboard (MAE/RMSE/R² bars, Actual vs Predicted scatter, Time-Series, Top 15 Coefficients), and the dynamic Manual Prediction form.
 
 ---
 
 ## 2. Backend Architecture & API Endpoints
 
-- **Service Layer ([ml_service.py](file:///Users/bozui/smart-irrigation/app/services/ml_service.py)):**
+- **Service Layer ([ml_service.py](../../../app/services/ml_service.py)):**
   - Reads saved artifacts from `reports/phase_6/linear_regression/experiments/<exp>/` (`pipeline.joblib`, `feature_names.json`, `metrics.json`, `coefficients.csv`, `val_predictions.csv`).
   - Enforces an explicit allowlist (`ALLOWED_DATASETS`, `ALLOWED_EC_MODES`, `ALLOWED_HISTORY_MODES`) so arbitrary paths or model names cannot be supplied.
   - Never exposes local file paths or internal exception tracebacks in API responses.
-- **Endpoints ([main.py](file:///Users/bozui/smart-irrigation/app/main.py)):**
+- **Endpoints ([main.py](../../../app/main.py)):**
   - `GET /ml` — renders the web interface on the requested ML page.
   - `GET /api/ml/overview` — returns project objective, target definition, workflow (`Train → Validation → Model Evaluation`), test-set status, active zones, and metric explanations.
   - `GET /api/ml/linear-regression?experiment=<id>` — returns all 10 saved experiment metrics plus scatter, time-series, and top-20 coefficient data for the selected experiment.
@@ -68,5 +68,5 @@ On the validation set, `combined_all_zones_with_ec` achieves **$R^2 = 0.8965$** 
 
 ## 5. Validation & Testing Results
 
-- Test file: [test_web_ml_linear_regression.py](file:///Users/bozui/smart-irrigation/tests/test_web_ml_linear_regression.py)
+- Test file: [test_web_ml_linear_regression.py](../../../tests/test_web_ml_linear_regression.py)
 - Full test suite (`./.venv/bin/python -m pytest -v`): **67 passed, 0 failed** (including all existing EDA, data-cleaning, Phase 5, and Phase 6.1 tests).

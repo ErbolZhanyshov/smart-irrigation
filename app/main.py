@@ -2,11 +2,13 @@
 from pathlib import Path
 from typing import Dict, Optional
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
+from app.services import soil_state_service
+from app.services.eda_phase5_service import get_phase5_data, get_phase5_figure_path
 from app.services.eda_service import (
     get_overview_data,
     get_phase1_data,
@@ -14,6 +16,7 @@ from app.services.eda_service import (
     get_phase3_data,
     get_phase4_data,
 )
+from app.services.evaluation_service import get_evaluation_data
 from app.services.ml_service import (
     get_catboost_dashboard_data,
     get_decision_tree_dashboard_data,
@@ -79,7 +82,7 @@ def read_home(request: Request):
 @app.get("/eda", response_class=HTMLResponse)
 def read_eda(request: Request, phase: str = Query("overview")):
     """EDA (Keşifsel Veri Analizi) sayfası."""
-    valid_phases = {"overview", "phase1", "phase2", "phase3", "phase4"}
+    valid_phases = {"overview", "phase1", "phase2", "phase3", "phase4", "phase5"}
     if phase not in valid_phases:
         phase = "overview"
     return templates.TemplateResponse(
@@ -117,6 +120,23 @@ def api_eda_phase3(zone: int = Query(1), method: str = Query("pearson")):
 def api_eda_phase4(zone: int = Query(4)):
     """EDA Phase 4: Zamansal Analiz (seçili bölge için)."""
     return get_phase4_data(zone=zone)
+
+
+@app.get("/api/eda/phase5")
+def api_eda_phase5():
+    """EDA Aşama 5: Anlık Toprak Durumu modeli için tablolar, şekiller ve sonuçlar (çıktılar yoksa available=false)."""
+    return get_phase5_data()
+
+
+@app.get("/api/eda/phase5/figure/{name}")
+def api_eda_phase5_figure(name: str):
+    """Aşama 5 EDA şekillerinden birini (PNG) döndürür."""
+    try:
+        return FileResponse(get_phase5_figure_path(name), media_type="image/png")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
 # ---------------- Machine Learning (Phase 6.1 Linear Regression) ----------------
@@ -175,7 +195,11 @@ class HistoricalAnalyzeRequest(BaseModel):
 @app.get("/ml", response_class=HTMLResponse)
 def read_ml(request: Request, page: str = Query("overview")):
     """Machine Learning (Phase 6.1–6.6 & Phase 7 LSTM Karşılaştırma) sayfası."""
-    valid_pages = {"overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "catboost", "lstm", "comparison", "predict"}
+    valid_pages = {
+        "overview", "linear-regression", "decision-tree", "random-forest", "svr", "xgboost", "catboost", "lstm", "comparison", "predict",
+        "ss-overview", "ss-linear-regression", "ss-decision-tree", "ss-random-forest", "ss-svr", "ss-xgboost", "ss-catboost",
+        "ss-comparison", "ss-predict",
+    }
     if page not in valid_pages:
         page = "overview"
     return templates.TemplateResponse(
@@ -239,6 +263,12 @@ def api_ml_comparison():
     return get_seven_models_comparison_data()
 
 
+@app.get("/api/ml/evaluation")
+def api_ml_evaluation():
+    """Persistence taban çizgisi ve tek seferlik test kümesi değerlendirmesi (doğrulama ile yan yana)."""
+    return get_evaluation_data()
+
+
 @app.get("/api/ml/linear-regression/schema")
 def api_ml_linear_regression_schema():
     """Manual Prediction formu için mevcut deneyler ve kesin giriş şeması."""
@@ -290,6 +320,83 @@ def api_ml_simulate(payload: SimulatorPredictRequest):
         raise HTTPException(status_code=404, detail=str(exc))
     except RuntimeError:
         raise HTTPException(status_code=500, detail="Model artifacts could not be loaded.")
+
+
+# ---------------- Anlık Toprak Durumu Tahmini (Phase 8 soil-state modeli) ----------------
+
+
+class SoilStateSimulateRequest(BaseModel):
+    algorithm: str = Field("catboost", description="linear_regression, decision_tree, random_forest, svr, xgboost or catboost")
+    experiment: str = Field(..., description="One of zone_1, zone_2, zone_4, zone_5, combined_all_zones")
+    zone_id: Optional[int] = Field(None, description="Required when experiment == combined_all_zones")
+    inputs: Dict[str, Optional[float]] = Field(default_factory=dict, description="Feature values; missing ones are imputed by the model")
+
+
+def _soil_state_call(func, *args, **kwargs):
+    """Runs a soil-state service function and maps its errors to HTTP status codes."""
+    try:
+        return func(*args, **kwargs)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/api/soil-state/overview")
+def api_soil_state_overview():
+    """Anlık Toprak Durumu modeli: tanım, protokol, veri bölmeleri, eğitilmiş model sayısı ve en iyi algoritmalar."""
+    return _soil_state_call(soil_state_service.get_overview)
+
+
+@app.get("/api/soil-state/algorithms/{algorithm}")
+def api_soil_state_algorithm(algorithm: str):
+    """Bir algoritmanın deney x hedef sonuçları (tam ve azaltılmış özellik kümesi)."""
+    return _soil_state_call(soil_state_service.get_dashboard, algorithm)
+
+
+@app.get("/api/soil-state/detail")
+def api_soil_state_detail(algorithm: str = Query(...), experiment: str = Query(...), target: str = Query(...)):
+    """Tek model ayrıntısı: seçilen/çıkarılan özellikler, önem, eleme eğrisi ve doğrulama tahminleri."""
+    return _soil_state_call(soil_state_service.get_detail, algorithm, experiment, target)
+
+
+@app.get("/api/soil-state/comparison")
+def api_soil_state_comparison():
+    """Altı algoritmanın hedef ve deney bazında karşılaştırması ile seçilen özelliklerin özeti."""
+    return _soil_state_call(soil_state_service.get_comparison)
+
+
+@app.get("/api/soil-state/simulator/schema")
+def api_soil_state_simulator_schema(algorithm: str = Query(...), experiment: str = Query(...)):
+    """Simülatör formu: yalnızca özellik seçiminden sonra gerekli kalan girdiler ve aralıkları."""
+    return _soil_state_call(soil_state_service.get_simulator_schema, algorithm, experiment)
+
+
+@app.get("/api/soil-state/simulator/scenario")
+def api_soil_state_simulator_scenario(
+    experiment: str = Query(...),
+    zone: Optional[int] = Query(None),
+    timestamp: Optional[str] = Query(None, description="Geçmiş bir an (ISO); yoksa rastgele senaryo"),
+    seed: Optional[int] = Query(None),
+):
+    """Simülatörü doldurmak için gerçek bir geçmiş an (seçilen veya rastgele) ve gözlenen toprak durumu."""
+    return _soil_state_call(soil_state_service.get_scenario, experiment, zone, timestamp, seed)
+
+
+@app.post("/api/soil-state/simulate")
+def api_soil_state_simulate(payload: SoilStateSimulateRequest):
+    """Seçilen algoritmanın kayıtlı (azaltılmış özellikli) modelleriyle beş toprak durumu çıktısını tahmin eder."""
+    return _soil_state_call(
+        soil_state_service.simulate, payload.algorithm, payload.experiment, payload.inputs, payload.zone_id
+    )
+
+
+@app.get("/api/soil-state/historical")
+def api_soil_state_historical(
+    algorithm: str = Query(...), experiment: str = Query(...), zone: int = Query(...), date: str = Query(..., description="YYYY-MM-DD")
+):
+    """Seçilen bölge ve gün için tahmin edilen ve gözlenen toprak durumu (her satır eğitim/doğrulama/test etiketli)."""
+    return _soil_state_call(soil_state_service.get_historical, algorithm, experiment, zone, date)
 
 
 @app.get("/api/weather/forecast")
@@ -389,6 +496,7 @@ def api_historical_analyze(payload: HistoricalAnalyzeRequest):
             selected_kc=payload.selected_kc,
             include_ml=payload.include_ml,
             algorithm=payload.algorithm,
+            predictor=predict_simulator,
         )
     except (CropWaterRequirementError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -503,84 +611,3 @@ def api_irrigation_recommend(payload: IrrigationRecommendRequest):
         raise HTTPException(status_code=400, detail=str(exc))
     except WeatherForecastError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc))
-
-
-@app.get("/historical", response_class=HTMLResponse)
-def read_historical(request: Request):
-    """Akıllı Sulama Sistemi içindeki Geçmiş Veri Analizi bölümüne yönlendirir."""
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={"initial_section": "irrigation", "initial_phase": "historical"},
-    )
-
-
-@app.get("/presentation", response_class=HTMLResponse)
-def read_presentation(request: Request):
-    """Birleşik web sitesi ana sayfasına (Genel Bakış) yönlendirir."""
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={"initial_section": "home", "initial_phase": "overview"},
-    )
-
-
-@app.get("/dataset", response_class=HTMLResponse)
-def read_dataset(request: Request):
-    """Veri Seti ve Aktif Bölgeler sayfası."""
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={"initial_section": "dataset", "initial_phase": "overview"},
-    )
-
-
-@app.get("/api/historical/zones")
-def api_historical_zones():
-    """Tarihsel analiz için desteklenen sulama bölgelerini ve tarih aralıklarını döndürür."""
-    try:
-        return {"zones": get_historical_zones()}
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
-
-
-@app.get("/api/historical/available-dates")
-def api_historical_available_dates(zone: str = Query("zone_1")):
-    """Seçili bölgedeki kullanılabilir tarihleri ve günlük ET0 uygunluğunu döndürür."""
-    try:
-        return get_available_dates(zone)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
-
-
-@app.get("/api/historical/day-weather")
-def api_historical_day_weather(zone: str = Query("zone_1"), date: str = Query("2025-07-24")):
-    """Belirli bir gün için saatlik ortalama gerçek meteoroloji gözlemlerini döndürür."""
-    try:
-        return get_historical_day_weather(zone, date)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
-
-
-@app.post("/api/historical/analyze")
-def api_historical_analyze(payload: HistoricalAnalyzeRequest):
-    """Seçili bölge ve tarih aralığı için tarihsel ET0, ETc, yağış, nem ve ML analizi çalıştırır."""
-    try:
-        return analyze_historical_period(
-            zone=payload.zone,
-            start_date=payload.start_date,
-            end_date=payload.end_date,
-            crop=payload.crop,
-            growth_stage=payload.growth_stage,
-            selected_kc=payload.selected_kc,
-            include_ml=payload.include_ml,
-            algorithm=payload.algorithm,
-        )
-    except (CropWaterRequirementError, ValueError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))

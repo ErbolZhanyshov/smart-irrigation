@@ -1,8 +1,8 @@
 # Keşifsel Veri Analizi (EDA) Aşama 1: Betimsel İstatistiksel Analiz Raporu
 
 **Analiz edilen veri setleri:** `data/processed/cleaned/zone_{1,2,4,5}_cleaned.csv` (salt okunur; Bölge 3 hariç tutulmuş ve arşivlenmiştir).  
-**Notebook:** [01_descriptive_statistics.ipynb](file:///Users/bozui/smart-irrigation/notebooks/01_descriptive_statistics.ipynb)  
-**Destekleyici CSV Tabloları (`reports/eda/phase_1/`):** [general_info.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_1/general_info.csv), [descriptive_stats_per_zone.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_1/descriptive_stats_per_zone.csv), [zone_comparison.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_1/zone_comparison.csv), [target_descriptive_stats.csv](file:///Users/bozui/smart-irrigation/reports/eda/phase_1/target_descriptive_stats.csv)  
+**Notebook:** [01_descriptive_statistics.ipynb](../notebooks/01_descriptive_statistics.ipynb)\
+**Destekleyici CSV Tabloları (`reports/eda/phase_1/`):** [general_info.csv](eda/phase_1/general_info.csv), [descriptive_stats_per_zone.csv](eda/phase_1/descriptive_stats_per_zone.csv), [zone_comparison.csv](eda/phase_1/zone_comparison.csv), [target_descriptive_stats.csv](eda/phase_1/target_descriptive_stats.csv)\
 **Grafikler (`reports/figures/eda/phase_1/`):** `01_soil_moisture_comparison.png` – `06_irrigation_duration_comparison.png`
 
 ---

@@ -1,0 +1,9 @@
+zone,target,best_lag_hours,r_at_best_lag,r_at_lag_0,r_at_lag_24h
+1,soil_temp_0_7cm,2,0.9666,0.9421,0.8755
+1,soil_temp_7_18cm,0,0.6954,0.6954,0.3948
+2,soil_temp_0_7cm,1,0.974,0.9596,0.9221
+2,soil_temp_7_18cm,0,0.8,0.8,0.7288
+4,soil_temp_0_7cm,1,0.971,0.9506,0.8929
+4,soil_temp_7_18cm,0,0.7408,0.7408,0.5519
+5,soil_temp_0_7cm,1,0.9805,0.9641,0.9395
+5,soil_temp_7_18cm,7,0.8588,0.8247,0.8271

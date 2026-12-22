@@ -1,0 +1,319 @@
+/* Akıllı Sulama Sistemi – Anlık Toprak Durumu Tahmini (Faz 8) arayüz stilleri.
+   Mevcut style.css değişkenlerini ve sınıflarını yeniden kullanır; yalnızca yeni modele özgü bileşenleri ekler. */
+
+/* ---- Model sekmeleri (24 saatlik tahmin | anlık toprak durumu) ---- */
+.ss-model-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.ss-model-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+}
+
+.ss-model-btn {
+    padding: 9px 18px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.ss-model-btn:hover {
+    border-color: var(--sage);
+}
+
+.ss-model-btn.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #fff;
+}
+
+.ss-sidebar-switch {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 2px 0 8px;
+}
+
+.ss-sidebar-switch .ss-model-btn {
+    padding: 7px 12px;
+    font-size: 12.5px;
+    text-align: left;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(140, 201, 166, 0.35);
+    border-radius: 8px;
+}
+
+.ss-sidebar-switch .ss-model-btn.active {
+    background: rgba(140, 201, 166, 0.24);
+    color: var(--mint);
+    border-color: var(--mint);
+}
+
+.ss-tabbar {
+    margin-bottom: 20px;
+}
+
+.hist-model-hidden {
+    display: none !important;
+}
+
+/* ---- Eksik çıktı bilgilendirmesi ---- */
+.ss-missing {
+    background: #fff8e6;
+    border-left: 4px solid #d97706;
+}
+
+.ss-missing code {
+    background: rgba(15, 34, 52, 0.08);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    word-break: break-all;
+}
+
+.ss-cmd-list {
+    margin: 10px 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ss-cmd-step {
+    display: inline-block;
+    min-width: 220px;
+    font-weight: 700;
+    color: var(--forest);
+}
+
+/* ---- Özellik çipleri ve rozetler ---- */
+.ss-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 8px 0 4px;
+}
+
+.ss-chip {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #f1f5f2;
+    color: var(--ink);
+}
+
+.ss-chip-selected {
+    background: #e3f3ea;
+    border-color: #8cc9a6;
+    color: #14532d;
+}
+
+.ss-chip-removed {
+    background: #f4f4f4;
+    color: #7a8580;
+    text-decoration: line-through;
+}
+
+.ss-chip-new {
+    background: #fff3d6;
+    border-color: #e6ab02;
+    color: #8a5a00;
+}
+
+.ss-chip small {
+    font-weight: 500;
+    opacity: 0.75;
+    margin-left: 4px;
+}
+
+.ss-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+.ss-badge-train { background: #fff3d6; color: #8a5a00; }
+.ss-badge-embargo { background: #eceff1; color: #455a64; }
+.ss-badge-val { background: #dbeafe; color: #1e40af; }
+.ss-badge-test { background: #ede0fb; color: #5b21b6; }
+.ss-badge-good { background: #dcfce7; color: #166534; }
+.ss-badge-bad { background: #fee2e2; color: #991b1b; }
+.ss-badge-note { background: #eef2f6; color: #334155; }
+
+/* ---- Tablolar ---- */
+.ss-cell-best {
+    background: #e3f3ea;
+    font-weight: 800;
+    color: #14532d;
+}
+
+.ss-cell-bad {
+    color: #b91c1c;
+}
+
+.ss-row-clickable {
+    cursor: pointer;
+}
+
+.ss-row-active td {
+    background: #eef7f1;
+    font-weight: 700;
+}
+
+.ss-bar {
+    background: #e9efea;
+    border-radius: 6px;
+    height: 12px;
+    min-width: 120px;
+    overflow: hidden;
+}
+
+.ss-bar-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #1e6f4c, #7dd3a8);
+}
+
+.ss-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+.ss-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+/* ---- Simülatör ---- */
+.ss-est-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.ss-est-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--sage);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+}
+
+.ss-est-card.ss-est-off {
+    border-top-color: #cbd5d0;
+    color: var(--muted);
+    background: #f8faf9;
+}
+
+.ss-est-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.ss-est-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--forest);
+    line-height: 1.2;
+}
+
+.ss-est-value small {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 3px;
+}
+
+.ss-est-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.ss-field-hint {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+/* ---- Geçmiş analiz ---- */
+.ss-hist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.ss-hist-grid .canvas-wrap {
+    height: 230px;
+    position: relative;
+}
+
+/* ---- EDA Aşama 5 ---- */
+.ss-fig-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+    gap: 18px;
+}
+
+.ss-fig-grid figure {
+    margin: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+}
+
+.ss-fig-grid img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+}
+
+.ss-fig-grid figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+@media (max-width: 720px) {
+    .ss-hist-grid,
+    .ss-fig-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ss-cmd-step {
+        display: block;
+        min-width: 0;
+    }
+}
