@@ -13,6 +13,7 @@ notebook==7.7.0
 nbformat==5.11.1
 openpyxl==3.1.5
 fastapi==0.128.8
+flask
 starlette==0.49.3
 pydantic==2.13.5
 uvicorn[standard]==0.39.0
