@@ -1,0 +1,3 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,hours_since_last_rain,16,0.607620528771385,0.7291219557712055,0.8416928460342147,True
+2,weather_temp,15,2.2642764570836107,2.7170472369222014,0.8416928460342147,False

@@ -1,0 +1,3 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,weather_rain,16,9.680985111604105,1.002533517123072,9.753085353973074,True
+2,hours_since_last_irrigation,15,12.370631671887892,1.2810651742647783,9.753085353973074,False

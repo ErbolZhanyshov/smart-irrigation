@@ -1,0 +1,2 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,temp_roll_mean_24h,16,14.437561875860883,1.0928125422859063,13.343493902547563,False

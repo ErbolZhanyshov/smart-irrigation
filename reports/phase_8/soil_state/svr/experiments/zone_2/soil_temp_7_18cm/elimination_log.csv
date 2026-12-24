@@ -1,0 +1,3 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,irrigation_duration_minutes,16,1.0545459504028831,1.0018079657352021,1.0631692363568577,True
+2,irr_min_past_8h,15,1.082048706583513,1.0279353053839881,1.0631692363568577,False

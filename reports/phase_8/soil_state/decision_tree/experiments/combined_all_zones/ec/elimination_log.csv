@@ -1,0 +1,2 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,irr_min_past_24h,17,55.58499607597963,1.1573045637440802,48.51000142530683,False

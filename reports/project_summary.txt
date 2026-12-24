@@ -1,0 +1,163 @@
+SMART IRRIGATION SYSTEM - PROJECT SUMMARY
+==========================================
+Repository: ErbolZhanyshov/smart-irrigation (local: smart-irrigationv2)
+Stack: Python 3.12, FastAPI + Jinja2 + Chart.js (Turkish UI), scikit-learn, XGBoost,
+CatBoost, PyTorch (LSTM), Pandas/NumPy/SciPy, pytest.
+Purpose: data-mining / ML project for precision irrigation combining (1) a 24-hour
+soil-moisture forecast, (2) an instant (current) soil-state estimator, (3) an FAO-56
+irrigation advisor, and (4) an interactive web application.
+
+-------------------------------------------------------------------------------
+1. DATASET
+-------------------------------------------------------------------------------
+- Source: Mendeley Data, "Soil Moisture, Irrigation Actuator and Weather Dataset -
+  Multi-Sector Precision-Irrigation" (CC BY 4.0), Arnesano, Lecce, Italy, 2025.
+- Active records: 45,950 across zones 1, 2, 4, 5 (zone 3 archived/excluded).
+  Raw files: data/raw/dataset_zone_{1,2,4,5}_preprocessed.csv
+  Cleaned:   data/processed/cleaned/zone_{1,2,4,5}_cleaned.csv
+- Sampling: 10-minute intervals, Feb-Sep 2025.
+- Crops: Zone 1 & 2 open-field tomato, Zone 4 zucchini, Zone 5 blueberry.
+- Columns: ts, weather_temp, weather_humidity, weather_rain, weather_pressure,
+  weather_wind_speed, weather_radiation, soil_temperature_0-7cm,
+  soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes,
+  calendar fields, plus quality flags (ec_flag, ph_flag, soil_moisture_flag, ...).
+- Cleaning: documented in reports/data_cleaning_summary.md; suspicious readings
+  audited (e.g. Zone 5 EC faults -> NaN, Zone 4 100% moisture kept as saturation,
+  Zone 5 zero-moisture kept as dry soil). Backups in data/backup/.
+- Reference data: data/reference/crop_coefficients.json (FAO-56 Table 12 Kc for
+  tomato, zucchini; blueberry unsupported).
+
+-------------------------------------------------------------------------------
+2. MODEL FAMILY A - 24-HOUR SOIL-MOISTURE FORECAST (Phases 6-7)
+-------------------------------------------------------------------------------
+- Target: target_sm_24h_point (soil moisture closest to ts + 24 h, %).
+- Algorithms (7): Linear Regression, Decision Tree, Random Forest, SVR, XGBoost,
+  CatBoost (Phase 6), LSTM (Phase 7, PyTorch, sequences of 6-24 ten-minute steps).
+- Experiments (5): zone_1, zone_2, zone_4, zone_5, combined_all_zones; LR/DT/RF
+  also run with and without the EC feature.
+- Features: 48-50 per experiment (soil lags/rolling stats, weather, irrigation,
+  calendar/cyclical, event recency); leakage-free chronological 70/15/15 split
+  with 24 h embargo; imputation/scaling/encoding fitted on train only;
+  hyperparameters tuned on validation only (random_state=42).
+- Code: src/models/{linear_regression,decision_tree,random_forest,svr,xgboost,
+  catboost,lstm}.py, train_all.py, evaluation.py, restore_artifacts.py.
+- Artifacts: reports/phase_6/<algo>/experiments/... (pipeline.joblib / model.cbm),
+  reports/phase_7/lstm/experiments/... (model.pt, preprocessor.joblib).
+- Results (validation, combined_all_zones_with_ec):
+  CatBoost MAE 3.0466 (best), XGBoost 3.1938, DT 3.5451, RF 3.5495, SVR 3.8541,
+  LR 5.2198, LSTM 4.9087; persistence baseline MAE 2.0533.
+- One-time test evaluation (reports/evaluation/test_set_evaluation.csv):
+  none of the 50 saved forecasts beat persistence on the same test rows
+  (combined CatBoost test MAE 5.5878 vs persistence 0.5183).
+- Persistence baseline: "moisture in 24 h = moisture now".
+
+-------------------------------------------------------------------------------
+3. MODEL FAMILY B - INSTANT SOIL-STATE ESTIMATION (Phase 8)
+-------------------------------------------------------------------------------
+- Goal: estimate the CURRENT soil state (no future look-ahead) from weather and
+  irrigation inputs only.
+- Outputs (5 targets): soil_moisture, soil_temp_0_7cm, soil_temp_7_18cm, ec, ph.
+- Inputs (17, +zone_id in combined): 4 current values (weather_temp,
+  weather_humidity, weather_rain, irrigation_duration_minutes) + 13 backward
+  history features (rain sums 1/6/24 h, irrigation minutes 1/4/8/24 h, 3 h and
+  24 h rolling means of temp/humidity, hours since last irrigation/rain).
+  No soil-sensor values, no calendar features.
+- Algorithms (6): Linear Regression, Decision Tree, Random Forest, SVR, XGBoost,
+  CatBoost. Experiments (5): zone_1, zone_2, zone_4, zone_5, combined_all_zones.
+  Total combinations: 6 x 5 x 5 = 150 models.
+- Protocol: per-target chronological split on valid rows (70% train, 24 h
+  embargo, 15% val, 15% test); preprocessing fitted on train only; tuning on
+  validation MAE; per-zone training mean as baseline.
+- Feature selection: permutation importance on validation, backward elimination
+  keeping a removal while validation MAE <= 1.01 x full-set MAE; final model
+  refitted on selected features; test read once afterwards.
+- Code: src/data/soil_state_features.py, prepare_soil_state_data.py,
+  eda_phase_5_soil_state.py; src/models/soil_state/{algorithms,common,selection,
+  trainer,train,evaluate_test,report,predict,restore}.py.
+- Prepared data: data/processed/modeling/soil_state/ (zone features, split
+  metadata, target availability, feature description table).
+- EDA Phase 5: reports/eda_phase_5_report.md + reports/eda/phase_5/ (tables,
+  figures, summary JSON). Key findings: strong associations (e.g. combined
+  soil_moisture best feature irr_min_past_24h, |Spearman| 0.7438); 8 h
+  irrigation total and 3 h weather means adopted as windows.
+- CURRENT STATE: production soil-state models are NOT trained yet -
+  reports/phase_8/ does not exist. Web tabs show an amber "outputs not yet
+  produced" banner with the commands to run. Pipeline is ready:
+    python -m src.data.prepare_soil_state_data
+    python -m src.data.eda_phase_5_soil_state
+    python -m src.models.soil_state.train --list
+    python -m src.models.soil_state.train
+    python -m src.models.soil_state.evaluate_test
+    python -m src.models.soil_state.report
+
+-------------------------------------------------------------------------------
+4. IRRIGATION MODULE (FAO-56)
+-------------------------------------------------------------------------------
+- src/irrigation/eto_calculator.py: daily FAO-56 Penman-Monteith ET0 from
+  historical 10-minute weather records.
+- src/irrigation/crop_water_requirement.py: ETc = ET0 x Kc, Kc loaded from
+  data/reference/crop_coefficients.json (tomato 0.60/1.15/0.70-0.90, zucchini
+  0.50/0.95/0.75, blueberry unsupported).
+- src/irrigation/irrigation_recommendation.py: preliminary 24-hour water balance
+  (ETc, forecast rain, optional ML soil-moisture prediction); relative sensor
+  moisture (0-100) is never converted directly to liters/mm.
+- src/services/weather_forecast.py: next-24-hour forecast from Open-Meteo API
+  (default Arnesano, Lecce: lat 40.335, lon 17.997, elev 33 m); keeps API ET0
+  separate from local FAO-56 ET0; handles incomplete forecasts and errors.
+- src/services/historical_analysis.py: day-range analysis of cleaned records;
+  ML predictor injected by the web layer (src/ never imports app/).
+
+-------------------------------------------------------------------------------
+5. WEB APPLICATION (FastAPI, Turkish UI)
+-------------------------------------------------------------------------------
+- Entry: app/main.py (uvicorn app.main:app --reload, http://127.0.0.1:8000).
+- Single-page UI: app/templates/index.html + soil_state/ partials; JS in
+  app/static/js/ (Chart.js dashboards).
+- Sections: Home, Dataset, EDA (phases 1-5), Machine Learning, Smart Irrigation
+  (recommendation + historical analysis), plus /historical and /presentation.
+- Model switcher in ML, Simulator and Historical Analysis:
+  "24 Saatlik Nem Tahmini" (forecast) | "Anlik Toprak Durumu Tahmini"
+  (soil-state).
+- Forecast side: overview, 7 algorithm dashboards, 7-model comparison with
+  persistence baseline and test metrics, Akilli Sulama Simulatoru.
+- Soil-state side: overview, 6 algorithm dashboards (selected/removed features,
+  full vs reduced MAE), 6-algorithm comparison, Toprak Durumu Simulatoru
+  (asks only for inputs the reduced model still needs; prefill from historical
+  moment or random scenario; shows all 5 estimates).
+- EDA tab "Asama 5 - Toprak Durumu Modeli EDA" (/eda?phase=phase5).
+- Key JSON endpoints: /api/eda/*, /api/ml/*, /api/soil-state/{overview,
+  algorithms/{algorithm},detail,comparison,simulator/schema,simulator/scenario,
+  simulate,historical}, /api/weather/forecast, /api/historical/*,
+  /api/irrigation/{crops,recommend}.
+- Services: app/services/{eda_service,eda_phase5_service,ml_service,
+  evaluation_service,ml_labels,soil_state_service}.py.
+
+-------------------------------------------------------------------------------
+6. NOTEBOOKS, REPORTS, TESTS
+-------------------------------------------------------------------------------
+- Notebooks: 01-05 EDA/feature engineering, 06_1-06_6 per algorithm, 07_1 LSTM,
+  08_0 soil-state EDA, 08 soil-state estimation.
+- Reports: reports/ (EDA phases 1-5, phase_6 per algorithm, phase_7 LSTM,
+  evaluation, cleaning, feature engineering, weather forecast, irrigation,
+  presentation notes in docs/presentation/).
+- Tests: 257 test functions in tests/ (pytest, FastAPI TestClient); soil-state
+  tests use temporary folders and tiny models; forecast tests load saved
+  pipelines without re-running the one-time test evaluation.
+- Run tests: python -m pytest -q
+
+-------------------------------------------------------------------------------
+7. KEY LIMITATIONS / OBSERVATIONS
+-------------------------------------------------------------------------------
+- 24-hour forecast models do not beat the persistence baseline on the test set;
+  results are 24-hour forecasts, not instantaneous estimates.
+- Soil-state models are prepared but not trained; web tabs show missing-output
+  banners until training is run.
+- Soil moisture is a relative 0-100 sensor reading; exact water deficit needs
+  field capacity, wilting point and root depth.
+- Blueberry has no verified FAO-56 Kc.
+- Open-Meteo forecast requires internet access; offline returns 502/504.
+- Zone 4 (zucchini) has a different moisture regime (~77% mean, many 100%
+  readings), which affects combined-model performance.
+- Model artifacts are git-ignored; restore with
+  python -m src.models.restore_artifacts (forecast) or
+  python -m src.models.soil_state.restore (soil-state).

@@ -1,0 +1,2 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,weather_humidity,16,6.6503312824284695,1.1155803774361264,6.020932898344506,False

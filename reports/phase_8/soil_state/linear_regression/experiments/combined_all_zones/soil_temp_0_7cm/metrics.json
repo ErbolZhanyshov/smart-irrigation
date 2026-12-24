@@ -1,0 +1,168 @@
+{
+  "algorithm": "linear_regression",
+  "experiment": "combined_all_zones",
+  "target": "soil_temp_0_7cm",
+  "target_column": "soil_temperature_0-7cm",
+  "selection_metric": "val_mae",
+  "random_state": 42,
+  "tolerance_ratio": 1.01,
+  "artifact": "model.joblib",
+  "rows": {
+    "train": 32165,
+    "search": 32165,
+    "search_is_subsample": false,
+    "val": 6436,
+    "train_start": "2025-02-11T09:20:00",
+    "train_end": "2025-08-24T22:10:00",
+    "val_start": "2025-08-25T22:20:00",
+    "val_end": "2025-09-07T03:50:00"
+  },
+  "features": {
+    "full": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_1h",
+      "rain_sum_past_6h",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "humidity_roll_mean_24h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain",
+      "zone_id"
+    ],
+    "selected": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain",
+      "zone_id"
+    ],
+    "removed": [
+      "rain_sum_past_6h",
+      "rain_sum_past_1h",
+      "humidity_roll_mean_24h"
+    ],
+    "n_full": 18,
+    "n_selected": 15
+  },
+  "hyperparameters": {
+    "full": {},
+    "reduced": {}
+  },
+  "full": {
+    "train": {
+      "mae": 1.6657629203596904,
+      "rmse": 2.066871422948884,
+      "r2": 0.9308303410111821
+    },
+    "val": {
+      "mae": 1.9690692042948108,
+      "rmse": 2.9812237371897234,
+      "r2": 0.5881551921634784
+    }
+  },
+  "reduced": {
+    "train": {
+      "mae": 1.6662385733097143,
+      "rmse": 2.0711772518066427,
+      "r2": 0.9305418441634228
+    },
+    "val": {
+      "mae": 1.9758693041073088,
+      "rmse": 2.811843638900581,
+      "r2": 0.6336241933539559
+    }
+  },
+  "val_mae_ratio_reduced_to_full": 1.0034534590240232,
+  "baseline": {
+    "type": "per_zone_train_mean",
+    "val": {
+      "mae": 4.143070050491279,
+      "rmse": 4.912380836220759,
+      "r2": -0.11822323252228317
+    }
+  },
+  "val_by_zone": {
+    "1": {
+      "val_rows": 1420,
+      "reduced_mae": 2.222283213799444,
+      "baseline_mae": 4.496558353825729
+    },
+    "2": {
+      "val_rows": 1689,
+      "reduced_mae": 2.027648576200401,
+      "baseline_mae": 4.006324574492332
+    },
+    "4": {
+      "val_rows": 1757,
+      "reduced_mae": 1.928932877056478,
+      "baseline_mae": 4.169068187724615
+    },
+    "5": {
+      "val_rows": 1570,
+      "reduced_mae": 1.7498211257635155,
+      "baseline_mae": 3.941370044827797
+    }
+  },
+  "n_fits": {
+    "tuning": 1,
+    "elimination": 4,
+    "retune": 0,
+    "final": 2
+  },
+  "timing_seconds": {
+    "tuning": 0.06,
+    "importance": 0.34,
+    "elimination": 0.14,
+    "retune": 0.0,
+    "final_fit": 0.08,
+    "total": 0.72
+  },
+  "test": {
+    "mae": 1.4729467405248804,
+    "rmse": 1.7437724342986194,
+    "r2": 0.8556394403170205,
+    "baseline_mae": 4.065901723357435,
+    "baseline_rmse": 4.801575650768686,
+    "baseline_r2": -0.09455223619785391,
+    "rows": 6362,
+    "test_start": "2025-09-08T04:00:00",
+    "test_end": "2025-09-23T14:40:00",
+    "features_used": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain",
+      "zone_id"
+    ],
+    "evaluated_at": "2026-12-24T01:19:20+00:00"
+  }
+}

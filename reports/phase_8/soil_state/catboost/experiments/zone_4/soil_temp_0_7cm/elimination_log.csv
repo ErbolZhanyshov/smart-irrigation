@@ -1,0 +1,3 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,temp_roll_mean_24h,16,0.8510767679393912,1.0085265776694086,0.8523201615620236,True
+2,weather_rain,15,0.9063050067147091,1.0739720800506307,0.8523201615620236,False

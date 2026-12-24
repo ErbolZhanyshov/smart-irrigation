@@ -1,0 +1,2 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,rain_sum_past_24h,16,1.035169861317504,1.1098846240209632,0.9420092298809353,False
