@@ -1,0 +1,2 @@
+config_index,params,val_mae,val_rmse,val_r2,train_mae,fit_seconds
+0,{},25.94416234661363,32.07222747528843,-1.124666038063269,4.962972103390924,0.015

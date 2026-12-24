@@ -10,3 +10,4 @@ __pycache__/
 !reports/phase_7/lstm/experiments/*/preprocessor.joblib
 *.pkl
 catboost_info/
+reports/phase_8_train.log

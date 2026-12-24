@@ -1,0 +1,149 @@
+{
+  "algorithm": "random_forest",
+  "experiment": "zone_2",
+  "target": "ec",
+  "target_column": "ec",
+  "selection_metric": "val_mae",
+  "random_state": 42,
+  "tolerance_ratio": 1.01,
+  "artifact": "model.joblib",
+  "rows": {
+    "train": 5601,
+    "search": 5601,
+    "search_is_subsample": false,
+    "val": 1056,
+    "train_start": "2025-02-28T14:20:00",
+    "train_end": "2025-08-09T10:00:00",
+    "val_start": "2025-08-10T10:10:00",
+    "val_end": "2025-08-18T04:20:00"
+  },
+  "features": {
+    "full": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_1h",
+      "rain_sum_past_6h",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "humidity_roll_mean_24h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain"
+    ],
+    "selected": [
+      "weather_temp",
+      "weather_humidity",
+      "rain_sum_past_1h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "hours_since_last_irrigation"
+    ],
+    "removed": [
+      "hours_since_last_rain",
+      "humidity_roll_mean_24h",
+      "rain_sum_past_24h",
+      "irr_min_past_8h",
+      "rain_sum_past_6h",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "irr_min_past_4h",
+      "irr_min_past_1h",
+      "irr_min_past_24h"
+    ],
+    "n_full": 17,
+    "n_selected": 7
+  },
+  "hyperparameters": {
+    "full": {
+      "max_depth": 5,
+      "max_features": 1.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "n_estimators": 100
+    },
+    "reduced": {
+      "max_depth": null,
+      "max_features": 1.0,
+      "min_samples_leaf": 5,
+      "min_samples_split": 2,
+      "n_estimators": 100
+    }
+  },
+  "full": {
+    "train": {
+      "mae": 21.66600894050778,
+      "rmse": 35.413147694574526,
+      "r2": 0.9086985277989792
+    },
+    "val": {
+      "mae": 13.850555149930715,
+      "rmse": 15.943520096241514,
+      "r2": -3.9728469541215405
+    }
+  },
+  "reduced": {
+    "train": {
+      "mae": 10.270937078361367,
+      "rmse": 18.63741072758354,
+      "r2": 0.9747116862310122
+    },
+    "val": {
+      "mae": 12.667429188309095,
+      "rmse": 14.580960235506991,
+      "r2": -3.1591915066358673
+    }
+  },
+  "val_mae_ratio_reduced_to_full": 0.9145791667688108,
+  "baseline": {
+    "type": "per_zone_train_mean",
+    "val": {
+      "mae": 155.93393796840562,
+      "rmse": 156.09775710144555,
+      "r2": -475.6833604015957
+    }
+  },
+  "val_by_zone": {},
+  "n_fits": {
+    "tuning": 48,
+    "elimination": 11,
+    "retune": 2,
+    "final": 2
+  },
+  "timing_seconds": {
+    "tuning": 16.22,
+    "importance": 2.36,
+    "elimination": 1.74,
+    "retune": 0.52,
+    "final_fit": 0.46,
+    "total": 21.33
+  },
+  "test": {
+    "mae": 30.221574500065042,
+    "rmse": 30.443386524086616,
+    "r2": -92.32464355159219,
+    "baseline_mae": 173.29028129517505,
+    "baseline_rmse": 173.31893293478657,
+    "baseline_r2": -3023.8401538042554,
+    "rows": 1057,
+    "test_start": "2025-08-19T04:30:00",
+    "test_end": "2025-08-30T00:30:00",
+    "features_used": [
+      "weather_temp",
+      "weather_humidity",
+      "rain_sum_past_1h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "hours_since_last_irrigation"
+    ],
+    "evaluated_at": "2026-12-24T01:19:22+00:00"
+  }
+}

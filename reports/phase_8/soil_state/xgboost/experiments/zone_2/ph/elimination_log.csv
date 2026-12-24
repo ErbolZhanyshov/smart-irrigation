@@ -1,0 +1,2 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,weather_temp,16,0.2089979527714042,1.023124993281791,0.20631685638137864,False

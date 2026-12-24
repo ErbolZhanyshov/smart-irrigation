@@ -1,0 +1,2 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,humidity_roll_mean_24h,16,0.7890100071551268,1.0172032572492102,0.7834226852376674,False

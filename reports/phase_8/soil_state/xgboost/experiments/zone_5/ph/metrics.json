@@ -1,0 +1,164 @@
+{
+  "algorithm": "xgboost",
+  "experiment": "zone_5",
+  "target": "ph",
+  "target_column": "ph",
+  "selection_metric": "val_mae",
+  "random_state": 42,
+  "tolerance_ratio": 1.01,
+  "artifact": "model.joblib",
+  "rows": {
+    "train": 8246,
+    "search": 8246,
+    "search_is_subsample": false,
+    "val": 1634,
+    "train_start": "2025-02-28T13:40:00",
+    "train_end": "2025-08-27T04:40:00",
+    "val_start": "2025-08-28T04:50:00",
+    "val_end": "2025-09-09T14:20:00"
+  },
+  "features": {
+    "full": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_1h",
+      "rain_sum_past_6h",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "humidity_roll_mean_24h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain"
+    ],
+    "selected": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_1h",
+      "rain_sum_past_6h",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "humidity_roll_mean_24h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain"
+    ],
+    "removed": [],
+    "n_full": 17,
+    "n_selected": 17
+  },
+  "hyperparameters": {
+    "full": {
+      "colsample_bytree": 0.8,
+      "learning_rate": 0.03,
+      "max_depth": 5,
+      "min_child_weight": 5,
+      "n_estimators": 400,
+      "reg_alpha": 0.1,
+      "reg_lambda": 1.0,
+      "subsample": 0.8
+    },
+    "reduced": {
+      "colsample_bytree": 0.8,
+      "learning_rate": 0.03,
+      "max_depth": 5,
+      "min_child_weight": 5,
+      "n_estimators": 400,
+      "reg_alpha": 0.1,
+      "reg_lambda": 1.0,
+      "subsample": 0.8
+    }
+  },
+  "full": {
+    "train": {
+      "mae": 0.11300532775216646,
+      "rmse": 0.16925149740227927,
+      "r2": 0.8961105326549736
+    },
+    "val": {
+      "mae": 0.33405073127250184,
+      "rmse": 0.4261783812754977,
+      "r2": -0.17119173552293798
+    }
+  },
+  "reduced": {
+    "train": {
+      "mae": 0.11300532775216646,
+      "rmse": 0.16925149740227927,
+      "r2": 0.8961105326549736
+    },
+    "val": {
+      "mae": 0.33405073127250184,
+      "rmse": 0.4261783812754977,
+      "r2": -0.17119173552293798
+    }
+  },
+  "val_mae_ratio_reduced_to_full": 1.0,
+  "baseline": {
+    "type": "per_zone_train_mean",
+    "val": {
+      "mae": 0.4140437220838815,
+      "rmse": 0.47043506456457324,
+      "r2": -0.4270675741987271
+    }
+  },
+  "val_by_zone": {},
+  "n_fits": {
+    "tuning": 36,
+    "elimination": 1,
+    "retune": 0,
+    "final": 1
+  },
+  "timing_seconds": {
+    "tuning": 19.24,
+    "importance": 1.49,
+    "elimination": 0.83,
+    "retune": 0.0,
+    "final_fit": 0.79,
+    "total": 22.37
+  },
+  "test": {
+    "mae": 0.29717658849982553,
+    "rmse": 0.37282134278174583,
+    "r2": -2.0433766071068513,
+    "baseline_mae": 0.16389458165137613,
+    "baseline_rmse": 0.23483621020859546,
+    "baseline_r2": -0.20749208228075444,
+    "rows": 1635,
+    "test_start": "2025-09-10T14:30:00",
+    "test_end": "2025-09-22T20:00:00",
+    "features_used": [
+      "weather_temp",
+      "weather_humidity",
+      "weather_rain",
+      "irrigation_duration_minutes",
+      "rain_sum_past_1h",
+      "rain_sum_past_6h",
+      "rain_sum_past_24h",
+      "irr_min_past_1h",
+      "irr_min_past_4h",
+      "irr_min_past_8h",
+      "irr_min_past_24h",
+      "temp_roll_mean_3h",
+      "temp_roll_mean_24h",
+      "humidity_roll_mean_3h",
+      "humidity_roll_mean_24h",
+      "hours_since_last_irrigation",
+      "hours_since_last_rain"
+    ],
+    "evaluated_at": "2026-12-24T01:19:41+00:00"
+  }
+}

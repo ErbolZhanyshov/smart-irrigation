@@ -1,0 +1,3 @@
+step,removed_feature,n_features_after,val_mae,ratio_to_full,limit_mae,accepted
+1,weather_temp,16,0.3796907406046319,0.9587156031843166,0.40000146731413044,True
+2,irr_min_past_24h,15,0.4291033588762527,1.0834820066413922,0.40000146731413044,False

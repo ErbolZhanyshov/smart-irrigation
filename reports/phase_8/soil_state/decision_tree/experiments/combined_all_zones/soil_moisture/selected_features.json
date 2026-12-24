@@ -1,0 +1,55 @@
+{
+  "algorithm": "decision_tree",
+  "experiment": "combined_all_zones",
+  "target": "soil_moisture",
+  "selected_features": [
+    "weather_temp",
+    "weather_humidity",
+    "irr_min_past_24h",
+    "temp_roll_mean_24h",
+    "humidity_roll_mean_3h",
+    "hours_since_last_irrigation",
+    "hours_since_last_rain",
+    "zone_id"
+  ],
+  "removed_features": [
+    "rain_sum_past_24h",
+    "weather_rain",
+    "temp_roll_mean_3h",
+    "irr_min_past_4h",
+    "rain_sum_past_6h",
+    "irr_min_past_1h",
+    "irrigation_duration_minutes",
+    "irr_min_past_8h",
+    "humidity_roll_mean_24h",
+    "rain_sum_past_1h"
+  ],
+  "full_features": [
+    "weather_temp",
+    "weather_humidity",
+    "weather_rain",
+    "irrigation_duration_minutes",
+    "rain_sum_past_1h",
+    "rain_sum_past_6h",
+    "rain_sum_past_24h",
+    "irr_min_past_1h",
+    "irr_min_past_4h",
+    "irr_min_past_8h",
+    "irr_min_past_24h",
+    "temp_roll_mean_3h",
+    "temp_roll_mean_24h",
+    "humidity_roll_mean_3h",
+    "humidity_roll_mean_24h",
+    "hours_since_last_irrigation",
+    "hours_since_last_rain",
+    "zone_id"
+  ],
+  "tolerance_ratio": 1.01,
+  "full_val_mae": 8.179508262262464,
+  "reduced_val_mae": 7.944833680277584,
+  "hyperparameters": {
+    "max_depth": 10,
+    "min_samples_leaf": 10,
+    "min_samples_split": 2
+  }
+}
